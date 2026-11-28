@@ -13,7 +13,9 @@ export const convertToLocale = ({
   currency_code,
   minimumFractionDigits,
   maximumFractionDigits,
-  locale = "en-US",
+  // Dutch formatting (€ 28,95) for this Dutch and Belgian store. Feeds and
+  // UCP format their own prices and do not go through here.
+  locale = "nl-NL",
 }: ConvertToLocaleParams) => {
   return currency_code && !isEmpty(currency_code)
     ? new Intl.NumberFormat(locale, {

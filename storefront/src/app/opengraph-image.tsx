@@ -24,7 +24,7 @@ import { getStoreName } from "@lib/util/env"
  * back to `og:image`, so a second near-identical file would only be a second
  * thing to keep in sync.
  */
-export const alt = "Online store"
+export const alt = "Bamboo First, bamboe T-shirts voor heren"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -67,7 +67,7 @@ export default async function OpengraphImage() {
             color: "#8b93a7",
           }}
         >
-          Online store
+          Bamboe T-shirts voor heren
         </div>
 
         {/*
