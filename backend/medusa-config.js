@@ -37,6 +37,8 @@ if (!S3_ENABLED && (S3_ENDPOINT || Object.values(S3_REQUIRED_VARS).some(Boolean)
   console.warn(`S3 file storage is only partially configured - missing: ${missing.join(', ')}. Falling back to local file storage, which is ephemeral on Railway!`);
 }
 
+const MEILISEARCH_ENABLED = Boolean(MEILISEARCH_HOST && MEILISEARCH_ADMIN_KEY);
+
 const medusaConfig = {
   projectConfig: {
     databaseUrl: DATABASE_URL,
@@ -64,6 +66,11 @@ const medusaConfig = {
     translation: true,
   },
   modules: [
+    // Tables for the store MCP server (src/store-mcp). Always registered, so
+    // turning the server off with STORE_MCP_ENABLED=false keeps its grants.
+    {
+      resolve: './src/modules/store-mcp',
+    },
     {
       resolve: '@medusajs/translation',
     },
@@ -160,36 +167,39 @@ const medusaConfig = {
         ],
       },
     }] : []),
-    
-    ...(MEILISEARCH_HOST && MEILISEARCH_ADMIN_KEY ? [{
-    resolve: '@medusajs/medusa/search',
-    options: {
-      providers: [
-        {
-          resolve: '@rokmohar/medusa-plugin-meilisearch/providers/meilisearch',
-          id: 'meilisearch',
-          options: {
-            config: {
-              host: MEILISEARCH_HOST,
-              apiKey: MEILISEARCH_ADMIN_KEY,
-            },
-          },
-        },
-      ],
-    },
-  }] : []),
+    // Medusa 2.19 introduced its own Search Module, and it owns the indexing:
+    // it creates and migrates the indexes, seeds them, and keeps them current
+    // from catalog events. The Meilisearch plugin is only the engine behind it.
+    // Nothing here declares what an index holds - that lives in src/search.
+    // Without MeiliSearch, Medusa still loads the Search Module, on its own
+    // Postgres provider, with the same declarations.
+    ...(MEILISEARCH_ENABLED ? [{
+      key: Modules.SEARCH,
+      resolve: '@medusajs/medusa/search',
+      options: {
+        providers: [
+          {
+            resolve: '@rokmohar/medusa-plugin-meilisearch/providers/meilisearch',
+            id: 'meilisearch',
+            options: {
+              config: {
+                host: MEILISEARCH_HOST,
+                apiKey: MEILISEARCH_ADMIN_KEY
+              }
+            }
+          }
+        ]
+      }
+    }] : [])
   ],
   plugins: [
-{
-    resolve: '@rokmohar/medusa-plugin-meilisearch',
-    options: {},
-  },
-  //   {
-  //  resolve: "@eancarr/klaviyo-medusa",
-  //  options: {
-  //    apiKey: process.env.KLAVIYO_API_KEY,
-  //  },
-  // },
+    // Registered for its API routes and admin settings page only. The search
+    // configuration itself belongs to the Search Module above.
+    ...(MEILISEARCH_ENABLED ? [{
+      resolve: '@rokmohar/medusa-plugin-meilisearch',
+      options: {}
+    }] : [])
+    // Klaviyo plugin (@eancarr/klaviyo-medusa) intentionally disabled.
   ]
 };
 

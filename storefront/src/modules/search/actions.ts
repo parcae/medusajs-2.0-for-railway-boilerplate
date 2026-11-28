@@ -1,24 +1,31 @@
 "use server"
 
-import { Meilisearch } from "meilisearch"
+import { sdk } from "@lib/config"
+import { SEARCH_INDEX_NAME } from "@lib/search-client"
+import { ProductHit } from "@modules/search/components/hit"
 
-import {
-  SEARCH_API_KEY,
-  SEARCH_ENDPOINT,
-  SEARCH_INDEX_NAME,
-} from "@lib/search-client"
+type StoreSearchResponse = {
+  results: { hits: { id: string; document: ProductHit }[] }[]
+}
 
 /**
- * Uses MeiliSearch to search for a query
+ * Server-side search, used by the /results page.
+ *
+ * Same backend route as the live search modal (`lib/search-client.ts`), called
+ * directly because this path wants plain hits rather than InstantSearch's
+ * request and response shape. Both share `SEARCH_INDEX_NAME`, so there is one
+ * place to change it.
+ *
+ * Returns no hits rather than throwing when the search request fails, so the
+ * page renders its "no results" state instead of the error boundary.
  * @param {string} query - search query
  */
 export async function search(query: string) {
-  const client = new Meilisearch({
-    host: SEARCH_ENDPOINT,
-    apiKey: SEARCH_API_KEY,
-  })
-
-  const { hits } = await client.index(SEARCH_INDEX_NAME).search(query)
-
-  return hits
+  return sdk.client
+    .fetch<StoreSearchResponse>("/store/search", {
+      method: "POST",
+      body: { entity: SEARCH_INDEX_NAME, filters: { q: query } },
+    })
+    .then(({ results }) => results[0]?.hits.map((hit) => hit.document) ?? [])
+    .catch(() => [] as ProductHit[])
 }

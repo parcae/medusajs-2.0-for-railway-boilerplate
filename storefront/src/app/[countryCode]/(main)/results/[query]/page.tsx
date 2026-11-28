@@ -11,21 +11,24 @@ export const metadata: Metadata = {
 }
 
 type Params = {
-  params: { query: string; countryCode: string }
-  searchParams: {
+  params: Promise<{ query: string; countryCode: string }>
+  searchParams: Promise<{
     sortBy?: SortOptions
     page?: string
-  }
+  }>
 }
 
 export default async function SearchResults({ params, searchParams }: Params) {
-  const { query } = params
-  const { sortBy, page } = searchParams
+  const { query, countryCode } = await params
+  const { sortBy, page } = await searchParams
 
-  const hits = await search(query).then((data) => data)
+  // The route param arrives still URL-encoded ("skate%20sensor"), and Medusa's
+  // Postgres search provider takes it literally: on a store without
+  // MeiliSearch, every query with a space in it found nothing (31 Oct).
+  const hits = await search(decodeURIComponent(query)).then((data) => data)
 
   const ids = hits
-    .map((h) => h.objectID || h.id)
+    .map((h) => h.id)
     .filter((id): id is string => {
       return typeof id === "string"
     })
@@ -36,7 +39,7 @@ export default async function SearchResults({ params, searchParams }: Params) {
       ids={ids}
       sortBy={sortBy}
       page={page}
-      countryCode={params.countryCode}
+      countryCode={countryCode}
     />
   )
 }
