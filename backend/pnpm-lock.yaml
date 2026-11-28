@@ -12,6 +12,12 @@ importers:
 
   .:
     dependencies:
+      '@gorgo/medusa-integration':
+        specifier: 2.0.0
+        version: 2.0.0(5uhfydrwf63wt65u4blwzqa6e4)
+      '@gorgo/medusa-payment-mollie':
+        specifier: 2.1.0
+        version: 2.1.0(ofvpv4ftstpyzajai5xfoxy5ii)
       '@medusajs/admin-sdk':
         specifier: 2.22.1
         version: 2.22.1
@@ -801,6 +807,42 @@ packages:
 
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
+
+  '@gorgo/license@1.0.0':
+    resolution: {integrity: sha512-0czaLShLeO2PvaBpoWYSFnQeltM4/c+mFayrydDieU+MB8+wL+JF5rEznbYw1WP//MoViCmE5ERe1Cx0had6yg==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
+
+  '@gorgo/medusa-integration@2.0.0':
+    resolution: {integrity: sha512-1cbgpmGfcTYrriJNlxPRavUZNtHQasdcUUT78uC4UJ7oHu79o9ycCVn7RPUq2HV7Lw2CFRIvZYE3xUaw87eb1Q==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
+    peerDependencies:
+      '@medusajs/admin-sdk': ^2.21.0
+      '@medusajs/cli': ^2.21.0
+      '@medusajs/dashboard': ^2.21.0
+      '@medusajs/deps': ^2.21.0
+      '@medusajs/framework': ^2.21.0
+      '@medusajs/icons': ^2.21.0
+      '@medusajs/medusa': ^2.21.0
+      '@medusajs/test-utils': ^2.21.0
+      '@medusajs/ui': ^4.1.16
+      react-router-dom: ^6.30.4 || ^7.0.0
+
+  '@gorgo/medusa-payment-mollie@2.1.0':
+    resolution: {integrity: sha512-8Cy27cBZ10h9d0LR1c8hQgDqAWxucvHj+jUk6WvlvPv7XOlfLhxO7z6bhdzXtfrnCF5LrQqIcnZ7/R25duLb3A==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
+    peerDependencies:
+      '@gorgo/medusa-integration': ^2.0.0
+      '@medusajs/admin-sdk': ^2.17.2
+      '@medusajs/cli': ^2.17.2
+      '@medusajs/framework': ^2.17.2
+      '@medusajs/icons': ^2.17.2
+      '@medusajs/medusa': ^2.17.2
+      '@medusajs/test-utils': ^2.17.2
+      '@medusajs/ui': ^4.1.16
+
+  '@gorgo/telemetry@1.4.2':
+    resolution: {integrity: sha512-Vh2P1GO2JXTxciIu4WtBzBfU41H5XLGsyJmJtZuY+cr4jJW3BA2abnx863JTQrG9LZz+POXwt8Svfp8ZYpSD6A==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
 
   '@graphql-codegen/core@4.0.2':
     resolution: {integrity: sha512-IZbpkhwVqgizcjNiaVzNAzm/xbWT6YnGgeOLwVjm4KbJn3V2jchVtuzHH09G5/WkkLSk2wgbXNdwjM41JxO6Eg==}
@@ -5701,6 +5743,9 @@ packages:
   module-details-from-path@1.0.4:
     resolution: {integrity: sha512-EGWKgxALGMgzvxYF1UyGTy0HXX/2vHLkw6+NvDKW2jypWbHpjQuj4UMcqQWXHERJhVGKikolT06G3bcKe4fi7w==}
 
+  mollie-api-typescript@1.12.44:
+    resolution: {integrity: sha512-CqV0yCzQLTIMe/G9wgMLiDXVArLYr/aLjUOWug4kMMcpB+GBELzvhkFz08MK1z4qytL7vUlcInXKuXIIW6O05w==}
+
   morgan@1.12.0:
     resolution: {integrity: sha512-OHpTRQwn2ezasILW8iKe+Yww1XsfWsZIpUOLF7RDb2g5GwO3trPaRwi7+8BDiJ7HFx2Kg2mfUdCBcVhwYlOz2g==}
     engines: {node: '>= 0.8.0'}
@@ -7990,6 +8035,40 @@ snapshots:
   '@formatjs/intl-localematcher@0.6.2':
     dependencies:
       tslib: 2.8.1
+
+  '@gorgo/license@1.0.0': {}
+
+  '@gorgo/medusa-integration@2.0.0(5uhfydrwf63wt65u4blwzqa6e4)':
+    dependencies:
+      '@gorgo/license': 1.0.0
+      '@gorgo/telemetry': 1.4.2
+      '@medusajs/admin-sdk': 2.22.1
+      '@medusajs/cli': 2.22.1(@types/node@22.19.1)
+      '@medusajs/dashboard': 2.22.1(@sinclair/typebox@0.34.41)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(ajv@8.17.1)(typescript@5.9.3)
+      '@medusajs/deps': 2.22.1(@types/node@22.19.1)
+      '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0)
+      '@medusajs/icons': 2.22.1(react@18.3.1)
+      '@medusajs/medusa': 2.22.1(@medusajs/admin-sdk@2.22.1)(@medusajs/cli@2.22.1(@types/node@22.19.1))(@medusajs/dashboard@2.22.1(@sinclair/typebox@0.34.41)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(ajv@8.17.1)(typescript@5.9.3))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0))(@medusajs/icons@2.22.1(react@18.3.1))(@medusajs/test-utils@2.22.1)(@medusajs/ui@4.2.8(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3))(@sinclair/typebox@0.34.41)(@swc/core@1.16.1(@swc/helpers@0.5.17))(@types/node@22.19.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(ajv@8.17.1)(awilix@8.0.1)(jiti@1.21.7)(picomatch@4.0.3)(posthog-node@4.18.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@7.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(typescript@5.9.3)(yaml@2.9.0)
+      '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0))(@medusajs/medusa@2.22.1)
+      '@medusajs/ui': 4.2.8(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      react-router-dom: 7.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+
+  '@gorgo/medusa-payment-mollie@2.1.0(ofvpv4ftstpyzajai5xfoxy5ii)':
+    dependencies:
+      '@gorgo/medusa-integration': 2.0.0(5uhfydrwf63wt65u4blwzqa6e4)
+      '@gorgo/telemetry': 1.4.2
+      '@medusajs/admin-sdk': 2.22.1
+      '@medusajs/cli': 2.22.1(@types/node@22.19.1)
+      '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0)
+      '@medusajs/icons': 2.22.1(react@18.3.1)
+      '@medusajs/medusa': 2.22.1(@medusajs/admin-sdk@2.22.1)(@medusajs/cli@2.22.1(@types/node@22.19.1))(@medusajs/dashboard@2.22.1(@sinclair/typebox@0.34.41)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(ajv@8.17.1)(typescript@5.9.3))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0))(@medusajs/icons@2.22.1(react@18.3.1))(@medusajs/test-utils@2.22.1)(@medusajs/ui@4.2.8(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3))(@sinclair/typebox@0.34.41)(@swc/core@1.16.1(@swc/helpers@0.5.17))(@types/node@22.19.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(ajv@8.17.1)(awilix@8.0.1)(jiti@1.21.7)(picomatch@4.0.3)(posthog-node@4.18.0)(react-dom@18.3.1(react@18.3.1))(react-router-dom@7.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(typescript@5.9.3)(yaml@2.9.0)
+      '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@22.19.1))(@types/node@22.19.1)(ioredis@5.8.2)(vite@7.3.6(@types/node@22.19.1)(jiti@1.21.7)(yaml@2.9.0))(zod@4.2.0))(@medusajs/medusa@2.22.1)
+      '@medusajs/ui': 4.2.8(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
+      mollie-api-typescript: 1.12.44
+
+  '@gorgo/telemetry@1.4.2':
+    dependencies:
+      configstore: 5.0.1
 
   '@graphql-codegen/core@4.0.2(graphql@16.12.0)':
     dependencies:
@@ -13991,6 +14070,10 @@ snapshots:
       obliterator: 1.6.1
 
   module-details-from-path@1.0.4: {}
+
+  mollie-api-typescript@1.12.44:
+    dependencies:
+      zod: 4.2.0
 
   morgan@1.12.0:
     dependencies:

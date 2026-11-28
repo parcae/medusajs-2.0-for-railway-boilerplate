@@ -37,6 +37,11 @@ if (!S3_ENABLED && (S3_ENDPOINT || Object.values(S3_REQUIRED_VARS).some(Boolean)
   console.warn(`S3 file storage is only partially configured - missing: ${missing.join(', ')}. Falling back to local file storage, which is ephemeral on Railway!`);
 }
 
+const STRIPE_ENABLED = Boolean(STRIPE_API_KEY && STRIPE_WEBHOOK_SECRET);
+// The Mollie plugin keeps its settings in the Integration Module, which encrypts
+// them with a key derived from this variable. Without it Mollie stays off.
+const MOLLIE_ENABLED = Boolean(process.env.INTEGRATION_ENCRYPTION_KEY);
+const MOLLIE_INTEGRATION_ID = 'mollie-1';
 const MEILISEARCH_ENABLED = Boolean(MEILISEARCH_HOST && MEILISEARCH_ADMIN_KEY);
 
 const medusaConfig = {
@@ -151,19 +156,28 @@ const medusaConfig = {
         ]
       }
     }] : []),
-    ...(STRIPE_API_KEY && STRIPE_WEBHOOK_SECRET ? [{
+    // One payment module holds every provider that is configured. Stripe needs
+    // its keys; Mollie needs INTEGRATION_ENCRYPTION_KEY, and its API key is
+    // entered in the admin (Settings > Integrations > Mollie), stored encrypted.
+    ...(STRIPE_ENABLED || MOLLIE_ENABLED ? [{
       key: Modules.PAYMENT,
       resolve: '@medusajs/payment',
       options: {
         providers: [
-          {
+          ...(STRIPE_ENABLED ? [{
             resolve: '@medusajs/payment-stripe',
             id: 'stripe',
             options: {
               apiKey: STRIPE_API_KEY,
               webhookSecret: STRIPE_WEBHOOK_SECRET,
             },
-          },
+          }] : []),
+          // Registered as pp_mollie_mollie, webhook at /hooks/payment/mollie_mollie.
+          ...(MOLLIE_ENABLED ? [{
+            resolve: '@gorgo/medusa-payment-mollie/providers/payment-mollie',
+            id: 'mollie',
+            options: { id: MOLLIE_INTEGRATION_ID },
+          }] : []),
         ],
       },
     }] : []),
@@ -198,7 +212,26 @@ const medusaConfig = {
     ...(MEILISEARCH_ENABLED ? [{
       resolve: '@rokmohar/medusa-plugin-meilisearch',
       options: {}
-    }] : [])
+    }] : []),
+    ...(MOLLIE_ENABLED ? [
+      {
+        resolve: '@gorgo/medusa-integration',
+        options: {
+          encryptionKey: process.env.INTEGRATION_ENCRYPTION_KEY,
+          providers: [
+            {
+              resolve: '@gorgo/medusa-payment-mollie/providers/integration-mollie',
+              id: MOLLIE_INTEGRATION_ID,
+              options: {},
+            },
+          ],
+        },
+      },
+      {
+        resolve: '@gorgo/medusa-payment-mollie',
+        options: {},
+      },
+    ] : []),
     // Klaviyo plugin (@eancarr/klaviyo-medusa) intentionally disabled.
   ]
 };

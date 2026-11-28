@@ -21,6 +21,8 @@
     "email:dev": "email dev --dir=./src/modules/email-notifications/templates --port=3002"
   },
   "dependencies": {
+    "@gorgo/medusa-integration": "2.0.0",
+    "@gorgo/medusa-payment-mollie": "2.1.0",
     "@medusajs/admin-sdk": "2.22.1",
     "@medusajs/admin-shared": "2.22.1",
     "@medusajs/cli": "2.22.1",
