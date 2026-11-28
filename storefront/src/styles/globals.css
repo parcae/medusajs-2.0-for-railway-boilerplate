@@ -110,3 +110,23 @@
     @apply text-[32px] leading-[44px] font-semibold;
   }
 }
+
+/* Bamboo First theme on top of Medusa UI. The primary button is Medusa's
+   "inverted" button, so it takes the dark brand green: white text on it stays
+   well above 4.5:1, which the logo green would not. */
+@layer base {
+  :root {
+    --button-inverted: rgba(70, 108, 28, 1);
+    --button-inverted-hover: rgba(54, 83, 26, 1);
+    --button-inverted-pressed: rgba(31, 42, 26, 1);
+    --fg-interactive: rgba(70, 108, 28, 1);
+    --fg-interactive-hover: rgba(54, 83, 26, 1);
+    --border-interactive: rgba(90, 138, 33, 1);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}

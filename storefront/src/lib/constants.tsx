@@ -27,7 +27,7 @@ export const paymentInfoMap: Record<
     icon: <PayPal />,
   },
   pp_mollie_mollie: {
-    title: "iDEAL, Bancontact of creditcard",
+    title: "iDEAL, Bancontact en meer",
     icon: <Ideal />,
   },
   pp_system_default: {

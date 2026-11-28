@@ -48,7 +48,7 @@ const DeleteButton = ({
         disabled={isDeleting}
         // On the cart page this button has no visible text, so without a label
         // it is announced as just "button" and cannot be identified.
-        aria-label={children ? undefined : "Remove item from cart"}
+        aria-label={children ? undefined : "Verwijder uit winkelmand"}
         data-testid={dataTestId}
       >
         {isDeleting ? <Spinner className="animate-spin" /> : <Trash />}

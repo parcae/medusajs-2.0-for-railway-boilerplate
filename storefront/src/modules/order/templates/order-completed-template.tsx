@@ -26,12 +26,12 @@ export default function OrderCompletedTemplate({
             level="h1"
             className="flex flex-col gap-y-3 text-ui-fg-base text-3xl mb-4"
           >
-            <span>Thank you!</span>
-            <span>Your order was placed successfully.</span>
+            <span>Bedankt voor je bestelling!</span>
+            <span>Je bestelling is geplaatst.</span>
           </Heading>
           <OrderDetails order={order} />
           <Heading level="h2" className="flex flex-row text-3xl-regular">
-            Summary
+            Overzicht
           </Heading>
           <Items items={order.items} />
           <CartTotals totals={order} />

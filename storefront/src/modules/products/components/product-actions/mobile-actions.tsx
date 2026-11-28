@@ -114,7 +114,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   <span>
                     {variant
                       ? Object.values(options).join(" / ")
-                      : "Select Options"}
+                      : "Kies je maat"}
                   </span>
                   <ChevronDown />
                 </div>
@@ -127,10 +127,10 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 data-testid="mobile-cart-button"
               >
                 {!variant
-                  ? "Select variant"
+                  ? "Kies je maat"
                   : !inStock
-                  ? "Out of stock"
-                  : "Add to cart"}
+                  ? "Uitverkocht"
+                  : "In winkelmand"}
               </Button>
             </div>
             {/* A phone shopper taps the bar, not the block further up the page,

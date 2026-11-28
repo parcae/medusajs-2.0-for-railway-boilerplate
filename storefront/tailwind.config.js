@@ -19,6 +19,22 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // Bamboo First. 400 is the logo green: use it for fills and accents
+        // with dark text on top, never as text on a light background (about
+        // 2:1 contrast). Text links and small text use 700 or darker.
+        brand: {
+          50: "#F4F9EC",
+          100: "#E6F2D3",
+          200: "#CCE5A8",
+          300: "#AED673",
+          400: "#8BC53F",
+          500: "#72AA2B",
+          600: "#5A8A21",
+          700: "#466C1C",
+          800: "#36531A",
+          900: "#1F2A1A",
+        },
+        cream: "#F7F8F4",
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -57,7 +73,9 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
+        display: ["var(--font-display)", "Montserrat", "sans-serif"],
         sans: [
+          "var(--font-sans)",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",

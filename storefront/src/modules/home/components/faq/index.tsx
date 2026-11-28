@@ -1,0 +1,99 @@
+// Questions shoppers (and AI assistants answering for them) ask before buying.
+// Every answer here is a fact the store stands behind; keep it that way, and
+// keep the JSON-LD below in sync, since it is built from the same list.
+const FAQ = [
+  {
+    q: "Wat is het verschil tussen slim fit en regular fit?",
+    a: "Slim fit is getailleerd en valt dicht bij het lichaam. Regular fit valt losser, met meer ruimte in de schouders en romp. Beide shirts vallen normaal: kies je gebruikelijke maat.",
+  },
+  {
+    q: "Welke maten zijn er?",
+    a: "Alle modellen zijn verkrijgbaar in S, M, L, XL en XXL.",
+  },
+  {
+    q: "Waar is het shirt van gemaakt?",
+    a: "67% bamboevezel, 28% biologisch katoen en 5% elastaan. Daardoor is het zacht, ademend en rekt het licht mee.",
+  },
+  {
+    q: "Hoe was ik een bamboe T-shirt?",
+    a: "In de wasmachine op 40 °C. Het shirt mag op een lage stand in de droger.",
+  },
+  {
+    q: "Is een bamboe shirt beter dan katoen?",
+    a: "Bamboevezel voelt gladder aan, voert warmte en vocht sneller af en remt van nature geurvormende bacteriën. Daardoor blijft het shirt koeler en langer fris dan een vergelijkbaar katoenen shirt.",
+  },
+  {
+    q: "Wat kost de verzending?",
+    a: "Verzending naar Nederland kost € 4,95 en naar België € 5,95.",
+  },
+  {
+    q: "Hoe kan ik betalen?",
+    a: "Je betaalt veilig via Mollie, onder andere met iDEAL en Bancontact.",
+  },
+  {
+    q: "Kan ik mijn bestelling retourneren?",
+    a: "Ja. Je hebt 14 dagen bedenktijd na ontvangst. Op de pagina Retourneren lees je hoe het werkt.",
+  },
+]
+
+export default function Faq() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  }
+
+  return (
+    <section
+      id="veelgestelde-vragen"
+      className="scroll-mt-32 py-16 small:py-24 bg-cream"
+    >
+      <div className="content-container grid grid-cols-1 small:grid-cols-[1fr_2fr] gap-10">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">
+            Veelgestelde vragen
+          </p>
+          <h2 className="text-3xl font-bold leading-tight mb-4">
+            Alles wat je wilt weten
+          </h2>
+          <p className="text-sm text-brand-800/80">
+            Staat je vraag er niet tussen? Mail ons op{" "}
+            <a
+              href="mailto:hallo@bamboofirst.com"
+              className="underline text-brand-700 hover:text-brand-800"
+            >
+              hallo@bamboofirst.com
+            </a>
+            .
+          </p>
+        </div>
+        <div className="divide-y divide-brand-200 border-y border-brand-200">
+          {FAQ.map((item) => (
+            <details key={item.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-x-4 font-semibold">
+                {item.q}
+                <span
+                  className="text-brand-600 transition-transform group-open:rotate-45 text-xl leading-none"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-brand-800/80">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+    </section>
+  )
+}

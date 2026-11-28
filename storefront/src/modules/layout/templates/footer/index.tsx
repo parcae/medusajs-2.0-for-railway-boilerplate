@@ -1,183 +1,114 @@
-import { getCategoriesList } from "@lib/data/categories"
-import { getCollectionsList } from "@lib/data/collections"
-import { Text, clx } from "@medusajs/ui"
+import Image from "next/image"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import MedusaCTA from "@modules/layout/components/medusa-cta"
 import { getStoreName } from "@lib/util/env"
 
-// Placeholder pages until the store owner writes their own, see
-// src/modules/policies. The UCP checkout links an AI agent to the same four.
-const POLICY_LINKS = [
-  { href: "/shipping", label: "Shipping" },
-  { href: "/returns", label: "Returns" },
-  { href: "/terms", label: "Terms of service" },
-  { href: "/privacy", label: "Privacy policy" },
+// The UCP checkout links an AI agent to the same four policy pages, see
+// src/modules/policies. Keep their paths.
+const SERVICE_LINKS = [
+  { href: "/shipping", label: "Verzending" },
+  { href: "/returns", label: "Retourneren" },
+  { href: "/terms", label: "Algemene voorwaarden" },
+  { href: "/privacy", label: "Privacybeleid" },
 ]
 
+const SHOP_LINKS = [
+  { href: "/store", label: "Alle T-shirts" },
+  { href: "/#waarom-bamboe", label: "Waarom bamboe" },
+  { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
+  { href: "/account", label: "Mijn account" },
+]
+
+// Company details a Dutch webshop must show. Edit here when they change.
+const COMPANY = {
+  email: "hallo@bamboofirst.com",
+  kvk: "55861520",
+  vat: "NL851888082B01",
+}
+
 export default async function Footer() {
-  const { collections } = await getCollectionsList(0, 6)
-  const { product_categories } = await getCategoriesList(0, 6)
-
   return (
-    <footer className="border-t border-ui-border-base w-full">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
-            >
-              {getStoreName()}
-            </LocalizedClientLink>
-          </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-4">
-            {product_categories && product_categories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {product_categories?.slice(0, 6).map((c) => {
-                    if (c.parent_category) {
-                      return
-                    }
-
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
-                          {c.name}
-                        </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">Policies</span>
-              <ul
-                className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small"
-                data-testid="footer-policies"
-              >
-                {POLICY_LINKS.map(({ href, label }) => (
-                  <li key={href}>
-                    <LocalizedClientLink
-                      className="hover:text-ui-fg-base"
-                      href={href}
-                    >
-                      {label}
-                    </LocalizedClientLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">Medusa</span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <a
-                    href="https://github.com/medusajs"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    GitHub
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://docs.medusajs.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Documentation
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/medusajs/nextjs-starter-medusa"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Source code
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+    <footer className="w-full bg-brand-900 text-white/80">
+      <div className="content-container grid grid-cols-1 small:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 py-16">
+        <div className="flex flex-col gap-y-4 max-w-xs">
+          <LocalizedClientLink href="/" aria-label={`${getStoreName()} home`}>
+            <span className="inline-flex rounded-lg bg-cream px-3 py-2">
+              <Image
+                src="/logo-bamboo-first-96.png"
+                alt={getStoreName()}
+                width={148}
+                height={60}
+                className="h-10 w-auto"
+              />
+            </span>
+          </LocalizedClientLink>
+          <p className="text-sm leading-relaxed">
+            T-shirts van bamboevezel voor heren. Zachter dan katoen, verkoelend
+            in de zomer en van nature fris.
+          </p>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
-          <Text className="txt-compact-small">
-            © {new Date().getFullYear()} {getStoreName()}. All rights reserved.
-          </Text>
-          <MedusaCTA />
+
+        <FooterColumn title="Shop" links={SHOP_LINKS} />
+        <FooterColumn title="Klantenservice" links={SERVICE_LINKS} />
+
+        <div className="flex flex-col gap-y-3 text-sm">
+          <span className="font-display text-sm font-semibold uppercase tracking-wide text-white">
+            Contact
+          </span>
+          <a
+            href={`mailto:${COMPANY.email}`}
+            className="hover:text-brand-300 underline-offset-4 hover:underline"
+          >
+            {COMPANY.email}
+          </a>
+          <span>KvK {COMPANY.kvk}</span>
+          <span>Btw {COMPANY.vat}</span>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="content-container flex flex-col small:flex-row gap-y-3 items-center justify-between py-6 text-xs text-white/60">
+          <span>
+            © {new Date().getFullYear()} {getStoreName()}. Alle rechten
+            voorbehouden.
+          </span>
+          <span className="flex items-center gap-x-2">
+            Veilig betalen met
+            <span className="rounded bg-white/10 px-2 py-0.5 text-white/80">
+              iDEAL
+            </span>
+            <span className="rounded bg-white/10 px-2 py-0.5 text-white/80">
+              Bancontact
+            </span>
+          </span>
         </div>
       </div>
     </footer>
   )
 }
+
+const FooterColumn = ({
+  title,
+  links,
+}: {
+  title: string
+  links: { href: string; label: string }[]
+}) => (
+  <div className="flex flex-col gap-y-3 text-sm">
+    <span className="font-display text-sm font-semibold uppercase tracking-wide text-white">
+      {title}
+    </span>
+    <ul className="flex flex-col gap-y-2">
+      {links.map((link) => (
+        <li key={link.href}>
+          <LocalizedClientLink
+            href={link.href}
+            className="hover:text-brand-300 underline-offset-4 hover:underline"
+          >
+            {link.label}
+          </LocalizedClientLink>
+        </li>
+      ))}
+    </ul>
+  </div>
+)

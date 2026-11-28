@@ -1,0 +1,27 @@
+/**
+ * The thin bar above the header. Only facts the store can stand behind go
+ * here: shipping prices come from the shipping options in the admin, so change
+ * this text when those change.
+ */
+const MESSAGES = [
+  "Verzending NL € 4,95 · BE € 5,95",
+  "Veilig betalen met iDEAL en Bancontact",
+  "Zacht, verkoelend en duurzaam: bamboe",
+]
+
+export default function AnnouncementBar() {
+  return (
+    <div className="bg-brand-900 text-white text-xs">
+      <div className="content-container flex items-center justify-center small:justify-between h-8 gap-x-6">
+        {MESSAGES.map((message, i) => (
+          <span
+            key={message}
+            className={i === 0 ? "font-medium" : "hidden small:inline"}
+          >
+            {message}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}

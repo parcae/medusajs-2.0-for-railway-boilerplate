@@ -195,7 +195,7 @@ const Shipping: React.FC<ShippingProps> = ({
                 className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
                 data-testid="edit-delivery-button"
               >
-                Edit
+                Wijzigen
               </button>
             </Text>
           )}
@@ -239,7 +239,7 @@ const Shipping: React.FC<ShippingProps> = ({
             disabled={!everyGroupChosen}
             data-testid="submit-delivery-option-button"
           >
-            Continue to payment
+            Verder naar betaling
           </Button>
         </div>
       ) : (
@@ -248,7 +248,7 @@ const Shipping: React.FC<ShippingProps> = ({
             {cart && (cart.shipping_methods?.length ?? 0) > 0 && (
               <div className="flex flex-col w-1/3">
                 <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                  Method
+                  Methode
                 </Text>
                 {selected.map((option, index) =>
                   option ? (

@@ -1,63 +1,110 @@
 import { Suspense } from "react"
+import Image from "next/image"
 
 import { listRegions } from "@lib/data/regions"
 import { StoreRegion } from "@medusajs/types"
+import { MagnifyingGlass, ShoppingBag, User } from "@medusajs/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
+import AnnouncementBar from "@modules/layout/components/announcement-bar"
 import { getStoreName, isSearchEnabled } from "@lib/util/env"
+
+// Kept short on purpose: one product line does not need a mega menu, and every
+// extra link in the header is a click away from the shirts.
+const NAV_LINKS = [
+  { href: "/store", label: "Shop" },
+  { href: "/#waarom-bamboe", label: "Waarom bamboe" },
+  { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
+]
 
 export default async function Nav() {
   const regions = await listRegions().then((regions: StoreRegion[]) => regions)
 
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
-            <div className="h-full">
+      <AnnouncementBar />
+      <header className="relative h-16 small:h-20 mx-auto border-b border-brand-100 bg-white/95 backdrop-blur">
+        <nav className="content-container flex items-center justify-between w-full h-full text-brand-900">
+          <div className="flex items-center h-full flex-1 basis-0 gap-x-8">
+            <div className="h-full small:hidden">
               <SideMenu regions={regions} />
             </div>
-          </div>
-
-          <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
+              className="hidden small:flex items-center"
               data-testid="nav-store-link"
+              aria-label={`${getStoreName()} home`}
             >
-              {getStoreName()}
+              <Image
+                src="/logo-bamboo-first-96.png"
+                alt={getStoreName()}
+                width={178}
+                height={72}
+                priority
+                className="h-12 w-auto"
+              />
             </LocalizedClientLink>
           </div>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              {isSearchEnabled() && (
+          {/* Mobile: logo centred between menu and cart. */}
+          <LocalizedClientLink
+            href="/"
+            className="small:hidden flex items-center"
+            aria-label={`${getStoreName()} home`}
+          >
+            <Image
+              src="/logo-bamboo-first-96.png"
+              alt={getStoreName()}
+              width={148}
+              height={60}
+              priority
+              className="h-10 w-auto"
+            />
+          </LocalizedClientLink>
+
+          <ul className="hidden small:flex items-center gap-x-8 font-display text-sm font-semibold uppercase tracking-wide">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base"
-                  href="/search"
-                  scroll={false}
-                  data-testid="nav-search-link"
+                  href={link.href}
+                  className="hover:text-brand-600 transition-colors"
                 >
-                  Search
+                  {link.label}
                 </LocalizedClientLink>
-              )}
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-x-1 small:gap-x-3 h-full flex-1 basis-0 justify-end">
+            {isSearchEnabled() && (
               <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
+                className="hidden small:flex p-2 rounded-full hover:bg-brand-50"
+                href="/search"
+                scroll={false}
+                data-testid="nav-search-link"
+                aria-label="Zoeken"
               >
-                Account
+                <MagnifyingGlass />
               </LocalizedClientLink>
-            </div>
+            )}
+            <LocalizedClientLink
+              className="hidden small:flex p-2 rounded-full hover:bg-brand-50"
+              href="/account"
+              data-testid="nav-account-link"
+              aria-label="Mijn account"
+            >
+              <User />
+            </LocalizedClientLink>
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
+                  className="flex p-2 rounded-full hover:bg-brand-50"
                   href="/cart"
                   data-testid="nav-cart-link"
+                  aria-label="Winkelmand"
                 >
-                  Cart (0)
+                  <ShoppingBag />
                 </LocalizedClientLink>
               }
             >

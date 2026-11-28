@@ -1,16 +1,25 @@
 import { Metadata } from "next"
 
-import FeaturedProducts from "@modules/home/components/featured-products"
-import Hero from "@modules/home/components/hero"
-import LatestProducts from "@modules/home/components/latest-products"
-import { getCollectionsWithProducts } from "@lib/data/collections"
+import BrandHero from "@modules/home/components/brand-hero"
+import UspBar from "@modules/home/components/usp-bar"
+import WhyBamboo from "@modules/home/components/why-bamboo"
+import Faq from "@modules/home/components/faq"
+import ProductPreview from "@modules/products/components/product-preview"
+import { getCollectionByHandle } from "@lib/data/collections"
+import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import { getProductPrice } from "@lib/util/get-product-price"
 import { getStoreName } from "@lib/util/env"
 
 export const metadata: Metadata = {
-  title: getStoreName(),
-  description: `Shop the latest at ${getStoreName()}.`,
+  title: `${getStoreName()} | Bamboe T-shirts voor heren`,
+  description:
+    "Witte heren T-shirts van bamboevezel: zachter dan katoen, verkoelend en van nature fris. Slim fit en regular fit, ronde hals en v-hals, maten S t/m XXL.",
 }
+
+// The shirts live in the collection with this handle. Products outside it
+// (such as leftovers from the demo data) stay off the homepage.
+const SHIRTS_COLLECTION = "t-shirts"
 
 export default async function Home({
   params,
@@ -18,42 +27,59 @@ export default async function Home({
   params: Promise<{ countryCode: string }>
 }) {
   const { countryCode } = await params
-  const collections = await getCollectionsWithProducts(countryCode)
   const region = await getRegion(countryCode)
 
-  if (!collections || !region) {
+  if (!region) {
     return null
   }
 
-  // The seed creates categories but no collections, so on a fresh store the
-  // featured section would render nothing at all.
-  const hasFeaturedProducts = collections.some(
-    (collection) => collection.products?.length
-  )
+  const collection = await getCollectionByHandle(SHIRTS_COLLECTION)
+  const { response } = await getProductsList({
+    countryCode,
+    queryParams: {
+      limit: 8,
+      ...(collection ? { collection_id: [collection.id] } : {}),
+    },
+  })
+  const products = response.products
+
+  const cheapest = products
+    .map((p) => getProductPrice({ product: p }).cheapestPrice)
+    .filter(Boolean)
+    .sort((a, b) => a!.calculated_price_number - b!.calculated_price_number)[0]
 
   return (
     <>
-      {/* ===================================================================
-        * EXAMPLE SECTION START
-        *
-        * <Hero /> is the dashed placeholder block on your homepage. To delete
-        * it: remove the <Hero /> line just below, remove its import at the top
-        * of this file, then delete the folder
-        * src/modules/home/components/hero. Nothing else depends on it.
-        * =================================================================== */}
-      <Hero />
-      {/* ===================================================================
-        * EXAMPLE SECTION END
-        * =================================================================== */}
-      <div className="py-12">
-        {hasFeaturedProducts ? (
-          <ul className="flex flex-col gap-x-6">
-            <FeaturedProducts collections={collections} region={region} />
+      <BrandHero
+        image={products[0]?.thumbnail}
+        fromPrice={cheapest?.calculated_price}
+      />
+      <UspBar />
+
+      {products.length > 0 && (
+        <section className="content-container py-16 small:py-24" data-testid="latest-products">
+          <div className="flex items-end justify-between mb-10 gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">
+                De collectie
+              </p>
+              <h2 className="text-3xl small:text-4xl font-bold">
+                Kies jouw bamboe T-shirt
+              </h2>
+            </div>
+          </div>
+          <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-4 small:gap-x-6 gap-y-10">
+            {products.map((product) => (
+              <li key={product.id}>
+                <ProductPreview product={product} region={region} />
+              </li>
+            ))}
           </ul>
-        ) : (
-          <LatestProducts countryCode={countryCode} region={region} />
-        )}
-      </div>
+        </section>
+      )}
+
+      <WhyBamboo />
+      <Faq />
     </>
   )
 }

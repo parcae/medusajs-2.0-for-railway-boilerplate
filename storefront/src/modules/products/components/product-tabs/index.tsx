@@ -14,11 +14,11 @@ type ProductTabsProps = {
 const ProductTabs = ({ product }: ProductTabsProps) => {
   const tabs = [
     {
-      label: "Product Information",
+      label: "Productinformatie",
       component: <ProductInfoTab product={product} />,
     },
     {
-      label: "Shipping & Returns",
+      label: "Verzending & retour",
       component: <ShippingInfoTab />,
     },
   ]
@@ -41,75 +41,76 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
   )
 }
 
+// Specs set on the product's metadata in the admin (pasvorm, halsvorm, ...),
+// shown with readable labels. Unknown keys are left out.
+const SPEC_LABELS: Record<string, string> = {
+  pasvorm: "Pasvorm",
+  halsvorm: "Halsvorm",
+  mouwlengte: "Mouwlengte",
+  kleur: "Kleur",
+  stof: "Stof",
+  met_stretch: "Stretch",
+  maatadvies: "Maatadvies",
+  wasvoorschrift: "Wasvoorschrift",
+}
+
 const ProductInfoTab = ({ product }: ProductTabsProps) => {
+  const specs = Object.entries(SPEC_LABELS)
+    .map(([key, label]) => [label, product.metadata?.[key]] as const)
+    .filter(([, value]) => typeof value === "string" && value)
+
   return (
-    <div className="text-small-regular py-8">
-      <div className="grid grid-cols-2 gap-x-8">
-        <div className="flex flex-col gap-y-4">
+    <div className="text-small-regular py-6">
+      <dl className="grid grid-cols-1 xsmall:grid-cols-2 gap-x-8 gap-y-4">
+        {product.material && (
           <div>
-            <span className="font-semibold">Material</span>
-            <p>{product.material ? product.material : "-"}</p>
+            <dt className="font-semibold">Materiaal</dt>
+            <dd>{product.material}</dd>
           </div>
-          <div>
-            <span className="font-semibold">Country of origin</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
+        )}
+        {specs.map(([label, value]) => (
+          <div key={label}>
+            <dt className="font-semibold">{label}</dt>
+            <dd>{value as string}</dd>
           </div>
-          <div>
-            <span className="font-semibold">Type</span>
-            <p>{product.type ? product.type.value : "-"}</p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-y-4">
-          <div>
-            <span className="font-semibold">Weight</span>
-            <p>{product.weight ? `${product.weight} g` : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Dimensions</span>
-            <p>
-              {product.length && product.width && product.height
-                ? `${product.length}L x ${product.width}W x ${product.height}H`
-                : "-"}
-            </p>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </div>
   )
 }
 
+// Only what the store actually offers: the shipping prices are the ones set
+// up in the admin, and 14 days to withdraw is the legal minimum in the EU.
 const ShippingInfoTab = () => {
   return (
-    <div className="text-small-regular py-8">
-      <div className="grid grid-cols-1 gap-y-8">
+    <div className="text-small-regular py-6">
+      <div className="grid grid-cols-1 gap-y-6">
         <div className="flex items-start gap-x-2">
           <FastDelivery />
           <div>
-            <span className="font-semibold">Fast delivery</span>
+            <span className="font-semibold">Verzending</span>
             <p className="max-w-sm">
-              Your package will arrive in 3-5 business days at your pick up
-              location or in the comfort of your home.
+              Nederland € 4,95, België € 5,95. Met track & trace.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Refresh />
           <div>
-            <span className="font-semibold">Simple exchanges</span>
+            <span className="font-semibold">Andere maat nodig?</span>
             <p className="max-w-sm">
-              Is the fit not quite right? No worries - we&apos;ll exchange your
-              product for a new one.
+              Twijfel je tussen twee maten, kies dan je gebruikelijke maat: het
+              shirt valt normaal.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Back />
           <div>
-            <span className="font-semibold">Easy returns</span>
+            <span className="font-semibold">14 dagen bedenktijd</span>
             <p className="max-w-sm">
-              Just return your product and we&apos;ll refund your money. No
-              questions asked – we&apos;ll do our best to make sure your return
-              is hassle-free.
+              Niet tevreden? Je kunt je bestelling binnen 14 dagen na ontvangst
+              retourneren. Lees hoe op de pagina Retourneren.
             </p>
           </div>
         </div>

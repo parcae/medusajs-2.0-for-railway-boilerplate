@@ -1,11 +1,15 @@
-import { Text } from "@medusajs/ui"
-
 import { getProductPrice } from "@lib/util/get-product-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 import { getProductsById } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
+
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"]
+const sizeRank = (size: string) => {
+  const i = SIZE_ORDER.indexOf(size.toUpperCase())
+  return i === -1 ? SIZE_ORDER.length : i
+}
 
 export default async function ProductPreview({
   product,
@@ -29,9 +33,19 @@ export default async function ProductPreview({
     product: pricedProduct,
   })
 
+  // Sizes on the card answer "is my size there?" before the click.
+  const sizes =
+    pricedProduct.options
+      ?.find((o) => ["maat", "size"].includes(o.title?.toLowerCase() ?? ""))
+      ?.values?.map((v) => v.value)
+      .sort((a, b) => sizeRank(a) - sizeRank(b)) ?? []
+
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
-      <div data-testid="product-wrapper">
+    <LocalizedClientLink
+      href={`/products/${product.handle}`}
+      className="group block"
+    >
+      <div data-testid="product-wrapper" className="flex flex-col gap-y-3">
         <Thumbnail
           thumbnail={product.thumbnail}
           images={product.images}
@@ -39,13 +53,24 @@ export default async function ProductPreview({
           isFeatured={isFeatured}
           alt={product.title}
         />
-        <div className="flex txt-compact-medium mt-4 justify-between">
-          <Text className="text-ui-fg-subtle" data-testid="product-title">
+        <div className="flex flex-col gap-y-1">
+          <h3
+            className="font-sans text-sm small:text-base font-semibold leading-snug group-hover:text-brand-700"
+            data-testid="product-title"
+          >
             {product.title}
-          </Text>
-          <div className="flex items-center gap-x-2">
+          </h3>
+          {product.subtitle && (
+            <p className="text-xs text-brand-800/70">{product.subtitle}</p>
+          )}
+          <div className="flex items-center gap-x-2 text-sm font-semibold">
             {cheapestPrice && <PreviewPrice price={cheapestPrice} />}
           </div>
+          {sizes.length > 0 && (
+            <p className="text-xs text-brand-800/70">
+              Maten {sizes.join(" · ")}
+            </p>
+          )}
         </div>
       </div>
     </LocalizedClientLink>

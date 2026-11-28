@@ -180,10 +180,10 @@ export default function ProductActions({
           data-testid="add-product-button"
         >
           {!selectedVariant
-            ? "Select variant"
+            ? "Kies je maat"
             : !inStock
-            ? "Out of stock"
-            : "Add to cart"}
+            ? "Uitverkocht"
+            : "In winkelmand"}
         </Button>
         <ErrorMessage error={error} data-testid="add-product-error-message" />
         <MobileActions

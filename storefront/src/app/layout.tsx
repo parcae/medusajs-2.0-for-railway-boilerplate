@@ -1,6 +1,21 @@
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
+import { Inter, Montserrat } from "next/font/google"
 import "styles/globals.css"
+
+// Montserrat echoes the "FIRST" in the logo and carries headings; Inter is the
+// body text. Both are self-hosted by next/font at build time.
+const display = Montserrat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+})
+const sans = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -15,12 +30,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-mode="light">
+    <html
+      lang="nl"
+      data-mode="light"
+      className={`${display.variable} ${sans.variable}`}
+    >
       <head>
         {/* The UCP profile, for AI agents. See src/app/.well-known/ucp. */}
         <link rel="ucp" href="/.well-known/ucp" />
       </head>
-      <body>
+      <body className="bg-cream text-brand-900 font-sans antialiased">
         <main className="relative">{props.children}</main>
       </body>
     </html>

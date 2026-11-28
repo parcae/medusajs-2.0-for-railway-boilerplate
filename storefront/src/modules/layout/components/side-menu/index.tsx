@@ -12,10 +12,12 @@ import { getStoreName } from "@lib/util/env"
 
 const SideMenuItems = {
   Home: "/",
-  Store: "/store",
-  Search: "/search",
-  Account: "/account",
-  Cart: "/cart",
+  "Alle T-shirts": "/store",
+  "Waarom bamboe": "/#waarom-bamboe",
+  "Veelgestelde vragen": "/#veelgestelde-vragen",
+  Zoeken: "/search",
+  "Mijn account": "/account",
+  Winkelmand: "/cart",
 }
 
 const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
@@ -62,7 +64,7 @@ const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
                         type="button"
                         data-testid="close-menu-button"
                         onClick={close}
-                        aria-label="Close menu"
+                        aria-label="Menu sluiten"
                       >
                         <XMark />
                       </button>
@@ -103,8 +105,8 @@ const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
                         />
                       </div>
                       <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} {getStoreName()}. All rights
-                        reserved.
+                        © {new Date().getFullYear()} {getStoreName()}. Alle rechten
+                        voorbehouden.
                       </Text>
                     </div>
                   </div>
