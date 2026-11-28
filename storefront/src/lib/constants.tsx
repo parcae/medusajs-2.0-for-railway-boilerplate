@@ -26,8 +26,12 @@ export const paymentInfoMap: Record<
     title: "PayPal",
     icon: <PayPal />,
   },
+  pp_mollie_mollie: {
+    title: "iDEAL, Bancontact of creditcard",
+    icon: <Ideal />,
+  },
   pp_system_default: {
-    title: "Manual Payment",
+    title: "Testbetaling",
     icon: <CreditCard />,
   },
   // Add more payment providers here
@@ -42,6 +46,32 @@ export const isPaypal = (providerId?: string) => {
 }
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
+}
+export const isMollie = (providerId?: string) => {
+  return providerId?.startsWith("pp_mollie_")
+}
+
+/**
+ * Session input for a Mollie payment. Mollie sends the buyer back to
+ * redirect_url after paying (or giving up), where /api/payment-return places
+ * the order; the webhook places it too if the buyer never comes back. Built in
+ * the browser because the return address must be the storefront's own origin.
+ */
+export const mollieSessionData = (cart: {
+  id: string
+  shipping_address?: { country_code?: string | null } | null
+}) => {
+  const countryCode = cart.shipping_address?.country_code?.toLowerCase() || "nl"
+  const params = new URLSearchParams({
+    provider: "mollie",
+    cart_id: cart.id,
+    country: countryCode,
+  })
+
+  return {
+    redirect_url: `${window.location.origin}/api/payment-return?${params}`,
+    locale: countryCode === "be" ? "nl_BE" : "nl_NL",
+  }
 }
 
 // Add currencies that don't need to be divided by 100

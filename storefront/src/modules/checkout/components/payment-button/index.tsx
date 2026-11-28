@@ -9,7 +9,14 @@ import ErrorMessage from "../error-message"
 import Spinner from "@modules/common/icons/spinner"
 import { placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import { isManual, isPaypal, isStripe } from "@lib/constants"
+import {
+  isManual,
+  isMollie,
+  isPaypal,
+  isStripe,
+  mollieSessionData,
+} from "@lib/constants"
+import { initiatePaymentSession } from "@lib/data/cart"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
@@ -46,6 +53,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           data-testid={dataTestId}
         />
       )
+    case isMollie(paymentSession?.provider_id):
+      return (
+        <MolliePaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
     case isManual(paymentSession?.provider_id):
       return (
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
@@ -59,7 +74,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return <Button disabled>Kies een betaalmethode</Button>
   }
 }
 
@@ -77,7 +92,7 @@ const GiftCardPaymentButton = () => {
       isLoading={submitting}
       data-testid="submit-order-button"
     >
-      Place order
+      Bestelling plaatsen
     </Button>
   )
 }
@@ -179,11 +194,95 @@ const StripePaymentButton = ({
         isLoading={submitting}
         data-testid={dataTestId}
       >
-        Place order
+        Bestelling plaatsen
       </Button>
       <ErrorMessage
         error={errorMessage}
         data-testid="stripe-payment-error-message"
+      />
+    </>
+  )
+}
+
+/**
+ * Mollie takes the payment on its own page. The session was started at the
+ * payment step with the return address, so this only sends the buyer to the
+ * checkout_url Mollie gave it. A session whose payment page has expired (or
+ * that never got one) is started again first, which creates a fresh payment.
+ * The order is placed by /api/payment-return, or by Mollie's webhook if the
+ * buyer never comes back.
+ */
+const MolliePaymentButton = ({
+  cart,
+  notReady,
+  "data-testid": dataTestId,
+}: {
+  cart: HttpTypes.StoreCart
+  notReady: boolean
+  "data-testid"?: string
+}) => {
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const findSession = (
+    collection?: HttpTypes.StorePaymentCollection | null
+  ) => collection?.payment_sessions?.find((s) => isMollie(s.provider_id))
+
+  const liveCheckoutUrl = (session?: HttpTypes.StorePaymentSession) => {
+    const url = session?.data?.checkout_url
+    const expiresAt = session?.data?.expires_at
+    if (typeof url !== "string" || !url) {
+      return null
+    }
+    if (typeof expiresAt === "string" && Date.parse(expiresAt) <= Date.now()) {
+      return null
+    }
+    return url
+  }
+
+  const handlePayment = async () => {
+    setSubmitting(true)
+    setErrorMessage(null)
+
+    try {
+      const session = findSession(cart.payment_collection)
+      let url = liveCheckoutUrl(session)
+
+      if (!url) {
+        const { payment_collection } = await initiatePaymentSession(cart, {
+          provider_id: session?.provider_id ?? "pp_mollie_mollie",
+          data: mollieSessionData(cart),
+        })
+        url = liveCheckoutUrl(findSession(payment_collection))
+      }
+
+      if (!url) {
+        throw new Error(
+          "De betaling kon niet worden gestart. Probeer het opnieuw."
+        )
+      }
+
+      window.location.assign(url)
+    } catch (err: any) {
+      setErrorMessage(err?.message ?? "De betaling kon niet worden gestart.")
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <Button
+        disabled={notReady}
+        onClick={handlePayment}
+        size="large"
+        isLoading={submitting}
+        data-testid={dataTestId}
+      >
+        Afrekenen
+      </Button>
+      <ErrorMessage
+        error={errorMessage}
+        data-testid="mollie-payment-error-message"
       />
     </>
   )
@@ -288,7 +387,7 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         size="large"
         data-testid="submit-order-button"
       >
-        Place order
+        Bestelling plaatsen
       </Button>
       <ErrorMessage
         error={errorMessage}

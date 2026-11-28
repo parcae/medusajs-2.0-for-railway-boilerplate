@@ -10,6 +10,8 @@ const Review = ({ cart }: { cart: any }) => {
   const searchParams = useSearchParams()
 
   const isOpen = searchParams.get("step") === "review"
+  // Set by /api/payment-return when the buyer came back from Mollie unpaid.
+  const paymentFailed = searchParams.get("payment") === "failed"
 
   const paidByGiftcard =
     cart?.gift_cards && cart?.gift_cards?.length > 0 && cart?.total === 0
@@ -31,18 +33,36 @@ const Review = ({ cart }: { cart: any }) => {
             }
           )}
         >
-          Review
+          Overzicht
         </Heading>
       </div>
       {isOpen && previousStepsCompleted && (
         <>
+          {paymentFailed && (
+            <div
+              className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+              data-testid="payment-failed-notice"
+            >
+              De betaling is niet gelukt of geannuleerd. Je winkelmand staat nog
+              klaar, dus je kunt het gewoon opnieuw proberen.
+            </div>
+          )}
           <div className="flex items-start gap-x-1 w-full mb-6">
             <div className="w-full">
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                By clicking the Place Order button, you confirm that you have
-                read, understand and accept our Terms of Use, Terms of Sale and
-                Returns Policy and acknowledge that you have read{" "}
-                {getStoreName()}&apos;s Privacy Policy.
+                Door op afrekenen te klikken ga je akkoord met de{" "}
+                <a href="terms" className="underline">
+                  algemene voorwaarden
+                </a>{" "}
+                en het{" "}
+                <a href="returns" className="underline">
+                  retourbeleid
+                </a>{" "}
+                van {getStoreName()}, en heb je het{" "}
+                <a href="privacy" className="underline">
+                  privacybeleid
+                </a>{" "}
+                gelezen.
               </Text>
             </div>
           </div>

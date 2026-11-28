@@ -264,6 +264,8 @@ export async function initiatePaymentSession(
   data: {
     provider_id: string
     context?: Record<string, unknown>
+    // Provider specific session input, e.g. Mollie's redirect_url and locale.
+    data?: Record<string, unknown>
   }
 ) {
   return sdk.store.payment
