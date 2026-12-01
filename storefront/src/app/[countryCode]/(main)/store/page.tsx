@@ -4,8 +4,8 @@ import { SortOptions } from "@modules/store/components/refinement-list/sort-prod
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
-  title: "Store",
-  description: "Explore all of our products.",
+  title: "Alle bamboe T-shirts voor heren | Bamboo First",
+  description: "Witte heren T-shirts van bamboevezel in slim fit en regular fit, met ronde hals of v-hals. Maten S t/m XXL, € 28,95.",
 }
 
 type Params = {
