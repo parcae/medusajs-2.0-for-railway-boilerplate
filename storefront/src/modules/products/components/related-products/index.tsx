@@ -47,17 +47,15 @@ export default async function RelatedProducts({
   }
 
   return (
-    <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <span className="text-base-regular text-gray-600 mb-6">
-          Related products
-        </span>
-        <p className="text-2xl-regular text-ui-fg-base max-w-lg">
-          You might also want to check out these products.
+    <div>
+      <div className="mb-10">
+        <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">
+          Meer bamboe
         </p>
+        <h2 className="text-3xl font-bold">Bekijk ook de andere modellen</h2>
       </div>
 
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">
+      <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-4 small:gap-x-6 gap-y-10">
         {products.map((product) => (
           <li key={product.id}>
             {region && <Product region={region} product={product} />}

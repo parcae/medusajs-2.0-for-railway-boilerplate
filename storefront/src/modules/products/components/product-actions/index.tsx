@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, useTransition } from "react"
 
 import { useIntersection } from "@lib/hooks/use-in-view"
-import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -14,6 +13,8 @@ import MobileActions from "./mobile-actions"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
+import { sizeRank } from "@lib/util/sizes"
+import BuyBoxTrust from "./buy-box-trust"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -22,12 +23,44 @@ type ProductActionsProps = {
 }
 
 const optionsAsKeymap = (variantOptions: any) => {
-  return variantOptions?.reduce((acc: Record<string, string | undefined>, varopt: any) => {
-    if (varopt.option && varopt.value !== null && varopt.value !== undefined) {
-      acc[varopt.option.title] = varopt.value
-    }
-    return acc
-  }, {})
+  return variantOptions?.reduce(
+    (acc: Record<string, string | undefined>, varopt: any) => {
+      if (
+        varopt.option &&
+        varopt.value !== null &&
+        varopt.value !== undefined
+      ) {
+        acc[varopt.option.title] = varopt.value
+      }
+      return acc
+    },
+    {}
+  )
+}
+
+const variantInStock = (v?: HttpTypes.StoreProductVariant) =>
+  !!v &&
+  (!v.manage_inventory ||
+    !!v.allow_backorder ||
+    (v.inventory_quantity ?? 0) > 0)
+
+// The variant to show first: the one ?v_id= names (product feeds link each
+// variant that way), else the first size in stock, preferring M, the most
+// bought size for men's shirts. A size is always selected, so the button never
+// starts out disabled behind a "choose your size" step.
+const PREFERRED_SIZE = "M"
+const defaultVariant = (variants: HttpTypes.StoreProductVariant[]) => {
+  const bySize = [...variants].sort(
+    (a, b) => sizeRank(a.options?.[0]?.value) - sizeRank(b.options?.[0]?.value)
+  )
+  const inStock = bySize.filter(variantInStock)
+  return (
+    inStock.find((v) =>
+      v.options?.some((o) => o.value?.toUpperCase() === PREFERRED_SIZE)
+    ) ??
+    inStock[0] ??
+    bySize[0]
+  )
 }
 
 export default function ProductActions({
@@ -42,26 +75,18 @@ export default function ProductActions({
   const router = useRouter()
   const [, startTransition] = useTransition()
 
-  // If there is only 1 variant, preselect the options
+  // Preselect a variant on load. Read ?v_id= from window rather than
+  // useSearchParams, which would need a Suspense boundary on this statically
+  // rendered page.
   useEffect(() => {
-    if (product.variants?.length === 1) {
-      const variantOptions = optionsAsKeymap(product.variants[0].options)
-      setOptions(variantOptions ?? {})
+    const variants = product.variants ?? []
+    if (!variants.length) {
+      return
     }
-  }, [product.variants])
-
-  // ?v_id= preselects that variant: the product feeds link each variant this
-  // way, so a shopper arriving from Google lands on the size and colour they
-  // clicked, and Merchant Center finds that variant's price on the page.
-  // Upstream uses the same parameter, but only writes it. Read from window
-  // rather than useSearchParams, which would need a Suspense boundary on this
-  // statically rendered page.
-  useEffect(() => {
     const variantId = new URLSearchParams(window.location.search).get("v_id")
-    const variant = product.variants?.find((v) => v.id === variantId)
-    if (variant) {
-      setOptions(optionsAsKeymap(variant.options) ?? {})
-    }
+    const variant =
+      variants.find((v) => v.id === variantId) ?? defaultVariant(variants)
+    setOptions(optionsAsKeymap(variant?.options) ?? {})
   }, [product.variants])
 
   const selectedVariant = useMemo(() => {
@@ -83,29 +108,23 @@ export default function ProductActions({
     }))
   }
 
-  // check if the selected variant is in stock
-  const inStock = useMemo(() => {
-    // If we don't manage inventory, we can always add to cart
-    if (selectedVariant && !selectedVariant.manage_inventory) {
-      return true
-    }
+  const inStock = useMemo(
+    () => variantInStock(selectedVariant),
+    [selectedVariant]
+  )
 
-    // If we allow back orders on the variant, we can add to cart
-    if (selectedVariant?.allow_backorder) {
-      return true
-    }
+  // An option value is available when some in-stock variant has it.
+  const isAvailable = (title: string) => (value: string) =>
+    (product.variants ?? []).some(
+      (v) =>
+        variantInStock(v) &&
+        v.options?.some((o) => o.option?.title === title && o.value === value)
+    )
 
-    // If there is inventory available, we can add to cart
-    if (
-      selectedVariant?.manage_inventory &&
-      (selectedVariant?.inventory_quantity || 0) > 0
-    ) {
-      return true
-    }
-
-    // Otherwise, we can't add to cart
-    return false
-  }, [selectedVariant])
+  // Low stock is shown as it is; a count above a handful says nothing useful.
+  const stockQuantity = selectedVariant?.manage_inventory
+    ? selectedVariant.inventory_quantity ?? 0
+    : null
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -137,7 +156,8 @@ export default function ProductActions({
       // cart badge never moved, and the shopper was told nothing at all. A
       // failed add has to be visible.
       setError(
-        e?.message ?? "Could not add this item to your cart. Please try again."
+        e?.message ??
+          "Toevoegen aan je winkelmand is mislukt. Probeer het opnieuw."
       )
     } finally {
       setIsAdding(false)
@@ -146,36 +166,38 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
-        <div>
-          {(product.variants?.length ?? 0) > 1 && (
-            <div className="flex flex-col gap-y-4">
-              {(product.options || []).map((option) => {
-                return (
-                  <div key={option.id}>
-                    <OptionSelect
-                      option={option}
-                      current={options[option.title ?? ""]}
-                      updateOption={setOptionValue}
-                      title={option.title ?? ""}
-                      data-testid="product-options"
-                      disabled={!!disabled || isAdding}
-                    />
-                  </div>
-                )
-              })}
-              <Divider />
-            </div>
-          )}
-        </div>
-
+      <div className="flex flex-col gap-y-5" ref={actionsRef}>
         <ProductPrice product={product} variant={selectedVariant} />
+
+        {(product.variants?.length ?? 0) > 1 && (
+          <div className="flex flex-col gap-y-4">
+            {(product.options || []).map((option) => (
+              <OptionSelect
+                key={option.id}
+                option={option}
+                current={options[option.title ?? ""]}
+                updateOption={setOptionValue}
+                title={option.title ?? ""}
+                isAvailable={isAvailable(option.title ?? "")}
+                data-testid="product-options"
+                disabled={!!disabled || isAdding}
+              />
+            ))}
+          </div>
+        )}
+
+        <StockLine
+          variantSelected={!!selectedVariant}
+          inStock={inStock}
+          quantity={stockQuantity}
+        />
 
         <Button
           onClick={handleAddToCart}
           disabled={!inStock || !selectedVariant || !!disabled || isAdding}
           variant="primary"
-          className="w-full h-10"
+          size="xlarge"
+          className="w-full h-14 text-base"
           isLoading={isAdding}
           data-testid="add-product-button"
         >
@@ -186,11 +208,15 @@ export default function ProductActions({
             : "In winkelmand"}
         </Button>
         <ErrorMessage error={error} data-testid="add-product-error-message" />
+
+        <BuyBoxTrust />
+
         <MobileActions
           product={product}
           variant={selectedVariant}
           options={options}
           updateOptions={setOptionValue}
+          isAvailable={isAvailable}
           inStock={inStock}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
@@ -200,5 +226,37 @@ export default function ProductActions({
         />
       </div>
     </>
+  )
+}
+
+const StockLine = ({
+  variantSelected,
+  inStock,
+  quantity,
+}: {
+  variantSelected: boolean
+  inStock: boolean
+  quantity: number | null
+}) => {
+  if (!variantSelected) {
+    return null
+  }
+  if (!inStock) {
+    return (
+      <p className="text-sm text-brand-800/80" data-testid="stock-line">
+        Deze maat is tijdelijk uitverkocht.
+      </p>
+    )
+  }
+  return (
+    <p
+      className="flex items-center gap-x-2 text-sm font-medium text-brand-700"
+      data-testid="stock-line"
+    >
+      <span className="w-2 h-2 rounded-full bg-brand-500" aria-hidden="true" />
+      {quantity !== null && quantity <= 3
+        ? `Op voorraad, nog ${quantity} in deze maat`
+        : "Op voorraad"}
+    </p>
   )
 }

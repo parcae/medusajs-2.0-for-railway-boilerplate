@@ -13,6 +13,21 @@ type ProductTabsProps = {
 
 const ProductTabs = ({ product }: ProductTabsProps) => {
   const tabs = [
+    ...(product.description
+      ? [
+          {
+            label: "Beschrijving",
+            component: (
+              <p
+                className="text-small-regular leading-relaxed whitespace-pre-line py-6 text-brand-900/90"
+                data-testid="product-description"
+              >
+                {product.description}
+              </p>
+            ),
+          },
+        ]
+      : []),
     {
       label: "Productinformatie",
       component: <ProductInfoTab product={product} />,
@@ -25,7 +40,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
 
   return (
     <div className="w-full">
-      <Accordion type="multiple">
+      <Accordion type="multiple" defaultValue={[tabs[0]?.label]}>
         {tabs.map((tab, i) => (
           <Accordion.Item
             key={i}

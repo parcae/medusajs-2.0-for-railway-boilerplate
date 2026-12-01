@@ -18,17 +18,19 @@ export default function ProductPrice({
   const selectedPrice = variant ? variantPrice : cheapestPrice
 
   if (!selectedPrice) {
-    return <div className="block w-32 h-9 bg-gray-100 animate-pulse" />
+    return <div className="block w-32 h-9 bg-brand-50 animate-pulse rounded" />
   }
 
   return (
-    <div className="flex flex-col text-ui-fg-base">
+    <div className="flex items-baseline flex-wrap gap-x-3 gap-y-1">
       <span
-        className={clx("text-xl-semi", {
-          "text-ui-fg-interactive": selectedPrice.price_type === "sale",
+        className={clx("text-3xl font-bold font-display", {
+          "text-red-700": selectedPrice.price_type === "sale",
         })}
       >
-        {!variant && "From "}
+        {!variant && (
+          <span className="text-base font-semibold mr-1">Vanaf</span>
+        )}
         <span
           data-testid="product-price"
           data-value={selectedPrice.calculated_price_number}
@@ -38,21 +40,19 @@ export default function ProductPrice({
       </span>
       {selectedPrice.price_type === "sale" && (
         <>
-          <p>
-            <span className="text-ui-fg-subtle">Original: </span>
-            <span
-              className="line-through"
-              data-testid="original-product-price"
-              data-value={selectedPrice.original_price_number}
-            >
-              {selectedPrice.original_price}
-            </span>
-          </p>
-          <span className="text-ui-fg-interactive">
+          <span
+            className="line-through text-brand-800/60"
+            data-testid="original-product-price"
+            data-value={selectedPrice.original_price_number}
+          >
+            {selectedPrice.original_price}
+          </span>
+          <span className="rounded bg-red-700 px-2 py-0.5 text-xs font-bold text-white">
             -{selectedPrice.percentage_diff}%
           </span>
         </>
       )}
+      <span className="text-xs text-brand-800/70">incl. btw</span>
     </div>
   )
 }

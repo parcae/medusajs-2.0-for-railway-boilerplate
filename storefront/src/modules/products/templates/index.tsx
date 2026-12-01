@@ -1,11 +1,15 @@
 import React, { Suspense } from "react"
 
 import ImageGallery from "@modules/products/components/image-gallery"
+import ModelSwitcher from "@modules/products/components/model-switcher"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
+import UspBar from "@modules/home/components/usp-bar"
+import WhyBamboo from "@modules/home/components/why-bamboo"
+import Faq from "@modules/home/components/faq"
 import { notFound } from "next/navigation"
 import ProductActionsWrapper from "./product-actions-wrapper"
 import { HttpTypes } from "@medusajs/types"
@@ -16,6 +20,13 @@ type ProductTemplateProps = {
   countryCode: string
 }
 
+/**
+ * Photos left, buy box right and sticky on desktop; on a phone the photos come
+ * first and the buy box straight after, with the sticky add to cart bar once
+ * it scrolls away. The buy box holds only what a decision needs: title, three
+ * benefits, price, cut, size, stock, button and reassurance. Everything else
+ * (details, why bamboo, questions, the other cuts) follows below.
+ */
 const ProductTemplate: React.FC<ProductTemplateProps> = ({
   product,
   region,
@@ -28,41 +39,56 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   return (
     <>
       <div
-        className="content-container flex flex-col small:flex-row small:items-start py-6 relative"
+        className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-x-12 gap-y-6 pt-0 small:pt-8 pb-12"
         data-testid="product-container"
       >
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-6">
-          <ProductInfo product={product} />
-          <ProductTabs product={product} />
-        </div>
-        <div className="block w-full relative">
+        <div className="w-full small:col-start-1 small:row-start-1">
           <ImageGallery
             images={product?.images || []}
             productTitle={product?.title}
           />
         </div>
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-12">
-          <Suspense
-            fallback={
-              <ProductActions
-                disabled={true}
-                product={product}
-                region={region}
-              />
-            }
-          >
-            <ProductActionsWrapper id={product.id} region={region} />
-          </Suspense>
+
+        {/* On desktop the buy box spans both rows and sticks while the photos
+            and details scroll past; it is short enough to fit any screen. */}
+        <div className="small:row-span-2 small:col-start-2 small:row-start-1">
+          <div className="flex flex-col gap-y-6 small:sticky small:top-32">
+            <ProductInfo product={product} />
+            <Suspense fallback={null}>
+              <ModelSwitcher product={product} countryCode={countryCode} />
+            </Suspense>
+            <Suspense
+              fallback={
+                <ProductActions
+                  disabled={true}
+                  product={product}
+                  region={region}
+                />
+              }
+            >
+              <ProductActionsWrapper id={product.id} region={region} />
+            </Suspense>
+          </div>
+        </div>
+
+        <div className="small:col-start-1 small:row-start-2">
+          <ProductTabs product={product} />
         </div>
       </div>
+
+      <UspBar />
+      <WhyBamboo />
+
       <div
-        className="content-container my-16 small:my-32"
+        className="content-container py-16 small:py-24"
         data-testid="related-products-container"
       >
         <Suspense fallback={<SkeletonRelatedProducts />}>
           <RelatedProducts product={product} countryCode={countryCode} />
         </Suspense>
       </div>
+
+      <Faq />
     </>
   )
 }

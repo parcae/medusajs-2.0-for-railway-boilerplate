@@ -1,6 +1,12 @@
 "use client"
 
-import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@headlessui/react"
+import {
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+  Transition,
+  TransitionChild,
+} from "@headlessui/react"
 import { Button } from "@medusajs/ui"
 import { Minus, Plus, ShoppingBag, XMark } from "@medusajs/icons"
 import { usePathname, useRouter } from "next/navigation"
@@ -14,6 +20,7 @@ import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
+import { Icon } from "@modules/home/components/why-bamboo/icons"
 
 /**
  * The cart as a drawer that slides in from the right. It opens when the
@@ -202,6 +209,8 @@ const CartDropdown = ({
                       >
                         Bekijk winkelmand
                       </LocalizedClientLink>
+
+                      <CartTrust />
                     </div>
                   </>
                 ) : (
@@ -228,6 +237,39 @@ const CartDropdown = ({
     </>
   )
 }
+
+/**
+ * Reassurance at the moment of paying: how payment is handled, the right to
+ * withdraw, shipping, and a real address to ask questions. All facts; keep
+ * them in step with the product page (buy-box-trust) and the policy pages.
+ */
+const CartTrust = () => (
+  <div className="mt-1 flex flex-col gap-y-3 border-t border-brand-100 pt-4">
+    <ul className="grid grid-cols-1 gap-y-2 text-xs text-brand-900/90">
+      <li className="flex items-center gap-x-2">
+        <Icon name="lock" className="w-4 h-4 text-brand-600" />
+        Veilig betalen via Mollie, met iDEAL of Bancontact
+      </li>
+      <li className="flex items-center gap-x-2">
+        <Icon name="return" className="w-4 h-4 text-brand-600" />
+        14 dagen bedenktijd na ontvangst
+      </li>
+      <li className="flex items-center gap-x-2">
+        <Icon name="truck" className="w-4 h-4 text-brand-600" />
+        Verzending NL € 4,95 · BE € 5,95, met track & trace
+      </li>
+    </ul>
+    <p className="text-xs text-brand-800/70">
+      Vragen? Mail{" "}
+      <a
+        href="mailto:hallo@bamboofirst.com"
+        className="underline text-brand-700"
+      >
+        hallo@bamboofirst.com
+      </a>
+    </p>
+  </div>
+)
 
 const QuantityStepper = ({
   lineId,

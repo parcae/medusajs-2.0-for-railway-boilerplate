@@ -4,12 +4,7 @@ import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 import { getProductsById } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
-
-const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"]
-const sizeRank = (size: string) => {
-  const i = SIZE_ORDER.indexOf(size.toUpperCase())
-  return i === -1 ? SIZE_ORDER.length : i
-}
+import { isSizeOption, sortSizes } from "@lib/util/sizes"
 
 export default async function ProductPreview({
   product,
@@ -34,11 +29,11 @@ export default async function ProductPreview({
   })
 
   // Sizes on the card answer "is my size there?" before the click.
-  const sizes =
+  const sizes = sortSizes(
     pricedProduct.options
-      ?.find((o) => ["maat", "size"].includes(o.title?.toLowerCase() ?? ""))
-      ?.values?.map((v) => v.value)
-      .sort((a, b) => sizeRank(a) - sizeRank(b)) ?? []
+      ?.find((o) => isSizeOption(o.title))
+      ?.values?.map((v) => v.value) ?? []
+  )
 
   return (
     <LocalizedClientLink
