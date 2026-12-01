@@ -50,22 +50,20 @@ const Item: React.FC<AccordionItemProps> = ({
       {...props}
       className={clx(
         "border-grey-20 group border-t last:mb-0 last:border-b",
-        "py-3",
+        "py-4",
         className
       )}
     >
       {/* x@ts-expect-error */}
       <AccordionPrimitive.Header className="px-1">
         <div className="flex flex-col">
-          <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Text className="text-ui-fg-subtle text-sm">{title}</Text>
-            </div>
-            {/* x@ts-expect-error */}
-            <AccordionPrimitive.Trigger>
-              {customTrigger || <MorphingTrigger />}
-            </AccordionPrimitive.Trigger>
-          </div>
+          {/* The whole row opens the panel, not only the small plus icon. */}
+          <AccordionPrimitive.Trigger className="flex w-full items-center justify-between text-left">
+            <Text className="text-brand-900 text-base small:text-lg font-semibold">
+              {title}
+            </Text>
+            {customTrigger || <MorphingTrigger />}
+          </AccordionPrimitive.Trigger>
           {subtitle && (
             <Text as="span" size="small" className="mt-1">
               {subtitle}

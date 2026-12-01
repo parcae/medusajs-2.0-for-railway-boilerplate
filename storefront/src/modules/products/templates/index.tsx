@@ -39,7 +39,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   return (
     <>
       <div
-        className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-x-12 gap-y-6 pt-0 small:pt-8 pb-12"
+        className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 large:gap-x-16 gap-y-6 pt-0 small:pt-8 pb-12"
         data-testid="product-container"
       >
         <div className="w-full small:col-start-1 small:row-start-1">

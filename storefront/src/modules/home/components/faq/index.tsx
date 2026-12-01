@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: "Is een bamboe shirt beter dan katoen?",
-    a: "Bamboevezel voelt gladder aan, voert warmte en vocht sneller af en remt van nature geurvormende bacteriën. Daardoor blijft het shirt koeler en langer fris dan een vergelijkbaar katoenen shirt.",
+    a: "Bamboevezel voelt gladder aan, regelt je temperatuur (warmte en vocht afvoeren als het warm is, een isolerende luchtlaag vasthouden als het koud is) en remt van nature geurvormende bacteriën. Daardoor draagt het shirt het hele jaar prettiger en blijft het langer fris dan een vergelijkbaar katoenen shirt.",
   },
   {
     q: "Wat kost de verzending?",

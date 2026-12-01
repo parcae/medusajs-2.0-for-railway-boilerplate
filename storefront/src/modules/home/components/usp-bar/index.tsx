@@ -1,14 +1,17 @@
 import { Icon, type IconName } from "@modules/home/components/why-bamboo/icons"
+import { seasonalCopy } from "@lib/util/season"
 
 // The four reasons to buy, readable in two seconds right under the hero.
-const USPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: "feather", title: "Ultiem zacht", text: "Gladder dan katoen" },
-  { icon: "thermo", title: "Verkoelend", text: "Voert warmte en vocht af" },
-  { icon: "fresh", title: "Van nature fris", text: "Remt geurtjes" },
-  { icon: "leaf", title: "Duurzamer", text: "Snelgroeiend bamboe" },
-]
-
+// The temperature benefit follows the season (lib/util/season.ts).
 export default function UspBar() {
+  const season = seasonalCopy()
+  const USPS: { icon: IconName; title: string; text: string }[] = [
+    { icon: "feather", title: "Ultiem zacht", text: "Gladder dan katoen" },
+    { icon: "thermo", title: season.benefitTitle, text: season.benefitText },
+    { icon: "fresh", title: "Van nature fris", text: "Remt geurtjes" },
+    { icon: "leaf", title: "Duurzamer", text: "Snelgroeiend bamboe" },
+  ]
+
   return (
     <section aria-label="Voordelen" className="bg-white border-y border-brand-100">
       <ul className="content-container grid grid-cols-2 small:grid-cols-4 gap-6 py-6">

@@ -2,6 +2,7 @@ import Image from "next/image"
 import { Button } from "@medusajs/ui"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { currentSeason, seasonalCopy } from "@lib/util/season"
 
 /**
  * The first screen: what it is, why it is better, and one obvious button. The
@@ -23,11 +24,13 @@ export default function BrandHero({
             T-shirts van bamboevezel
           </p>
           <h1 className="text-4xl small:text-5xl font-bold leading-[1.1]">
-            Het basic shirt dat zachter, koeler en frisser draagt
+            {currentSeason() === "warm"
+              ? "Het basic shirt dat zachter, koeler en frisser draagt"
+              : "Het basic shirt dat zachter, warmer en frisser draagt"}
           </h1>
           <p className="text-lg text-brand-800/80 max-w-lg">
-            Wit heren T-shirt van bamboe. Gladder dan katoen, verkoelend op
-            warme dagen en van nature fris. In slim fit en regular fit, met
+            Wit heren T-shirt van bamboe. Gladder dan katoen,{" "}
+            {seasonalCopy().heroLine} en van nature fris. In slim fit en regular fit, met
             ronde hals of v-hals.
           </p>
           <div className="flex flex-wrap items-center gap-4">

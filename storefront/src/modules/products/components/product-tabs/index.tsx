@@ -19,7 +19,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
             label: "Beschrijving",
             component: (
               <p
-                className="text-small-regular leading-relaxed whitespace-pre-line py-6 text-brand-900/90"
+                className="text-base leading-relaxed whitespace-pre-line pt-2 pb-6 text-brand-900/90"
                 data-testid="product-description"
               >
                 {product.description}
@@ -75,7 +75,7 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
     .filter(([, value]) => typeof value === "string" && value)
 
   return (
-    <div className="text-small-regular py-6">
+    <div className="text-base pt-2 pb-6">
       <dl className="grid grid-cols-1 xsmall:grid-cols-2 gap-x-8 gap-y-4">
         {product.material && (
           <div>
@@ -98,7 +98,7 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
 // up in the admin, and 14 days to withdraw is the legal minimum in the EU.
 const ShippingInfoTab = () => {
   return (
-    <div className="text-small-regular py-6">
+    <div className="text-base pt-2 pb-6">
       <div className="grid grid-cols-1 gap-y-6">
         <div className="flex items-start gap-x-2">
           <FastDelivery />

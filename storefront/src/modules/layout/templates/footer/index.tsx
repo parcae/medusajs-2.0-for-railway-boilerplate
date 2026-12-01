@@ -43,8 +43,8 @@ export default async function Footer() {
             </span>
           </LocalizedClientLink>
           <p className="text-sm leading-relaxed">
-            T-shirts van bamboevezel voor heren. Zachter dan katoen, verkoelend
-            in de zomer en van nature fris.
+            T-shirts van bamboevezel voor heren. Zachter dan katoen, warm in de
+            winter, koel in de zomer en van nature fris.
           </p>
         </div>
 

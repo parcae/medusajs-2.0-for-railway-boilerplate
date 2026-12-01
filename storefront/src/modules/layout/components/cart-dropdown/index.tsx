@@ -219,7 +219,7 @@ const CartDropdown = ({
                       Je winkelmand is nog leeg
                     </p>
                     <p className="text-sm text-brand-800/70">
-                      Ontdek onze bamboe T-shirts: zacht, verkoelend en fris.
+                      Ontdek onze bamboe T-shirts: zacht, warm in de winter en koel in de zomer.
                     </p>
                     <LocalizedClientLink href="/store">
                       <Button size="large">Bekijk de shirts</Button>

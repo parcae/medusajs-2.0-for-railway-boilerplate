@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "./icons"
+import { seasonalCopy } from "@lib/util/season"
 
 // Mirrors the bamboo benefits in the product descriptions, so the homepage,
 // the product pages and what AI assistants read about the store all say the
@@ -11,7 +12,7 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "thermo",
-    title: "Koel in de zomer, warm in de winter",
+    title: "SEASON",
     text: "De poreuze vezel voert warmte en vocht sneller af dan katoen, en houdt in de winter juist een isolerende luchtlaag vast.",
   },
   {
@@ -57,7 +58,9 @@ export default function WhyBamboo() {
               <span className="flex items-center justify-center w-11 h-11 rounded-full bg-brand-400 text-brand-900 mb-4">
                 <Icon name={b.icon} />
               </span>
-              <h3 className="text-lg font-semibold mb-2">{b.title}</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                {b.title === "SEASON" ? seasonalCopy().whyTitle : b.title}
+              </h3>
               <p className="text-sm leading-relaxed text-brand-800/80">
                 {b.text}
               </p>
