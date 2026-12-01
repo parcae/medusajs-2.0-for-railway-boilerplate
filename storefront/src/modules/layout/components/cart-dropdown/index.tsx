@@ -176,9 +176,17 @@ const CartDropdown = ({
                       ))}
                     </ul>
 
-                    <div className="border-t border-brand-100 px-6 py-5 flex flex-col gap-y-3 bg-cream">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold">Subtotaal</span>
+                    {/* Kept to three short rows so the item list keeps the
+                        room, and an upsell or bundle offer can go at the end
+                        of that list without pushing the button out of view. */}
+                    <div className="border-t border-brand-100 px-6 pt-3 pb-4 flex flex-col gap-y-2.5 bg-cream">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-sm font-semibold">
+                          Subtotaal{" "}
+                          <span className="text-xs font-normal text-brand-800/70">
+                            incl. btw, excl. verzending
+                          </span>
+                        </span>
                         <span
                           className="text-lg font-semibold"
                           data-testid="cart-subtotal"
@@ -190,26 +198,15 @@ const CartDropdown = ({
                           })}
                         </span>
                       </div>
-                      <p className="text-xs text-brand-800/70">
-                        Inclusief btw. Verzendkosten zie je bij het afrekenen.
-                      </p>
                       <LocalizedClientLink href="/checkout?step=address">
                         <Button
-                          className="w-full"
+                          className="w-full h-12"
                           size="large"
                           data-testid="go-to-checkout-button"
                         >
                           Afrekenen
                         </Button>
                       </LocalizedClientLink>
-                      <LocalizedClientLink
-                        href="/cart"
-                        className="text-center text-sm underline text-brand-700 hover:text-brand-800"
-                        data-testid="go-to-cart-button"
-                      >
-                        Bekijk winkelmand
-                      </LocalizedClientLink>
-
                       <CartTrust />
                     </div>
                   </>
@@ -239,36 +236,24 @@ const CartDropdown = ({
 }
 
 /**
- * Reassurance at the moment of paying: how payment is handled, the right to
- * withdraw, shipping, and a real address to ask questions. All facts; keep
- * them in step with the product page (buy-box-trust) and the policy pages.
+ * Reassurance at the moment of paying, in one line under the button. Facts
+ * only; keep them in step with the product page (buy-box-trust).
  */
+const CART_TRUST = [
+  { icon: "lock", label: "Veilig betalen" },
+  { icon: "return", label: "14 dagen bedenktijd" },
+  { icon: "truck", label: "Track & trace" },
+] as const
+
 const CartTrust = () => (
-  <div className="mt-1 flex flex-col gap-y-3 border-t border-brand-100 pt-4">
-    <ul className="grid grid-cols-1 gap-y-2 text-xs text-brand-900/90">
-      <li className="flex items-center gap-x-2">
-        <Icon name="lock" className="w-4 h-4 text-brand-600" />
-        Veilig betalen via Mollie, met iDEAL of Bancontact
+  <ul className="flex items-center justify-between text-[11px] text-brand-800/80">
+    {CART_TRUST.map((item) => (
+      <li key={item.label} className="flex items-center gap-x-1">
+        <Icon name={item.icon} className="w-3.5 h-3.5 text-brand-600" />
+        {item.label}
       </li>
-      <li className="flex items-center gap-x-2">
-        <Icon name="return" className="w-4 h-4 text-brand-600" />
-        14 dagen bedenktijd na ontvangst
-      </li>
-      <li className="flex items-center gap-x-2">
-        <Icon name="truck" className="w-4 h-4 text-brand-600" />
-        Verzending NL € 4,95 · BE € 5,95, met track & trace
-      </li>
-    </ul>
-    <p className="text-xs text-brand-800/70">
-      Vragen? Mail{" "}
-      <a
-        href="mailto:hallo@bamboofirst.com"
-        className="underline text-brand-700"
-      >
-        hallo@bamboofirst.com
-      </a>
-    </p>
-  </div>
+    ))}
+  </ul>
 )
 
 const QuantityStepper = ({
