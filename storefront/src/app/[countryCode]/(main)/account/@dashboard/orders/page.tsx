@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { listOrders } from "@lib/data/orders"
 
 export const metadata: Metadata = {
-  title: "Orders",
+  title: "Bestellingen",
   description: "Overview of your previous orders.",
 }
 

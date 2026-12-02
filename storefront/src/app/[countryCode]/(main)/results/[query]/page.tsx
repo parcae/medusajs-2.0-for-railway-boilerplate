@@ -6,7 +6,7 @@ import { search } from "@modules/search/actions"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 export const metadata: Metadata = {
-  title: "Search",
+  title: "Zoeken",
   description: "Explore all of our products.",
 }
 

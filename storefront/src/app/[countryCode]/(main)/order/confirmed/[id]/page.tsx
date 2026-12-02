@@ -26,7 +26,7 @@ async function getOrder(id: string) {
 }
 
 export const metadata: Metadata = {
-  title: "Order Confirmed",
+  title: "Bestelling geplaatst",
   description: "Je bestelling is geplaatst",
 }
 

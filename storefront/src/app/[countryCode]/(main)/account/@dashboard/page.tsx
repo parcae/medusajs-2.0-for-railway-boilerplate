@@ -6,7 +6,7 @@ import { getCustomer } from "@lib/data/customer"
 import { listOrders } from "@lib/data/orders"
 
 export const metadata: Metadata = {
-  title: "Account",
+  title: "Mijn account",
   description: "Overview of your account activity.",
 }
 

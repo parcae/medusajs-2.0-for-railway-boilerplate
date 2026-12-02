@@ -8,7 +8,7 @@ import { getRegion } from "@lib/data/regions"
 import { getCustomer } from "@lib/data/customer"
 
 export const metadata: Metadata = {
-  title: "Addresses",
+  title: "Adressen",
   description: "View your addresses",
 }
 

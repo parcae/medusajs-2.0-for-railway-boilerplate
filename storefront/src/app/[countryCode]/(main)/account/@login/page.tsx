@@ -4,7 +4,7 @@ import LoginTemplate from "@modules/account/templates/login-template"
 import { getStoreName } from "@lib/util/env"
 
 export const metadata: Metadata = {
-  title: "Sign in",
+  title: "Inloggen",
   description: `Sign in to your ${getStoreName()} account.`,
 }
 

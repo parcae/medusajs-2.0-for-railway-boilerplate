@@ -6,7 +6,7 @@ import { HttpTypes } from "@medusajs/types"
 import { getCustomer } from "@lib/data/customer"
 
 export const metadata: Metadata = {
-  title: "Cart",
+  title: "Winkelmand",
   description: "View your cart",
 }
 

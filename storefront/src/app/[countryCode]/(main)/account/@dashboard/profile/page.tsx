@@ -12,7 +12,7 @@ import { getCustomer } from "@lib/data/customer"
 import { getStoreName } from "@lib/util/env"
 
 export const metadata: Metadata = {
-  title: "Profile",
+  title: "Profiel",
   description: `View and edit your ${getStoreName()} profile.`,
 }
 
