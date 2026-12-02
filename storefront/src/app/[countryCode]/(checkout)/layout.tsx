@@ -13,7 +13,7 @@ export default function CheckoutLayout({
 }) {
   return (
     <div className="w-full bg-white relative small:min-h-screen">
-      <div className="h-16 bg-white border-b border-brand-100">
+      <div className="h-20 bg-white border-b border-brand-100">
         <nav className="flex h-full items-center content-container justify-between">
           <LocalizedClientLink
             href="/cart"
@@ -30,11 +30,11 @@ export default function CheckoutLayout({
             aria-label={`${getStoreName()} home`}
           >
             <Image
-              src="/logo-bamboo-first-96.png"
+              src="/logo-bamboo-first.png"
               alt={getStoreName()}
-              width={124}
-              height={50}
-              className="h-9 w-auto"
+              width={119}
+              height={48}
+              className="h-12 w-auto"
             />
           </LocalizedClientLink>
           <div className="flex-1 basis-0 hidden small:flex justify-end text-xs text-brand-800/80">

@@ -34,11 +34,11 @@ export default async function Footer() {
           <LocalizedClientLink href="/" aria-label={`${getStoreName()} home`}>
             <span className="inline-flex rounded-lg bg-cream px-3 py-2">
               <Image
-                src="/logo-bamboo-first-96.png"
+                src="/logo-bamboo-first.png"
                 alt={getStoreName()}
-                width={148}
-                height={60}
-                className="h-10 w-auto"
+                width={139}
+                height={56}
+                className="h-14 w-auto"
               />
             </span>
           </LocalizedClientLink>

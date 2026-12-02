@@ -24,7 +24,7 @@ export default async function Nav() {
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
       <AnnouncementBar />
-      <header className="relative h-16 small:h-20 mx-auto border-b border-brand-100 bg-white/95 backdrop-blur">
+      <header className="relative h-[72px] small:h-[88px] mx-auto border-b border-brand-100 bg-white/95 backdrop-blur">
         <nav className="content-container flex items-center justify-between w-full h-full text-brand-900">
           <div className="flex items-center h-full flex-1 basis-0 gap-x-8">
             <div className="h-full small:hidden">
@@ -37,12 +37,12 @@ export default async function Nav() {
               aria-label={`${getStoreName()} home`}
             >
               <Image
-                src="/logo-bamboo-first-96.png"
+                src="/logo-bamboo-first.png"
                 alt={getStoreName()}
-                width={178}
-                height={72}
+                width={159}
+                height={64}
                 priority
-                className="h-12 w-auto"
+                className="h-16 w-auto"
               />
             </LocalizedClientLink>
           </div>
@@ -54,12 +54,12 @@ export default async function Nav() {
             aria-label={`${getStoreName()} home`}
           >
             <Image
-              src="/logo-bamboo-first-96.png"
+              src="/logo-bamboo-first.png"
               alt={getStoreName()}
-              width={148}
-              height={60}
+              width={119}
+              height={48}
               priority
-              className="h-10 w-auto"
+              className="h-12 w-auto"
             />
           </LocalizedClientLink>
 
