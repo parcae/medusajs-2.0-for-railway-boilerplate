@@ -3,9 +3,8 @@
 import { Button } from "@medusajs/ui"
 import { isEqual } from "lodash"
 import { useParams, useRouter } from "next/navigation"
-import { useEffect, useMemo, useRef, useState, useTransition } from "react"
+import { useEffect, useMemo, useState, useTransition } from "react"
 
-import { useIntersection } from "@lib/hooks/use-in-view"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -63,6 +62,24 @@ const defaultVariant = (variants: HttpTypes.StoreProductVariant[]) => {
   )
 }
 
+// The four cuts are separate products, so switching from slim to regular fit
+// loads a new page. The chosen size is kept in sessionStorage and picked again
+// there when it is in stock, so the shopper does not have to choose it twice.
+// Storage can throw (private mode, blocked cookies); then it is simply skipped.
+const SIZE_KEY = "bf:size"
+const readSize = () => {
+  try {
+    return window.sessionStorage.getItem(SIZE_KEY)
+  } catch {
+    return null
+  }
+}
+const rememberSize = (value: string) => {
+  try {
+    window.sessionStorage.setItem(SIZE_KEY, value)
+  } catch {}
+}
+
 export default function ProductActions({
   product,
   region,
@@ -84,8 +101,16 @@ export default function ProductActions({
       return
     }
     const variantId = new URLSearchParams(window.location.search).get("v_id")
+    const remembered = readSize()
     const variant =
-      variants.find((v) => v.id === variantId) ?? defaultVariant(variants)
+      variants.find((v) => v.id === variantId) ??
+      variants.find(
+        (v) =>
+          variantInStock(v) &&
+          !!remembered &&
+          v.options?.some((o) => o.value === remembered)
+      ) ??
+      defaultVariant(variants)
     setOptions(optionsAsKeymap(variant?.options) ?? {})
   }, [product.variants])
 
@@ -102,6 +127,7 @@ export default function ProductActions({
 
   // update the options when a variant is selected
   const setOptionValue = (title: string, value: string) => {
+    rememberSize(value)
     setOptions((prev) => ({
       ...prev,
       [title]: value,
@@ -126,9 +152,6 @@ export default function ProductActions({
     ? selectedVariant.inventory_quantity ?? 0
     : null
 
-  const actionsRef = useRef<HTMLDivElement>(null)
-
-  const inView = useIntersection(actionsRef, "0px")
 
   // add the selected variant to the cart
   const handleAddToCart = async () => {
@@ -166,7 +189,7 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-5" ref={actionsRef}>
+      <div className="flex flex-col gap-y-5">
         <ProductPrice product={product} variant={selectedVariant} />
 
         {(product.variants?.length ?? 0) > 1 && (
@@ -221,7 +244,7 @@ export default function ProductActions({
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           error={error}
-          show={!inView}
+          show={true}
           optionsDisabled={!!disabled || isAdding}
         />
       </div>

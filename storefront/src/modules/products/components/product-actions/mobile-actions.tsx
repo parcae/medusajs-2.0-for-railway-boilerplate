@@ -34,8 +34,9 @@ type MobileActionsProps = {
 }
 
 /**
- * The add to cart bar that sticks to the bottom of the screen on phones once
- * the buy box has scrolled away. One row: the chosen size (tap to change) and
+ * The add to cart bar that sticks to the bottom of the screen on phones for
+ * the whole product page, so buying is one tap away wherever the shopper has
+ * scrolled; globals.css pads the footer so nothing hides behind it. One row: the chosen size (tap to change) and
  * the button. The size sheet closes as soon as a size is picked, because the
  * only thing left to do then is add to cart.
  */

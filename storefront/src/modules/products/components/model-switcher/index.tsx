@@ -57,21 +57,24 @@ export default async function ModelSwitcher({
     },
   ].filter((row) => row.choices.length > 1)
 
+  // Kept quiet on purpose: two small segmented toggles side by side, so the
+  // size choice and the button below stay the focus of the buy box.
   return (
-    <div className="flex flex-col gap-y-4" data-testid="model-switcher">
+    <div
+      className="grid grid-cols-2 gap-x-3 gap-y-3"
+      data-testid="model-switcher"
+    >
       {rows.map((row) => (
-        <div key={row.label} className="flex flex-col gap-y-2">
-          <span className="text-sm">
-            <span className="font-semibold">{row.label}:</span> {row.current}
-          </span>
-          <div className="grid grid-cols-2 gap-2">
+        <div key={row.label} className="flex flex-col gap-y-1.5 min-w-0">
+          <span className="text-xs text-brand-800/70">{row.label}</span>
+          <div className="flex rounded-full bg-brand-50 p-0.5">
             {row.choices.map((choice) => {
               const selected = choice.value === row.current
               const className = clx(
-                "flex items-center justify-center h-11 rounded-lg border text-sm font-semibold",
+                "flex-1 flex items-center justify-center h-8 px-2 rounded-full text-[13px] whitespace-nowrap transition-colors",
                 selected
-                  ? "border-brand-700 bg-brand-50 text-brand-900 ring-1 ring-brand-700"
-                  : "border-brand-200 bg-white hover:border-brand-500"
+                  ? "bg-white text-brand-900 font-semibold shadow-sm"
+                  : "text-brand-800/70 hover:text-brand-900"
               )
               if (selected || !choice.target) {
                 return (
