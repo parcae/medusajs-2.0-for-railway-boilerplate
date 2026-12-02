@@ -21,7 +21,7 @@ type ShippingProps = {
 type Option = HttpTypes.StoreCartShippingOption
 
 /** The options shoppers choose one of, for the items that share a shipping profile */
-type Group = {
+export type Group = {
   profileId: string | null
   titles: string[]
   options: Option[]
@@ -41,7 +41,7 @@ type Group = {
  * gets one group and the same single list as upstream. So does a backend that
  * does not expose the item profiles (see retrieveCart in lib/data/cart.ts).
  */
-const groupByProfile = (
+export const groupByProfile = (
   cart: HttpTypes.StoreCart,
   options: Option[]
 ): Group[] => {

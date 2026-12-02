@@ -18,20 +18,20 @@ export default function Error({
 
   return (
     <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Something went wrong</h1>
+      <h1 className="text-2xl-semi text-ui-fg-base">Er ging iets mis</h1>
       <p className="text-small-regular text-ui-fg-base text-center max-w-md">
-        We could not load this page. Please try again, and get in touch if it
-        keeps happening.
+        Deze pagina kon niet worden geladen. Probeer het opnieuw, en neem
+        contact met ons op als het blijft gebeuren.
       </p>
       {error.digest && (
         <p className="text-small-regular text-ui-fg-muted">
-          Reference: {error.digest}
+          Referentie: {error.digest}
         </p>
       )}
       <Button onClick={reset} variant="secondary">
-        Try again
+        Opnieuw proberen
       </Button>
-      <InteractiveLink href="/">Go to frontpage</InteractiveLink>
+      <InteractiveLink href="/">Naar de homepage</InteractiveLink>
     </div>
   )
 }

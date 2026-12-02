@@ -2,40 +2,42 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import Wrapper from "@modules/checkout/components/payment-wrapper"
-import CheckoutForm from "@modules/checkout/templates/checkout-form"
-import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
-import { enrichLineItems, retrieveCart } from "@lib/data/cart"
-import { HttpTypes } from "@medusajs/types"
+import OnePageCheckout from "@modules/checkout/templates/one-page"
+import { retrieveCart } from "@lib/data/cart"
 import { getCustomer } from "@lib/data/customer"
+import { listCartShippingMethods } from "@lib/data/fulfillment"
+import { listCartPaymentMethods } from "@lib/data/payment"
 
 export const metadata: Metadata = {
-  title: "Checkout",
+  title: "Afrekenen",
 }
 
-const fetchCart = async () => {
+export default async function Checkout({
+  params,
+}: {
+  params: Promise<{ countryCode: string }>
+}) {
+  const { countryCode } = await params
   const cart = await retrieveCart()
-  if (!cart) {
+  if (!cart || !cart.items?.length) {
     return notFound()
   }
 
-  if (cart?.items?.length) {
-    const enrichedItems = await enrichLineItems(cart?.items, cart?.region_id!)
-    cart.items = enrichedItems as HttpTypes.StoreCartLineItem[]
-  }
-
-  return cart
-}
-
-export default async function Checkout() {
-  const cart = await fetchCart()
-  const customer = await getCustomer()
+  const [customer, shippingOptions, paymentMethods] = await Promise.all([
+    getCustomer(),
+    listCartShippingMethods(cart.id),
+    listCartPaymentMethods(cart.region?.id ?? ""),
+  ])
 
   return (
-    <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">
-      <Wrapper cart={cart}>
-        <CheckoutForm cart={cart} customer={customer} />
-      </Wrapper>
-      <CheckoutSummary cart={cart} />
-    </div>
+    <Wrapper cart={cart}>
+      <OnePageCheckout
+        cart={cart}
+        customer={customer}
+        shippingOptions={shippingOptions ?? []}
+        paymentMethods={paymentMethods ?? []}
+        countryCode={countryCode}
+      />
+    </Wrapper>
   )
 }

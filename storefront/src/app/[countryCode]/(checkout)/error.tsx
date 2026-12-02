@@ -19,21 +19,21 @@ export default function CheckoutError({
   return (
     <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)] px-6">
       <h1 className="text-2xl-semi text-ui-fg-base">
-        Checkout could not continue
+        Afrekenen lukt even niet
       </h1>
       <p className="text-small-regular text-ui-fg-base text-center max-w-md">
-        Something went wrong while loading this step. Your cart has been kept,
-        so nothing has been lost and you have not been charged.
+        Er ging iets mis bij het laden van de checkout. Je winkelmand is
+        bewaard en er is niets afgeschreven.
       </p>
       {error.digest && (
         <p className="text-small-regular text-ui-fg-muted">
-          Reference: {error.digest}
+          Referentie: {error.digest}
         </p>
       )}
       <Button onClick={reset} variant="secondary">
-        Try again
+        Opnieuw proberen
       </Button>
-      <InteractiveLink href="/cart">Back to shopping cart</InteractiveLink>
+      <InteractiveLink href="/cart">Terug naar winkelmand</InteractiveLink>
     </div>
   )
 }

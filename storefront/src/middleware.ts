@@ -73,9 +73,15 @@ async function getCountryCode(
   try {
     let countryCode
 
-    const vercelCountryCode = request.headers
-      .get("x-vercel-ip-country")
-      ?.toLowerCase()
+    // The visitor's country as the CDN in front of the store reports it:
+    // Cloudflare's CF-IPCountry (when bamboofirst.com is proxied through
+    // Cloudflare with IP Geolocation on) or Vercel's header. Railway sends
+    // neither. Only used when the URL has no country yet, so a /nl or /be
+    // link, and every crawler following one, stays where it was sent.
+    const vercelCountryCode = (
+      request.headers.get("cf-ipcountry") ??
+      request.headers.get("x-vercel-ip-country")
+    )?.toLowerCase()
 
     const urlCountryCode = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
 
