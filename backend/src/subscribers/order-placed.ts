@@ -1,40 +1,51 @@
-import { Modules } from '@medusajs/framework/utils'
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import { INotificationModuleService, IOrderModuleService } from '@medusajs/framework/types'
 import { SubscriberArgs, SubscriberConfig } from '@medusajs/medusa'
-import { SENDGRID_API_KEY, SENDGRID_ORDER_PLACED_TEMPLATE_ID } from '../lib/constants'
+import { render } from '@react-email/components'
+import * as React from 'react'
+import {
+  BACKEND_URL,
+  RESEND_FROM_EMAIL,
+  SENDGRID_API_KEY,
+  SENDGRID_FROM_EMAIL,
+  SENDGRID_ORDER_PLACED_TEMPLATE_ID,
+  STOREFRONT_URL,
+} from '../lib/constants'
 import { EmailTemplates } from '../modules/email-notifications/templates'
-import { RESEND_FROM_EMAIL } from '../lib/constants'
+import { OrderConfirmationEmail } from '../modules/email-notifications/templates/shop/order-confirmation'
+import { OrderNotifyEmail } from '../modules/email-notifications/templates/shop/order-notify'
+import { ShopOrder } from '../modules/email-notifications/templates/shop/shared'
 
+/**
+ * Two emails per order: a Dutch confirmation to the customer and a heads up to
+ * the shop (ORDER_NOTIFY_EMAIL, else the sender address).
+ *
+ * With SendGrid the emails are rendered here from the React templates in
+ * templates/shop and sent as HTML, so they need no Dynamic Template in the
+ * SendGrid dashboard. A SENDGRID_ORDER_PLACED_TEMPLATE_ID, when set, still
+ * wins for the customer email. With Resend the existing order-placed template
+ * is used as before.
+ */
 export default async function orderPlacedHandler({
   event: { data },
   container,
 }: SubscriberArgs<any>) {
   const notificationModuleService: INotificationModuleService = container.resolve(Modules.NOTIFICATION)
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+
+  if (SENDGRID_API_KEY && !SENDGRID_ORDER_PLACED_TEMPLATE_ID) {
+    await sendRenderedEmails(container, notificationModuleService, data.id, logger)
+    return
+  }
+
   const orderModuleService: IOrderModuleService = container.resolve(Modules.ORDER)
-  
   const order = await orderModuleService.retrieveOrder(data.id, { relations: ['items', 'summary', 'shipping_address'] })
 
   // Digital orders have no shipping address at all. This used to read
   // `order.shipping_address.id` unguarded and outside the try block, so such an
   // order threw here and the confirmation email was never sent.
-  let shippingAddress = order.shipping_address ?? null
+  const shippingAddress = order.shipping_address ?? null
 
-  if (!shippingAddress && (order as any).shipping_address_id) {
-    try {
-      shippingAddress = await (orderModuleService as any).orderAddressService_?.retrieve(
-        (order as any).shipping_address_id
-      )
-    } catch (error) {
-      console.error('Could not load the shipping address for order', order.id, error)
-    }
-  }
-
-  // SendGrid resolves `template` as a Dynamic Template ID from its own dashboard,
-  // while Resend resolves it against the React templates in ../modules/email-notifications.
-  if (SENDGRID_API_KEY && !SENDGRID_ORDER_PLACED_TEMPLATE_ID) {
-    console.error('SENDGRID_ORDER_PLACED_TEMPLATE_ID is not set - skipping order confirmation email')
-    return
-  }
   const template = SENDGRID_API_KEY ? SENDGRID_ORDER_PLACED_TEMPLATE_ID! : EmailTemplates.ORDER_PLACED
 
   try {
@@ -58,6 +69,101 @@ export default async function orderPlacedHandler({
     })
   } catch (error) {
     console.error('Error sending order confirmation notification:', error)
+  }
+}
+
+async function sendRenderedEmails(
+  container: SubscriberArgs<any>['container'],
+  notifications: INotificationModuleService,
+  orderId: string,
+  logger: { error: (msg: string) => void; info: (msg: string) => void }
+) {
+  // Query, not the order module: it calculates the totals, which the module
+  // only stores as raw line amounts.
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const {
+    data: [order],
+  } = await query.graph({
+    entity: 'order',
+    fields: [
+      'id',
+      'display_id',
+      'email',
+      'currency_code',
+      'created_at',
+      'total',
+      'item_total',
+      'shipping_total',
+      'tax_total',
+      'discount_total',
+      'items.id',
+      'items.product_title',
+      'items.variant_title',
+      'items.thumbnail',
+      'items.quantity',
+      'items.total',
+      'shipping_address.*',
+      'shipping_methods.name',
+    ],
+    filters: { id: orderId },
+  })
+
+  if (!order) {
+    logger.error(`Order emails: order ${orderId} not found`)
+    return
+  }
+
+  const shopOrder = order as unknown as ShopOrder
+  const contactEmail = process.env.ORDER_REPLY_TO_EMAIL || SENDGRID_FROM_EMAIL || ''
+  const notifyEmail = process.env.ORDER_NOTIFY_EMAIL || SENDGRID_FROM_EMAIL
+
+  // Each email on its own, so a failure of one never stops the other.
+  try {
+    const html = await render(
+      React.createElement(OrderConfirmationEmail, {
+        order: shopOrder,
+        storefrontUrl: STOREFRONT_URL,
+        contactEmail,
+      })
+    )
+    await notifications.createNotifications({
+      to: shopOrder.email,
+      channel: 'email',
+      template: 'order-confirmation',
+      content: { subject: `Je bestelling #${shopOrder.display_id} bij Bamboo First`, html },
+      data: {},
+    })
+    logger.info(`Order emails: confirmation sent for order #${shopOrder.display_id}`)
+  } catch (error: any) {
+    logger.error(`Order emails: confirmation for order ${orderId} failed: ${error?.message}`)
+  }
+
+  if (!notifyEmail) {
+    return
+  }
+  try {
+    const html = await render(
+      React.createElement(OrderNotifyEmail, {
+        order: shopOrder,
+        adminUrl: `${/^https?:\/\//.test(BACKEND_URL) ? BACKEND_URL : `https://${BACKEND_URL}`}/app/orders/${shopOrder.id}`,
+        storefrontUrl: STOREFRONT_URL,
+      })
+    )
+    await notifications.createNotifications({
+      to: notifyEmail,
+      channel: 'email',
+      template: 'order-notify',
+      content: {
+        subject: `Nieuwe bestelling #${shopOrder.display_id}: ${new Intl.NumberFormat('nl-NL', {
+          style: 'currency',
+          currency: shopOrder.currency_code.toUpperCase(),
+        }).format(Number(shopOrder.total))}`,
+        html,
+      },
+      data: {},
+    })
+  } catch (error: any) {
+    logger.error(`Order emails: shop notification for order ${orderId} failed: ${error?.message}`)
   }
 }
 
