@@ -30,7 +30,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   const label = isSizeOption(title) ? "Maat" : title
 
   return (
-    <div className="flex flex-col gap-y-3">
+    <div className="flex flex-col gap-y-2">
       <div className="flex items-center justify-between text-sm">
         <span>
           <span className="font-semibold">{label}:</span>{" "}
@@ -42,7 +42,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
           </span>
         )}
       </div>
-      <div className="grid grid-cols-5 gap-2" data-testid={dataTestId}>
+      <div className="flex flex-wrap gap-2" data-testid={dataTestId}>
         {ordered.map((v) => {
           const selected = v === current
           const available = isAvailable ? isAvailable(v ?? "") : true
@@ -56,9 +56,9 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
                 available ? `${label} ${v}` : `${label} ${v}, uitverkocht`
               }
               className={clx(
-                "h-11 rounded-lg border text-sm font-semibold transition-colors",
+                "h-10 min-w-[3.25rem] px-3 rounded-lg border text-sm transition-colors",
                 selected
-                  ? "border-brand-700 bg-brand-700 text-white"
+                  ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50 text-brand-900 font-semibold"
                   : "border-brand-200 bg-white text-brand-900 hover:border-brand-500",
                 !available && !selected && "text-brand-900/40 line-through"
               )}

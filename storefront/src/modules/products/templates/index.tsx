@@ -5,7 +5,10 @@ import ModelSwitcher from "@modules/products/components/model-switcher"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
-import ProductInfo from "@modules/products/templates/product-info"
+import ProductInfo, {
+  ProductHighlights,
+} from "@modules/products/templates/product-info"
+import ProductReviews from "@modules/products/components/reviews"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
 import UspBar from "@modules/home/components/usp-bar"
 import WhyBamboo from "@modules/home/components/why-bamboo"
@@ -52,21 +55,28 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         {/* On desktop the buy box spans both rows and sticks while the photos
             and details scroll past; it is short enough to fit any screen. */}
         <div className="small:row-span-2 small:col-start-2 small:row-start-1">
-          <div className="flex flex-col gap-y-6 small:sticky small:top-32">
+          <div className="flex flex-col gap-y-5 small:sticky small:top-32">
             <ProductInfo product={product} />
-            <Suspense fallback={null}>
-              <ModelSwitcher product={product} countryCode={countryCode} />
-            </Suspense>
             <Suspense
               fallback={
                 <ProductActions
                   disabled={true}
                   product={product}
                   region={region}
+                  highlights={<ProductHighlights />}
                 />
               }
             >
-              <ProductActionsWrapper id={product.id} region={region} />
+              <ProductActionsWrapper
+                id={product.id}
+                region={region}
+                highlights={<ProductHighlights />}
+                modelSwitcher={
+                  <Suspense fallback={null}>
+                    <ModelSwitcher product={product} countryCode={countryCode} />
+                  </Suspense>
+                }
+              />
             </Suspense>
           </div>
         </div>
@@ -78,6 +88,8 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
 
       <UspBar />
       <WhyBamboo />
+
+      <ProductReviews />
 
       <div
         className="content-container py-16 small:py-24"

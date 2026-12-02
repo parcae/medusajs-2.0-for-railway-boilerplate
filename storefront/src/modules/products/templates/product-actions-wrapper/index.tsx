@@ -8,9 +8,13 @@ import ProductActions from "@modules/products/components/product-actions"
 export default async function ProductActionsWrapper({
   id,
   region,
+  highlights,
+  modelSwitcher,
 }: {
   id: string
   region: HttpTypes.StoreRegion
+  highlights?: React.ReactNode
+  modelSwitcher?: React.ReactNode
 }) {
   const [product] = await getProductsById({
     ids: [id],
@@ -21,5 +25,12 @@ export default async function ProductActionsWrapper({
     return null
   }
 
-  return <ProductActions product={product} region={region} />
+  return (
+    <ProductActions
+      product={product}
+      region={region}
+      highlights={highlights}
+      modelSwitcher={modelSwitcher}
+    />
+  )
 }

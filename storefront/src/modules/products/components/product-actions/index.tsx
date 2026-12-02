@@ -3,7 +3,7 @@
 import { Button } from "@medusajs/ui"
 import { isEqual } from "lodash"
 import { useParams, useRouter } from "next/navigation"
-import { useEffect, useMemo, useState, useTransition } from "react"
+import React, { useEffect, useMemo, useState, useTransition } from "react"
 
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 
@@ -19,6 +19,10 @@ type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
+  // Rendered between the price and the size: the benefits and the model
+  // switcher, which are server components and so come in from the page.
+  highlights?: React.ReactNode
+  modelSwitcher?: React.ReactNode
 }
 
 const optionsAsKeymap = (variantOptions: any) => {
@@ -84,6 +88,8 @@ export default function ProductActions({
   product,
   region,
   disabled,
+  highlights,
+  modelSwitcher,
 }: ProductActionsProps) {
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
@@ -189,50 +195,60 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-5">
+      {/* The buy box builds up in the order a shopper decides: what it is
+          and what it costs, why it is good, which cut, which size, is it
+          there, buy. The choices and the button sit in a narrower column so
+          they read as one block. */}
+      <div className="flex flex-col gap-y-6">
         <ProductPrice product={product} variant={selectedVariant} />
 
-        {(product.variants?.length ?? 0) > 1 && (
-          <div className="flex flex-col gap-y-4">
-            {(product.options || []).map((option) => (
-              <OptionSelect
-                key={option.id}
-                option={option}
-                current={options[option.title ?? ""]}
-                updateOption={setOptionValue}
-                title={option.title ?? ""}
-                isAvailable={isAvailable(option.title ?? "")}
-                data-testid="product-options"
-                disabled={!!disabled || isAdding}
-              />
-            ))}
-          </div>
-        )}
+        {highlights}
 
-        <StockLine
-          variantSelected={!!selectedVariant}
-          inStock={inStock}
-          quantity={stockQuantity}
-        />
+        <div className="flex flex-col gap-y-5 small:max-w-[440px] pt-6 border-t border-brand-100">
+          {modelSwitcher}
 
-        <Button
-          onClick={handleAddToCart}
-          disabled={!inStock || !selectedVariant || !!disabled || isAdding}
-          variant="primary"
-          size="xlarge"
-          className="w-full h-14 text-base"
-          isLoading={isAdding}
-          data-testid="add-product-button"
-        >
-          {!selectedVariant
-            ? "Kies je maat"
-            : !inStock
-            ? "Uitverkocht"
-            : "In winkelmand"}
-        </Button>
-        <ErrorMessage error={error} data-testid="add-product-error-message" />
+          {(product.variants?.length ?? 0) > 1 && (
+            <div className="flex flex-col gap-y-4">
+              {(product.options || []).map((option) => (
+                <OptionSelect
+                  key={option.id}
+                  option={option}
+                  current={options[option.title ?? ""]}
+                  updateOption={setOptionValue}
+                  title={option.title ?? ""}
+                  isAvailable={isAvailable(option.title ?? "")}
+                  data-testid="product-options"
+                  disabled={!!disabled || isAdding}
+                />
+              ))}
+            </div>
+          )}
 
-        <BuyBoxTrust />
+          <StockLine
+            variantSelected={!!selectedVariant}
+            inStock={inStock}
+            quantity={stockQuantity}
+          />
+
+          <Button
+            onClick={handleAddToCart}
+            disabled={!inStock || !selectedVariant || !!disabled || isAdding}
+            variant="primary"
+            size="large"
+            className="w-full h-12 text-base"
+            isLoading={isAdding}
+            data-testid="add-product-button"
+          >
+            {!selectedVariant
+              ? "Kies je maat"
+              : !inStock
+              ? "Uitverkocht"
+              : "In winkelmand"}
+          </Button>
+          <ErrorMessage error={error} data-testid="add-product-error-message" />
+
+          <BuyBoxTrust />
+        </div>
 
         <MobileActions
           product={product}
