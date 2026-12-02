@@ -27,7 +27,12 @@ const CountrySelect = forwardRef<
 
     return region.countries?.map((country) => ({
       value: country.iso_2,
-      label: country.display_name,
+      // The backend names countries in English; the shop speaks Dutch.
+      label: country.iso_2
+        ? new Intl.DisplayNames(["nl"], { type: "region" }).of(
+            country.iso_2.toUpperCase()
+          ) ?? country.display_name
+        : country.display_name,
     }))
   }, [region])
 

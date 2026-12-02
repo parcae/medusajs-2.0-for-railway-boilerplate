@@ -167,11 +167,15 @@ export default function ProductActions({
     setError(null)
 
     try {
-      await addToCart({
+      const result = await addToCart({
         variantId: selectedVariant.id,
         quantity: 1,
         countryCode,
       })
+      if (result?.error) {
+        setError(result.error)
+        return
+      }
 
       // Belt and braces on top of the scoped cache tag the action revalidates.
       // This was added when the cart was uncached and revalidateTag had nothing

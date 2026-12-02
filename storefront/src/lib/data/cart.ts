@@ -134,8 +134,13 @@ export async function addToCart({
     throw new Error("Error retrieving or creating cart")
   }
 
-  await sdk.store.cart
-    .createLineItem(
+  // A refused add (most often: the last ones in stock are already in the
+  // cart) is returned, not thrown. Next replaces the message of an error
+  // thrown from a server action with a generic English one in production,
+  // so a thrown error reached the shopper as "An error occurred in the
+  // Server Components render".
+  try {
+    await sdk.store.cart.createLineItem(
       cart.id,
       {
         variant_id: variantId,
@@ -144,10 +149,16 @@ export async function addToCart({
       {},
       await getAuthHeaders()
     )
-    .then(async () => {
-      await revalidateCacheTag("carts")
-    })
-    .catch(medusaError)
+  } catch (e: any) {
+    const message = String(e?.message ?? "")
+    console.error("Add to cart refused:", message)
+    return {
+      error: /inventory|stock/i.test(message)
+        ? "Je hebt alle beschikbare stuks in deze maat al in je winkelmand."
+        : "Toevoegen aan je winkelmand is mislukt. Probeer het opnieuw.",
+    }
+  }
+  await revalidateCacheTag("carts")
 }
 
 export async function updateLineItem({

@@ -16,7 +16,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
         Bamboo First
       </p>
       <h1
-        className="text-2xl small:text-[1.8rem] font-bold leading-tight"
+        className="text-2xl small:text-[1.6rem] font-bold leading-tight"
         data-testid="product-title"
       >
         {product.title}

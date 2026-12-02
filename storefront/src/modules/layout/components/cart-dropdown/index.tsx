@@ -265,20 +265,25 @@ const QuantityStepper = ({
 }) => {
   const router = useRouter()
   const [pending, setPending] = useState(false)
+  const [limit, setLimit] = useState(false)
   const [, startTransition] = useTransition()
 
+  // A refused increase is almost always stock running out; say so instead of
+  // the plus silently doing nothing.
   const change = async (next: number) => {
     if (next < 1 || pending) {
       return
     }
     setPending(true)
+    setLimit(false)
     await updateLineItem({ lineId, quantity: next })
       .then(() => startTransition(() => router.refresh()))
-      .catch(() => null)
+      .catch(() => setLimit(next > quantity))
       .finally(() => setPending(false))
   }
 
   return (
+    <div className="flex flex-col items-start gap-y-1">
     <div
       className="inline-flex items-center border border-brand-200 rounded-full"
       data-testid="cart-item-quantity"
@@ -303,6 +308,12 @@ const QuantityStepper = ({
       >
         <Plus />
       </button>
+    </div>
+    {limit && (
+      <span className="text-xs text-brand-800/80" role="status">
+        Meer is er niet op voorraad
+      </span>
+    )}
     </div>
   )
 }
