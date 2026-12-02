@@ -391,7 +391,7 @@ export default function OnePageCheckout({
                 {isMollie(provider) ? "iDEAL, Bancontact en meer" : "Testbetaling"}
               </span>
               <span className="flex gap-x-1.5">
-                {["iDEAL", "Bancontact"].map((m) => (
+                {(isMollie(provider) ? ["iDEAL", "Bancontact"] : []).map((m) => (
                   <span
                     key={m}
                     className="rounded border border-brand-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-brand-900"
