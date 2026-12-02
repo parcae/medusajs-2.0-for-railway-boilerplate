@@ -17,8 +17,38 @@ export type Review = {
   date?: string
 }
 
-// Average score (out of 5) and the number of reviews it is based on.
-export const REVIEW_SUMMARY: { rating: number; count: number } | null = null
-
 // Three or four reviews for the block on the product page.
-export const REVIEWS: Review[] = []
+// Texts as the customers wrote them.
+export const REVIEWS: Review[] = [
+  {
+    name: "Jeroen",
+    rating: 5,
+    text: "Heerlijke zachte shirts met een prima pasvorm",
+    date: "maart 2026",
+  },
+  {
+    name: "Ton",
+    rating: 4,
+    text: "Met dit warme weer is het fijn om een shirt aan te hebben dat verkoeld en ademt.",
+    date: "juni 2026",
+  },
+  {
+    name: "Vincent",
+    rating: 5,
+    text: "Fijne zachte stof, veel beter dan katoen. Mooi als ondershirt ook.",
+    date: "september 2026",
+  },
+]
+
+// Average score (out of 5) and the number of reviews it is based on, worked
+// out from REVIEWS so the score can never drift from the reviews it claims to
+// summarize. Add a review above and the stars follow.
+export const REVIEW_SUMMARY: { rating: number; count: number } | null =
+  REVIEWS.length
+    ? {
+        rating:
+          REVIEWS.reduce((sum, review) => sum + review.rating, 0) /
+          REVIEWS.length,
+        count: REVIEWS.length,
+      }
+    : null

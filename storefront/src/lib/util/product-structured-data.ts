@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
+import { REVIEWS, REVIEW_SUMMARY } from "@lib/reviews"
 
 /**
  * schema.org Product data for a product page, as JSON-LD. Search engines and
@@ -23,6 +24,31 @@ export const getPricedVariants = (product: HttpTypes.StoreProduct) =>
   (product.variants ?? []).filter(
     (variant) => variant.calculated_price?.calculated_amount != null
   )
+
+// The same genuine reviews the page shows (lib/reviews.ts), so search engines
+// can show the stars. Nothing is added while there are none.
+const reviewData = () =>
+  REVIEW_SUMMARY
+    ? {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: REVIEW_SUMMARY.rating.toFixed(1),
+          reviewCount: REVIEW_SUMMARY.count,
+          bestRating: 5,
+          worstRating: 1,
+        },
+        review: REVIEWS.map((review) => ({
+          "@type": "Review",
+          author: { "@type": "Person", name: review.name },
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: review.rating,
+            bestRating: 5,
+          },
+          reviewBody: review.text,
+        })),
+      }
+    : {}
 
 export const buildProductStructuredData = ({
   product,
@@ -69,6 +95,7 @@ export const buildProductStructuredData = ({
       sku: variants[0]?.sku || undefined,
       url: productUrl,
       offers: variants[0] ? buildOffer(variants[0], productUrl) : undefined,
+      ...reviewData(),
     }
   }
 
@@ -80,6 +107,7 @@ export const buildProductStructuredData = ({
     image: images,
     url: productUrl,
     productGroupID: product.id,
+    ...reviewData(),
     variesBy: (product.options ?? []).map((option) => option.title),
     // Each variant's offer links `?v_id={variant}`, as upstream does, which
     // the product page reads to preselect it. The product feeds use the same
