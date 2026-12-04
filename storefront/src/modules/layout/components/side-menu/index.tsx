@@ -21,6 +21,7 @@ const ITEMS: [string, string][] = [
   ["Home", "/"],
   ["Alle T-shirts", "/store"],
   ["Waarom bamboe", "/#waarom-bamboe"],
+  ["Herkomst & materiaal", "/herkomst"],
   ["Veelgestelde vragen", "/#veelgestelde-vragen"],
   ["Zoeken", "/search"],
   ["Mijn account", "/account"],

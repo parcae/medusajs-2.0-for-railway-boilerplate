@@ -14,7 +14,7 @@ import { getStoreName } from "@lib/util/env"
 export const metadata: Metadata = {
   title: `${getStoreName()} | Bamboe T-shirts voor heren`,
   description:
-    "Witte heren T-shirts van bamboevezel: zachter dan katoen, warm in de winter, koel in de zomer en van nature fris. Slim fit en regular fit, ronde hals en v-hals, maten S t/m XXL.",
+    "Witte heren T-shirts van bamboevezel: zachter dan katoen, warm in de winter, koel in de zomer, stof getest volgens OEKO-TEX®. Slim fit en regular fit, ronde hals en v-hals, maten S t/m XXL.",
 }
 
 // The shirts live in the collection with this handle. Products outside it

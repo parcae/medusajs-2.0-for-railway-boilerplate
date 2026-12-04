@@ -6,6 +6,7 @@ import { getCollectionsList } from "@lib/data/collections"
 import { listRegions } from "@lib/data/regions"
 import { getBaseURL, getStoreName, isSearchEnabled } from "@lib/util/env"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { COMPOSITION_EN, OEKO_TEX } from "@lib/util/origin"
 
 /**
  * /llms.txt
@@ -207,6 +208,15 @@ export async function GET() {
   if (collectionList.length) {
     lines.push("", "## Collections", "", ...collectionList)
   }
+
+  // Verifiable facts an assistant can quote when asked how the shirts are
+  // made. The page itself is in Dutch.
+  lines.push(
+    "",
+    "## Materials and origin",
+    "",
+    `- [Herkomst & materiaal](${root}/herkomst): composition ${COMPOSITION_EN}. Bamboo grown in Yibin (Sichuan, China), fabric knitted by Foshan Zhuyuan Textile in Foshan (Guangdong, China), garments sewn in Chengdu (Sichuan, China). Fabric certified to OEKO-TEX STANDARD 100, product class ${OEKO_TEX.productClass}, certificate ${OEKO_TEX.number} (${OEKO_TEX.url}).`
+  )
 
   lines.push(
     "",

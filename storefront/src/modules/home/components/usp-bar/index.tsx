@@ -8,8 +8,8 @@ export default function UspBar() {
   const USPS: { icon: IconName; title: string; text: string }[] = [
     { icon: "feather", title: "Ultiem zacht", text: "Gladder dan katoen" },
     { icon: "thermo", title: season.benefitTitle, text: season.benefitText },
-    { icon: "fresh", title: "Van nature fris", text: "Remt geurtjes" },
-    { icon: "leaf", title: "Duurzamer", text: "Snelgroeiend bamboe" },
+    { icon: "fresh", title: "OEKO-TEX® getest", text: "Klasse I, de strengste" },
+    { icon: "pin", title: "Transparante herkomst", text: "Van bamboe tot shirt" },
   ]
 
   return (

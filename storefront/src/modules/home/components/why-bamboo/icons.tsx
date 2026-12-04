@@ -10,6 +10,7 @@ export type IconName =
   | "truck"
   | "return"
   | "lock"
+  | "pin"
 
 const PATHS: Record<IconName, string> = {
   feather: "M20 4c-6 0-11 4-12 10l-3 6m3-6h6m-5-3h5c3-2 4-4 5-7",
@@ -21,6 +22,7 @@ const PATHS: Record<IconName, string> = {
   truck: "M3 6h11v9H3zm11 3h4l3 3v3h-7m-9 0a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0",
   return: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
   lock: "M6 11h12v9H6zm2 0V8a4 4 0 0 1 8 0v3",
+  pin: "M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
 }
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

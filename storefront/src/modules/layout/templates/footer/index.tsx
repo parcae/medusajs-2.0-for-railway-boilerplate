@@ -15,6 +15,7 @@ const SERVICE_LINKS = [
 const SHOP_LINKS = [
   { href: "/store", label: "Alle T-shirts" },
   { href: "/#waarom-bamboe", label: "Waarom bamboe" },
+  { href: "/herkomst", label: "Herkomst & materiaal" },
   { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
   { href: "/account", label: "Mijn account" },
 ]
@@ -24,6 +25,9 @@ const COMPANY = {
   email: "hallo@bamboofirst.com",
   kvk: "55861520",
   vat: "NL851888082B01",
+  // A webshop must show a geographic address (art. 6:230m BW), and under the
+  // GPSR shoppers must find the seller's postal address before they buy.
+  address: ["Graaf van Solmsweg 99E-31", "5221 BM 's-Hertogenbosch"],
 }
 
 export default async function Footer() {
@@ -43,8 +47,9 @@ export default async function Footer() {
             </span>
           </LocalizedClientLink>
           <p className="text-sm leading-relaxed">
-            T-shirts van bamboevezel voor heren. Zachter dan katoen, warm in de
-            winter, koel in de zomer en van nature fris.
+            T-shirts van bamboe-viscose voor heren. Zachter dan katoen, warm in
+            de winter, koel in de zomer. Stof gecertificeerd volgens OEKO-TEX®
+            STANDARD 100.
           </p>
         </div>
 
@@ -55,6 +60,12 @@ export default async function Footer() {
           <span className="font-display text-sm font-semibold uppercase tracking-wide text-white">
             Contact
           </span>
+          <address className="not-italic flex flex-col">
+            <span>{getStoreName()}</span>
+            {COMPANY.address.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </address>
           <a
             href={`mailto:${COMPANY.email}`}
             className="hover:text-brand-300 underline-offset-4 hover:underline"
