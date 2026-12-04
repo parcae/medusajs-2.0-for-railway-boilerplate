@@ -37,7 +37,7 @@ export const ProductHighlights = () => {
   const highlights: { icon: IconName; text: string }[] = [
     { icon: "thermo", text: seasonalCopy().highlight },
     { icon: "feather", text: "Zachter en gladder dan katoen" },
-    { icon: "fresh", text: "Van nature fris, remt geurtjes" },
+    { icon: "fresh", text: "Stof getest op schadelijke stoffen (OEKO-TEX®)" },
   ]
   return (
     <ul className="flex flex-col gap-y-2">

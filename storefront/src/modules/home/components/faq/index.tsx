@@ -1,3 +1,5 @@
+import { COMPOSITION, OEKO_TEX } from "@lib/util/origin"
+
 // Questions shoppers (and AI assistants answering for them) ask before buying.
 // Every answer here is a fact the store stands behind; keep it that way, and
 // keep the JSON-LD below in sync, since it is built from the same list.
@@ -12,7 +14,15 @@ const FAQ = [
   },
   {
     q: "Waar is het shirt van gemaakt?",
-    a: "67% bamboevezel, 28% biologisch katoen en 5% elastaan. Daardoor is het zacht, ademend en rekt het licht mee.",
+    a: `${COMPOSITION}. Daardoor is het zacht, ademend en rekt het licht mee. Bamboe-viscose is een vezel die wordt gemaakt van de cellulose uit bamboe; volgens de Europese textielregels heet die op het etiket viscose.`,
+  },
+  {
+    q: "Waar wordt het shirt gemaakt?",
+    a: "In China. De bamboe groeit in Yibin (Sichuan), de stof wordt gebreid in Foshan (Guangdong) en het shirt wordt genaaid in Chengdu (Sichuan). Op de pagina Herkomst & materiaal lees je er meer over.",
+  },
+  {
+    q: "Is het shirt getest op schadelijke stoffen?",
+    a: `Ja. De stof is gecertificeerd volgens OEKO-TEX® STANDARD 100 in productklasse ${OEKO_TEX.productClass}, de strengste klasse, die ook voor babytextiel geldt. Het certificaatnummer is ${OEKO_TEX.number}; je kunt het controleren op oeko-tex.com.`,
   },
   {
     q: "Hoe was ik een bamboe T-shirt?",
@@ -20,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Is een bamboe shirt beter dan katoen?",
-    a: "Bamboevezel voelt gladder aan, regelt je temperatuur (warmte en vocht afvoeren als het warm is, een isolerende luchtlaag vasthouden als het koud is) en remt van nature geurvormende bacteriën. Daardoor draagt het shirt het hele jaar prettiger en blijft het langer fris dan een vergelijkbaar katoenen shirt.",
+    a: "Bamboe-viscose voelt gladder en soepeler aan dan katoen, neemt meer vocht op en helpt je temperatuur te regelen: warmte en vocht afvoeren als het warm is, een isolerende luchtlaag vasthouden als het koud is. Daardoor draagt het shirt het hele jaar prettig.",
   },
   {
     q: "Wat kost de verzending?",

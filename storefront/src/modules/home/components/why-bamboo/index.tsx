@@ -1,9 +1,14 @@
 import { Icon, type IconName } from "./icons"
 import { seasonalCopy } from "@lib/util/season"
+import { COMPOSITION } from "@lib/util/origin"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 // Mirrors the bamboo benefits in the product descriptions, so the homepage,
 // the product pages and what AI assistants read about the store all say the
-// same thing.
+// same thing. No antibacterial, UV or hypoallergenic claims: the fibre is
+// viscose, and without a test report on our fabric we cannot back them.
+// "Duurzamer" went too: since 27 September 2026 a generic green claim needs
+// proof, so the cards state facts instead (see lib/util/origin.ts).
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "feather",
@@ -17,23 +22,23 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "drop",
-    title: "Vochtregulerend",
-    text: "Bamboe neemt tot drie keer zijn eigen gewicht aan vocht op en laat het snel verdampen. Minder klam, minder zweetplekken.",
+    title: "Neemt vocht goed op",
+    text: "Viscose uit bamboe neemt meer vocht op dan katoen en voert het makkelijk af. Daardoor voelt het shirt minder snel klam aan.",
   },
   {
     icon: "fresh",
-    title: "Van nature fris",
-    text: "Bamboevezel bevat van nature bamboo-kun, dat geurvormende bacteriën remt. Je shirt blijft langer fris.",
-  },
-  {
-    icon: "skin",
-    title: "Huidvriendelijk",
-    text: "Hypoallergeen en geschikt voor de gevoelige huid. Bovendien UV-werend.",
+    title: "Getest op schadelijke stoffen",
+    text: "De stof is gecertificeerd volgens OEKO-TEX® STANDARD 100, in productklasse I: de strengste klasse, die ook voor babytextiel geldt.",
   },
   {
     icon: "leaf",
-    title: "Duurzamer geteeld",
-    text: "Bamboe groeit snel, vraagt weinig water en wordt doorgaans zonder pesticiden verbouwd. Het shirt behoudt goed zijn vorm en kleur.",
+    title: "Snelgroeiende grondstof",
+    text: "Bamboe groeit snel en loopt na de oogst opnieuw uit uit zijn wortels, zodat er niet opnieuw geplant hoeft te worden.",
+  },
+  {
+    icon: "pin",
+    title: "Herkomst die je kunt nagaan",
+    text: "Bamboe uit Yibin, stof uit Foshan, genaaid in Chengdu. Op onze herkomstpagina lees je hoe je shirt wordt gemaakt.",
   },
 ]
 
@@ -68,7 +73,13 @@ export default function WhyBamboo() {
           ))}
         </ul>
         <p className="mt-8 text-sm text-brand-800/80">
-          Samenstelling: 67% bamboevezel, 28% biologisch katoen, 5% elastaan.
+          Samenstelling: {COMPOSITION}.{" "}
+          <LocalizedClientLink
+            href="/herkomst"
+            className="underline text-brand-700 hover:text-brand-800"
+          >
+            Lees meer over herkomst en materiaal
+          </LocalizedClientLink>
         </p>
       </div>
     </section>

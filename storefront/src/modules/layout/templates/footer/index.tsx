@@ -15,6 +15,7 @@ const SERVICE_LINKS = [
 const SHOP_LINKS = [
   { href: "/store", label: "Alle T-shirts" },
   { href: "/#waarom-bamboe", label: "Waarom bamboe" },
+  { href: "/herkomst", label: "Herkomst & materiaal" },
   { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
   { href: "/account", label: "Mijn account" },
 ]
@@ -43,8 +44,9 @@ export default async function Footer() {
             </span>
           </LocalizedClientLink>
           <p className="text-sm leading-relaxed">
-            T-shirts van bamboevezel voor heren. Zachter dan katoen, warm in de
-            winter, koel in de zomer en van nature fris.
+            T-shirts van bamboe-viscose voor heren. Zachter dan katoen, warm in
+            de winter, koel in de zomer. Stof gecertificeerd volgens OEKO-TEX®
+            STANDARD 100.
           </p>
         </div>
 
