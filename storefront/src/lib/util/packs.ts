@@ -113,8 +113,9 @@ export const money = (amount: number, currency = "eur") => {
 export const packLabel = (count: number) =>
   count === 1 ? "1 shirt" : `${count} shirts`
 
-// Two shirts fit a PostNL letterbox parcel; three or more go as a DHL parcel
-// in the Netherlands (DHL For You is cheaper than PostNL for small parcels).
+// Two shirts fit a PostNL letterbox parcel; three or more go as a parcel:
+// DHL in the Netherlands (DHL For You is cheaper there for small parcels),
+// PostNL in Belgium.
 export const MAX_SHIRTS_LETTERBOX = 2
 
 /**
@@ -135,28 +136,25 @@ const isLetterbox = (o: HttpTypes.StoreCartShippingOption) =>
 
 /**
  * Medusa cannot hide a shipping option by what is in the cart; it only prices
- * by item total. So the storefront chooses: up to two shirts the letterbox
- * parcel, from three the NL DHL parcel option. Options that are neither (Belgium)
- * pass through, and nothing is hidden when that would leave none.
+ * by item total. So the storefront chooses, per country (the API only returns
+ * the options of the cart's country): up to two shirts the letterbox parcel,
+ * from three the parcel (DHL in the Netherlands, PostNL in Belgium). Options
+ * that are neither pass through, and nothing is hidden when that would leave
+ * none.
  */
+const isParcel = (o: HttpTypes.StoreCartShippingOption) =>
+  !isLetterbox(o) && /pakket-(nl|be)$/i.test((o as any).type?.code ?? "")
+
 export const shippingOptionsForCart = (
   options: HttpTypes.StoreCartShippingOption[],
   cart: HttpTypes.StoreCart
 ) => {
-  const fitsLetterbox = shirtsInCart(cart) <= MAX_SHIRTS_LETTERBOX
-  const hasLetterbox = options.some(isLetterbox)
-  if (!hasLetterbox) {
+  if (!options.some(isLetterbox) || !options.some(isParcel)) {
     return options
   }
-  const filtered = options.filter((o) => {
-    if (isLetterbox(o)) {
-      return fitsLetterbox
-    }
-    // The NL parcel exists for carts that do not fit the letterbox.
-    const isNlParcel =
-      /pakket-nl/i.test((o as any).type?.code ?? "") ||
-      /^(DHL|PostNL) pakket \(/i.test(o.name ?? "")
-    return isNlParcel ? !fitsLetterbox : true
-  })
+  const fitsLetterbox = shirtsInCart(cart) <= MAX_SHIRTS_LETTERBOX
+  const filtered = options.filter((o) =>
+    isLetterbox(o) ? fitsLetterbox : isParcel(o) ? !fitsLetterbox : true
+  )
   return filtered.length ? filtered : options
 }
