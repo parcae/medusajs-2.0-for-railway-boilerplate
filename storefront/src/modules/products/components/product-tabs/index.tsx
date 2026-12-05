@@ -18,12 +18,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
           {
             label: "Beschrijving",
             component: (
-              <p
-                className="text-base leading-relaxed whitespace-pre-line pt-2 pb-6 text-brand-900/90"
-                data-testid="product-description"
-              >
-                {product.description}
-              </p>
+              <ProductDescription text={product.description} />
             ),
           },
         ]
@@ -52,6 +47,76 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
           </Accordion.Item>
         ))}
       </Accordion>
+    </div>
+  )
+}
+
+// The description is plain text typed in the admin. A paragraph whose first
+// line is in capitals ("WAAROM BAMBOE") is a section: that line becomes a
+// heading in sentence case. Lines starting with "•" become a list. So the
+// copy stays editable in the admin without HTML, and still reads as
+// structured text, for shoppers and for search engines.
+const isHeading = (line: string) =>
+  /^[A-ZÀ-Ý0-9 &,/'-]+$/.test(line.trim()) && /[A-Z]/.test(line)
+
+const sentenceCase = (line: string) => {
+  const lower = line.trim().toLowerCase()
+  return lower.charAt(0).toUpperCase() + lower.slice(1)
+}
+
+const ProductDescription = ({ text }: { text: string }) => {
+  const blocks = text.split(/\n\s*\n/).map((block) => block.split("\n"))
+
+  return (
+    <div
+      className="flex flex-col gap-y-5 pt-2 pb-6 text-base leading-relaxed text-brand-900/90"
+      data-testid="product-description"
+    >
+      {blocks.map((lines, i) => {
+        const heading = isHeading(lines[0]) ? lines[0] : null
+        const body = heading ? lines.slice(1) : lines
+        const bullets = body.filter((l) => l.trim().startsWith("•"))
+        const prose = body.filter((l) => l.trim() && !l.trim().startsWith("•"))
+
+        return (
+          <section key={i} className="flex flex-col gap-y-2">
+            {heading && (
+              <h3 className="text-lg font-bold text-brand-900">
+                {sentenceCase(heading)}
+              </h3>
+            )}
+            {prose.map((line, j) => (
+              <p key={j}>{line}</p>
+            ))}
+            {bullets.length > 0 && (
+              <ul className="flex flex-col gap-y-2">
+                {bullets.map((line, j) => {
+                  const item = line.trim().replace(/^•\s*/, "")
+                  // "Ultiem zacht: ..." shows the part before the colon bold.
+                  const colon = item.indexOf(":")
+                  return (
+                    <li key={j} className="flex gap-x-2.5">
+                      <span className="mt-2.5 w-1.5 h-1.5 shrink-0 rounded-full bg-brand-500" />
+                      <span>
+                        {colon > 0 && colon < 40 ? (
+                          <>
+                            <strong className="font-semibold">
+                              {item.slice(0, colon)}
+                            </strong>
+                            {item.slice(colon)}
+                          </>
+                        ) : (
+                          item
+                        )}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        )
+      })}
     </div>
   )
 }
