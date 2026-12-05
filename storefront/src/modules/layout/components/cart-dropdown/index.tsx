@@ -14,6 +14,7 @@ import { Fragment, useEffect, useRef, useState, useTransition } from "react"
 
 import { updateLineItem } from "@lib/data/cart"
 import { convertToLocale } from "@lib/util/money"
+import { FREE_SHIPPING_FROM, SHIPPING_TO } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
@@ -58,6 +59,16 @@ const CartDropdown = ({
   // item_total is what the items cost including tax, which is how prices are
   // shown in this store. Shipping is added in the checkout.
   const itemsTotal = cartState?.item_total ?? cartState?.subtotal ?? 0
+  // The visitor's country is the first path segment (/nl/...); once an address
+  // is set on the cart that wins.
+  const countryCode = (
+    cartState?.shipping_address?.country_code ??
+    pathname.split("/")[1] ??
+    ""
+  ).toLowerCase()
+  const shippingTo = SHIPPING_TO[countryCode]
+  const shippingFree = itemsTotal >= FREE_SHIPPING_FROM
+  const shippingCost = shippingTo ? (shippingFree ? 0 : shippingTo.price) : null
   const items = [...(cartState?.items ?? [])].sort((a, b) =>
     (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
   )
@@ -177,7 +188,7 @@ const CartDropdown = ({
                       ))}
                     </ul>
 
-                    {/* Kept to three short rows so the item list keeps the
+                    {/* Kept to a few short rows so the item list keeps the
                         room, and an upsell or bundle offer can go at the end
                         of that list without pushing the button out of view. */}
                     <div className="border-t border-brand-100 px-6 pt-3 pb-4 flex flex-col gap-y-2.5 bg-cream">
@@ -189,7 +200,7 @@ const CartDropdown = ({
                         <span className="text-sm font-semibold">
                           Subtotaal{" "}
                           <span className="text-xs font-normal text-brand-800/70">
-                            incl. btw, excl. verzending
+                            incl. btw{shippingTo ? "" : ", excl. verzending"}
                           </span>
                         </span>
                         <span
@@ -203,6 +214,41 @@ const CartDropdown = ({
                           })}
                         </span>
                       </div>
+                      {shippingTo && shippingCost !== null && (
+                        <>
+                          <div
+                            className="flex items-baseline justify-between text-sm"
+                            data-testid="cart-shipping"
+                          >
+                            <span>Verzending naar {shippingTo.name}</span>
+                            <span
+                              className={
+                                shippingFree ? "font-semibold text-brand-700" : ""
+                              }
+                              data-value={shippingCost}
+                            >
+                              {shippingFree
+                                ? "Gratis"
+                                : convertToLocale({
+                                    amount: shippingCost,
+                                    currency_code: cartState!.currency_code,
+                                  })}
+                            </span>
+                          </div>
+                          <div className="flex items-baseline justify-between border-t border-brand-100 pt-2">
+                            <span className="text-sm font-semibold">Totaal</span>
+                            <span
+                              className="text-lg font-semibold"
+                              data-testid="cart-total-with-shipping"
+                            >
+                              {convertToLocale({
+                                amount: itemsTotal + shippingCost,
+                                currency_code: cartState!.currency_code,
+                              })}
+                            </span>
+                          </div>
+                        </>
+                      )}
                       <LocalizedClientLink href="/checkout?step=address">
                         <Button
                           className="w-full h-12"

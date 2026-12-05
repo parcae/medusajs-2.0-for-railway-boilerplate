@@ -26,6 +26,15 @@ export const DEFAULT_PACK = "2-pack"
 // (item_total >= 50). Change both together.
 export const FREE_SHIPPING_FROM = 50
 
+// What shipping costs per country below the threshold, for display before the
+// checkout asks for an address. These mirror the shipping options in the admin
+// (the same amounts sit in the FAQ, the product tabs and llms.txt), so change
+// them together. A country not listed here shows no shipping line.
+export const SHIPPING_TO: Record<string, { name: string; price: number }> = {
+  nl: { name: "Nederland", price: 4.95 },
+  be: { name: "België", price: 6.95 },
+}
+
 export const isPackOption = (title?: string | null) =>
   (title ?? "").toLowerCase() === PACK_OPTION.toLowerCase()
 
