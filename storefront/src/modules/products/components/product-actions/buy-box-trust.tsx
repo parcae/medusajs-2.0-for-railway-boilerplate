@@ -11,7 +11,7 @@ export default function BuyBoxTrust() {
       <ul className="grid grid-cols-1 gap-y-2.5 text-sm">
         <TrustItem icon="truck">
           <strong className="font-semibold">Gratis verzending</strong> vanaf €
-          50, daaronder NL € 4,95 · BE € 5,95
+          50, daaronder NL € 4,95 · BE € 6,95
         </TrustItem>
         <TrustItem icon="return">
           <strong className="font-semibold">14 dagen bedenktijd</strong>: niet

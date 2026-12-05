@@ -228,7 +228,7 @@ export async function GET() {
           (p) =>
             `${p.count === 1 ? "a single shirt" : `a ${p.count}-pack`} (EUR ${p.amount.toFixed(2)}${p.count > 1 ? `, EUR ${p.perShirt.toFixed(2)} per shirt` : ""})`
         )
-        .join(", ")}; a pack is one cut in one size. Shipping is free from EUR ${FREE_SHIPPING_FROM}, otherwise EUR 4.95 to the Netherlands and EUR 5.95 to Belgium.`
+        .join(", ")}; a pack is one cut in one size. Shipping is free from EUR ${FREE_SHIPPING_FROM}, otherwise EUR 4.95 to the Netherlands and EUR 6.95 to Belgium.`
     : null
 
   lines.push(
