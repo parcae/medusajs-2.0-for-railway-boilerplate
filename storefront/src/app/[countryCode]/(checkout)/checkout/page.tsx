@@ -6,6 +6,7 @@ import OnePageCheckout from "@modules/checkout/templates/one-page"
 import { retrieveCart } from "@lib/data/cart"
 import { getCustomer } from "@lib/data/customer"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
+import { shippingOptionsForCart } from "@lib/util/packs"
 import { listCartPaymentMethods } from "@lib/data/payment"
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default async function Checkout({
       <OnePageCheckout
         cart={cart}
         customer={customer}
-        shippingOptions={shippingOptions ?? []}
+        shippingOptions={shippingOptionsForCart(shippingOptions ?? [], cart)}
         paymentMethods={paymentMethods ?? []}
         countryCode={countryCode}
       />

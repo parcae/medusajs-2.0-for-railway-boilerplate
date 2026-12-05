@@ -112,3 +112,50 @@ export const money = (amount: number, currency = "eur") => {
 
 export const packLabel = (count: number) =>
   count === 1 ? "1 shirt" : `${count} shirts`
+
+// Two shirts fit a PostNL letterbox parcel; three or more go as a parcel.
+export const MAX_SHIRTS_LETTERBOX = 2
+
+/**
+ * Shirts in the cart, counting a pack as its number of shirts. The line item
+ * keeps the variant title, "M / 4-pack" for a pack and "M" for a single.
+ */
+export const shirtsInCart = (cart: HttpTypes.StoreCart) =>
+  (cart.items ?? []).reduce((sum, item) => {
+    const pack = (item.variant_title ?? "")
+      .split("/")
+      .map((part) => part.trim())
+      .find((part) => part in PACK_COUNTS)
+    return sum + (item.quantity ?? 0) * packCount(pack)
+  }, 0)
+
+const isLetterbox = (o: HttpTypes.StoreCartShippingOption) =>
+  /brievenbus/i.test(((o as any).type?.code ?? "") + " " + (o.name ?? ""))
+
+/**
+ * Medusa cannot hide a shipping option by what is in the cart; it only prices
+ * by item total. So the storefront chooses: up to two shirts the letterbox
+ * parcel, from three the NL parcel option. Options that are neither (Belgium)
+ * pass through, and nothing is hidden when that would leave none.
+ */
+export const shippingOptionsForCart = (
+  options: HttpTypes.StoreCartShippingOption[],
+  cart: HttpTypes.StoreCart
+) => {
+  const fitsLetterbox = shirtsInCart(cart) <= MAX_SHIRTS_LETTERBOX
+  const hasLetterbox = options.some(isLetterbox)
+  if (!hasLetterbox) {
+    return options
+  }
+  const filtered = options.filter((o) => {
+    if (isLetterbox(o)) {
+      return fitsLetterbox
+    }
+    // The NL parcel exists for carts that do not fit the letterbox.
+    const isNlParcel =
+      /pakket-nl/i.test((o as any).type?.code ?? "") ||
+      /^PostNL pakket \(/i.test(o.name ?? "")
+    return isNlParcel ? !fitsLetterbox : true
+  })
+  return filtered.length ? filtered : options
+}
