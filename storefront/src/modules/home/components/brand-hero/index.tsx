@@ -30,7 +30,7 @@ export default function BrandHero({
           </h1>
           <p className="text-lg text-brand-800/80 max-w-lg">
             Wit heren T-shirt van bamboe. Gladder dan katoen,{" "}
-            {seasonalCopy().heroLine} en van nature fris. In slim fit en regular fit, met
+            {seasonalCopy().heroLine} en getest op schadelijke stoffen. In slim fit en regular fit, met
             ronde hals of v-hals.
           </p>
           <div className="flex flex-wrap items-center gap-4">
