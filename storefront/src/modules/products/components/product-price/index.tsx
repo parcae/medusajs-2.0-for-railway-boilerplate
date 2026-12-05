@@ -1,14 +1,18 @@
 import { clx } from "@medusajs/ui"
 
 import { getProductPrice } from "@lib/util/get-product-price"
+import { FREE_SHIPPING_FROM, money } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 
 export default function ProductPrice({
   product,
   variant,
+  count,
 }: {
   product: HttpTypes.StoreProduct
   variant?: HttpTypes.StoreProductVariant
+  // Shirts in the chosen pack, to show the price per shirt.
+  count?: number
 }) {
   const { cheapestPrice, variantPrice } = getProductPrice({
     product,
@@ -53,6 +57,23 @@ export default function ProductPrice({
         </>
       )}
       <span className="text-xs text-brand-800/70">incl. btw</span>
+      {variant && (count ?? 1) > 1 && (
+        <span className="text-sm font-semibold text-brand-700">
+          {money(
+            Math.round((selectedPrice.calculated_price_number / count!) * 100) /
+              100,
+            selectedPrice.currency_code
+          )}{" "}
+          per shirt
+        </span>
+      )}
+      {/* Shipping said up front, so the checkout holds no surprise: the
+          threshold is the price rule on the shipping options. */}
+      <span className="basis-full text-sm text-brand-800/80">
+        {variant && selectedPrice.calculated_price_number >= FREE_SHIPPING_FROM
+          ? "Gratis verzending"
+          : `+ verzending, gratis vanaf ${money(FREE_SHIPPING_FROM)}`}
+      </span>
     </div>
   )
 }

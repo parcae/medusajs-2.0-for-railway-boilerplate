@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import { getPricedVariants } from "./product-structured-data"
+import { isPackOption, packCount } from "./packs"
 
 /**
  * Product feeds: the catalogue as one file that a shopping program reads on a
@@ -49,6 +50,8 @@ export type FeedItem = {
   mpn?: string
   /** Option title to value, "Color" to "Black". */
   options: Record<string, string>
+  /** Shirts in a store-made multipack, "2" for a 2-pack; unset for one. */
+  multipack?: string
 }
 
 export type FeedStore = {
@@ -193,6 +196,12 @@ export const buildFeedItems = (
         // both programs treat an invented MPN as a wrong one.
         mpn: metadataBrand ? undefined : variant.sku || undefined,
         options,
+        multipack: (() => {
+          const count = packCount(
+            Object.entries(options).find(([title]) => isPackOption(title))?.[1]
+          )
+          return count > 1 ? String(count) : undefined
+        })(),
       }
     })
   })
@@ -243,7 +252,10 @@ export const toGoogleFeed = (items: FeedItem[], store: FeedStore): string => {
       // instead of leaving it to mark the item as missing one.
       !item.gtin && !item.mpn ? tag("identifier_exists", "no") : null,
       tag("color", optionValue(item.options, /^colou?r$/i)),
-      tag("size", optionValue(item.options, /^size$/i)),
+      tag("size", optionValue(item.options, /^(size|maat)$/i)),
+      // A pack is one row per size with the pack price; Google compares the
+      // price per item only when it knows the count.
+      tag("multipack", item.multipack),
       "    </item>",
     ]
       .filter(Boolean)

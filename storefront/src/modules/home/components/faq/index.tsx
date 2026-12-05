@@ -34,7 +34,11 @@ const FAQ = [
   },
   {
     q: "Wat kost de verzending?",
-    a: "Verzending naar Nederland kost € 4,95 en naar België € 5,95.",
+    a: "Verzending naar Nederland kost € 4,95 en naar België € 5,95. Vanaf € 50 verzenden we gratis, dus een 4-pack wordt altijd gratis verzonden.",
+  },
+  {
+    q: "Kan ik voordeliger meerdere shirts kopen?",
+    a: "Ja. Elk model is er als los shirt (€ 28,95), als 2-pack (€ 39,95, € 19,98 per shirt) en als 4-pack (€ 74,95, € 18,74 per shirt), in één maat. Een pack kies je op de productpagina.",
   },
   {
     q: "Hoe kan ik betalen?",

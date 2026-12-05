@@ -17,6 +17,8 @@ import X from "@modules/common/icons/x"
 
 import { getProductPrice } from "@lib/util/get-product-price"
 import OptionSelect from "./option-select"
+import { isSizeOption } from "@lib/util/sizes"
+import { isPackOption } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 
 type MobileActionsProps = {
@@ -75,7 +77,11 @@ const MobileActions: React.FC<MobileActionsProps> = ({
 
   const pick = (title: string, value: string) => {
     updateOptions(title, value)
-    close()
+    // With a size and a pack to choose, the sheet stays open after the pack,
+    // the first of the two; picking the size, the last choice, closes it.
+    if (isSizeOption(title) || (product.options?.length ?? 0) < 2) {
+      close()
+    }
   }
 
   return (
@@ -123,10 +129,15 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                     onClick={open}
                     className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
                     data-testid="mobile-actions-button"
-                    aria-label="Maat wijzigen"
+                    aria-label="Maat of aantal wijzigen"
                   >
                     <span>
-                      {variant ? Object.values(options).join(" / ") : "Maat"}
+                      {variant
+                        ? Object.entries(options)
+                            .sort(([a]) => (isSizeOption(a) ? -1 : 1))
+                            .map(([, value]) => value)
+                            .join(" · ")
+                        : "Maat"}
                     </span>
                     <ChevronDown />
                   </button>
@@ -186,7 +197,9 @@ const MobileActions: React.FC<MobileActionsProps> = ({
               >
                 <div className="flex items-center justify-between mb-4">
                   <DialogTitle className="font-display text-lg font-semibold">
-                    Kies je maat
+                    {(product.options?.length ?? 0) > 1
+                      ? "Kies je maat en aantal"
+                      : "Kies je maat"}
                   </DialogTitle>
                   <button
                     onClick={close}
@@ -198,18 +211,20 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   </button>
                 </div>
                 <div className="flex flex-col gap-y-6">
-                  {(product.options || []).map((option) => (
-                    <OptionSelect
-                      key={option.id}
-                      option={option}
-                      current={options[option.title ?? ""]}
-                      updateOption={pick}
-                      title={option.title ?? ""}
-                      isAvailable={isAvailable(option.title ?? "")}
-                      disabled={optionsDisabled}
-                      data-testid="product-options"
-                    />
-                  ))}
+                  {[...(product.options || [])]
+                    .sort((a) => (isPackOption(a.title) ? -1 : 1))
+                    .map((option) => (
+                      <OptionSelect
+                        key={option.id}
+                        option={option}
+                        current={options[option.title ?? ""]}
+                        updateOption={pick}
+                        title={option.title ?? ""}
+                        isAvailable={isAvailable(option.title ?? "")}
+                        disabled={optionsDisabled}
+                        data-testid="product-options"
+                      />
+                    ))}
                 </div>
               </DialogPanel>
             </TransitionChild>

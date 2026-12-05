@@ -12,13 +12,21 @@ import React, {
 } from "react"
 
 import OptionSelect from "@modules/products/components/product-actions/option-select"
+import PackSelect from "./pack-select"
 
 import ErrorMessage from "@modules/checkout/components/error-message"
 import MobileActions from "./mobile-actions"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import { sizeRank } from "@lib/util/sizes"
+import { isSizeOption, sizeRank } from "@lib/util/sizes"
+import {
+  DEFAULT_PACK,
+  isPackOption,
+  optionValue,
+  packCount,
+  packPrices,
+} from "@lib/util/packs"
 import BuyBoxTrust from "./buy-box-trust"
 
 type ProductActionsProps = {
@@ -54,20 +62,38 @@ const variantInStock = (v?: HttpTypes.StoreProductVariant) =>
     (v.inventory_quantity ?? 0) > 0)
 
 // The variant to show first: the one ?v_id= names (product feeds link each
-// variant that way), else the first size in stock, preferring M, the most
-// bought size for men's shirts. A size is always selected, so the button never
-// starts out disabled behind a "choose your size" step.
+// variant that way), else a size in stock, the remembered one or M (the most
+// bought size for men's shirts), in the 2-pack. A size and a pack are always
+// selected, so the button never starts out disabled behind a "choose" step.
+// Without stock for a 2-pack in that size, the single shirt is next.
 const PREFERRED_SIZE = "M"
-const defaultVariant = (variants: HttpTypes.StoreProductVariant[]) => {
+const sizeOf = (v: HttpTypes.StoreProductVariant) =>
+  optionValue(v, isSizeOption)
+const packOf = (v: HttpTypes.StoreProductVariant) =>
+  optionValue(v, isPackOption)
+
+const defaultVariant = (
+  variants: HttpTypes.StoreProductVariant[],
+  rememberedSize?: string | null
+) => {
   const bySize = [...variants].sort(
-    (a, b) => sizeRank(a.options?.[0]?.value) - sizeRank(b.options?.[0]?.value)
+    (a, b) => sizeRank(sizeOf(a)) - sizeRank(sizeOf(b))
   )
   const inStock = bySize.filter(variantInStock)
+  const packRank = (v: HttpTypes.StoreProductVariant) => {
+    const pack = packOf(v)
+    return !pack ? 0 : pack === DEFAULT_PACK ? 0 : pack === "1 shirt" ? 1 : 2
+  }
+  const pick = (size?: string | null) =>
+    size
+      ? inStock
+          .filter((v) => sizeOf(v)?.toUpperCase() === size.toUpperCase())
+          .sort((a, b) => packRank(a) - packRank(b))[0]
+      : undefined
   return (
-    inStock.find((v) =>
-      v.options?.some((o) => o.value?.toUpperCase() === PREFERRED_SIZE)
-    ) ??
-    inStock[0] ??
+    pick(rememberedSize) ??
+    pick(PREFERRED_SIZE) ??
+    [...inStock].sort((a, b) => packRank(a) - packRank(b))[0] ??
     bySize[0]
   )
 }
@@ -114,16 +140,9 @@ export default function ProductActions({
       return
     }
     const variantId = new URLSearchParams(window.location.search).get("v_id")
-    const remembered = readSize()
     const variant =
       variants.find((v) => v.id === variantId) ??
-      variants.find(
-        (v) =>
-          variantInStock(v) &&
-          !!remembered &&
-          v.options?.some((o) => o.value === remembered)
-      ) ??
-      defaultVariant(variants)
+      defaultVariant(variants, readSize())
     setOptions(optionsAsKeymap(variant?.options) ?? {})
   }, [product.variants])
 
@@ -140,7 +159,9 @@ export default function ProductActions({
 
   // update the options when a variant is selected
   const setOptionValue = (title: string, value: string) => {
-    rememberSize(value)
+    if (isSizeOption(title)) {
+      rememberSize(value)
+    }
     setOptions((prev) => ({
       ...prev,
       [title]: value,
@@ -152,13 +173,26 @@ export default function ProductActions({
     [selectedVariant]
   )
 
-  // An option value is available when some in-stock variant has it.
+  // An option value is available when an in-stock variant has it together
+  // with the other options chosen now: size M can be in stock as a single
+  // shirt and sold out as a 4-pack.
   const isAvailable = (title: string) => (value: string) =>
-    (product.variants ?? []).some(
-      (v) =>
-        variantInStock(v) &&
-        v.options?.some((o) => o.option?.title === title && o.value === value)
-    )
+    (product.variants ?? []).some((v) => {
+      if (!variantInStock(v)) {
+        return false
+      }
+      const opts = optionsAsKeymap(v.options) ?? {}
+      return (
+        opts[title] === value &&
+        Object.entries(options).every(
+          ([other, chosen]) =>
+            other === title || !chosen || opts[other] === chosen
+        )
+      )
+    })
+
+  const packs = useMemo(() => packPrices(product), [product])
+  const packOption = product.options?.find((o) => isPackOption(o.title))
 
   // Low stock is shown as it is; a count above a handful says nothing useful.
   const stockQuantity = selectedVariant?.manage_inventory
@@ -210,7 +244,13 @@ export default function ProductActions({
           there, buy. The choices and the button sit in a narrower column so
           they read as one block. */}
       <div className="flex flex-col gap-y-6">
-        <ProductPrice product={product} variant={selectedVariant} />
+        <ProductPrice
+          product={product}
+          variant={selectedVariant}
+          count={
+            selectedVariant ? packCount(packOf(selectedVariant)) : undefined
+          }
+        />
 
         {highlights}
 
@@ -219,18 +259,31 @@ export default function ProductActions({
 
           {(product.variants?.length ?? 0) > 1 && (
             <div className="flex flex-col gap-y-4">
-              {(product.options || []).map((option) => (
-                <OptionSelect
-                  key={option.id}
-                  option={option}
-                  current={options[option.title ?? ""]}
-                  updateOption={setOptionValue}
-                  title={option.title ?? ""}
-                  isAvailable={isAvailable(option.title ?? "")}
-                  data-testid="product-options"
+              {packOption && packs.length > 1 && (
+                <PackSelect
+                  packs={packs}
+                  current={options[packOption.title ?? ""]}
+                  onSelect={(value) =>
+                    setOptionValue(packOption.title ?? "", value)
+                  }
+                  isAvailable={isAvailable(packOption.title ?? "")}
                   disabled={!!disabled || isAdding}
                 />
-              ))}
+              )}
+              {(product.options || [])
+                .filter((option) => option.id !== packOption?.id)
+                .map((option) => (
+                  <OptionSelect
+                    key={option.id}
+                    option={option}
+                    current={options[option.title ?? ""]}
+                    updateOption={setOptionValue}
+                    title={option.title ?? ""}
+                    isAvailable={isAvailable(option.title ?? "")}
+                    data-testid="product-options"
+                    disabled={!!disabled || isAdding}
+                  />
+                ))}
             </div>
           )}
 

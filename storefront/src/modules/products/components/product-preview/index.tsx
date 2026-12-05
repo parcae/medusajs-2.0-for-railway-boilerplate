@@ -5,6 +5,7 @@ import PreviewPrice from "./price"
 import { getProductsById } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
 import { isSizeOption, sortSizes } from "@lib/util/sizes"
+import { money, packPrices } from "@lib/util/packs"
 
 export default async function ProductPreview({
   product,
@@ -28,6 +29,10 @@ export default async function ProductPreview({
     product: pricedProduct,
   })
 
+  // The packs are on the card, not only on the product page: a shopper who
+  // compares on price sees "2 voor" before leaving over the single price.
+  const packs = packPrices(pricedProduct).filter((p) => p.count > 1)
+
   // Sizes on the card answer "is my size there?" before the click.
   const sizes = sortSizes(
     pricedProduct.options
@@ -41,13 +46,20 @@ export default async function ProductPreview({
       className="group block"
     >
       <div data-testid="product-wrapper" className="flex flex-col gap-y-3">
-        <Thumbnail
-          thumbnail={product.thumbnail}
-          images={product.images}
-          size="full"
-          isFeatured={isFeatured}
-          alt={product.title}
-        />
+        <div className="relative">
+          <Thumbnail
+            thumbnail={product.thumbnail}
+            images={product.images}
+            size="full"
+            isFeatured={isFeatured}
+            alt={product.title}
+          />
+          {packs.length > 0 && (
+            <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-800 shadow-sm">
+              Voordeelpacks
+            </span>
+          )}
+        </div>
         <div className="flex flex-col gap-y-1">
           <h3
             className="font-sans text-sm small:text-base font-semibold leading-snug group-hover:text-brand-700"
@@ -61,6 +73,16 @@ export default async function ProductPreview({
           <div className="flex items-center gap-x-2 text-sm font-semibold">
             {cheapestPrice && <PreviewPrice price={cheapestPrice} />}
           </div>
+          {packs.length > 0 && (
+            <p
+              className="text-xs small:text-sm font-semibold text-brand-700"
+              data-testid="pack-prices"
+            >
+              {packs
+                .map((p) => `${p.count} voor ${money(p.amount, p.currency)}`)
+                .join(" · ")}
+            </p>
+          )}
           {sizes.length > 0 && (
             <p className="text-xs text-brand-800/70">
               Maten {sizes.join(" · ")}

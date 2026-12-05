@@ -3,6 +3,7 @@ import { Button } from "@medusajs/ui"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { currentSeason, seasonalCopy } from "@lib/util/season"
+import { FREE_SHIPPING_FROM, PackPrice, money } from "@lib/util/packs"
 
 /**
  * The first screen: what it is, why it is better, and one obvious button. The
@@ -12,10 +13,13 @@ import { currentSeason, seasonalCopy } from "@lib/util/season"
 export default function BrandHero({
   image,
   fromPrice,
+  packs = [],
 }: {
   image?: string | null
   fromPrice?: string | null
+  packs?: PackPrice[]
 }) {
+  const twoPack = packs.find((p) => p.count === 2)
   return (
     <section className="bg-cream">
       <div className="content-container grid grid-cols-1 small:grid-cols-2 items-center gap-10 py-12 small:py-20">
@@ -30,12 +34,16 @@ export default function BrandHero({
           </h1>
           <p className="text-lg text-brand-800/80 max-w-lg">
             Wit heren T-shirt van bamboe. Gladder dan katoen,{" "}
-            {seasonalCopy().heroLine} en getest op schadelijke stoffen. In slim fit en regular fit, met
-            ronde hals of v-hals.
+            {seasonalCopy().heroLine} en getest op schadelijke stoffen. In slim
+            fit en regular fit, met ronde hals of v-hals.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <LocalizedClientLink href="/store">
-              <Button size="xlarge" className="px-8" data-testid="hero-shop-button">
+              <Button
+                size="xlarge"
+                className="px-8"
+                data-testid="hero-shop-button"
+              >
                 Shop de T-shirts
               </Button>
             </LocalizedClientLink>
@@ -47,7 +55,16 @@ export default function BrandHero({
             </LocalizedClientLink>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-800/80">
-            {fromPrice && <li>Vanaf {fromPrice}</li>}
+            {twoPack ? (
+              <li>
+                <span className="font-semibold text-brand-800">
+                  2 shirts voor {money(twoPack.amount, twoPack.currency)}
+                </span>
+              </li>
+            ) : (
+              fromPrice && <li>Vanaf {fromPrice}</li>
+            )}
+            <li>Gratis verzending vanaf {money(FREE_SHIPPING_FROM)}</li>
             <li>Maten S t/m XXL</li>
             <li>Betalen met iDEAL of Bancontact</li>
           </ul>

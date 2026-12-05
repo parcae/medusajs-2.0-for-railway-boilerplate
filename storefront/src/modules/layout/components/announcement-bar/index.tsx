@@ -8,7 +8,7 @@ import { seasonalCopy } from "@lib/util/season"
 
 export default function AnnouncementBar() {
   const MESSAGES = [
-    "Verzending NL € 4,95 · BE € 5,95",
+    "Gratis verzending vanaf € 50 · voordeelpacks van 2 en 4 shirts",
     "Veilig betalen met iDEAL en Bancontact",
     seasonalCopy().announcement,
   ]

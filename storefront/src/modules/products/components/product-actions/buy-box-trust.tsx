@@ -10,8 +10,8 @@ export default function BuyBoxTrust() {
     <div className="flex flex-col gap-y-4">
       <ul className="grid grid-cols-1 gap-y-2.5 text-sm">
         <TrustItem icon="truck">
-          <strong className="font-semibold">Verzending</strong> NL € 4,95 · BE €
-          5,95, met track & trace
+          <strong className="font-semibold">Gratis verzending</strong> vanaf €
+          50, daaronder NL € 4,95 · BE € 5,95
         </TrustItem>
         <TrustItem icon="return">
           <strong className="font-semibold">14 dagen bedenktijd</strong>: niet

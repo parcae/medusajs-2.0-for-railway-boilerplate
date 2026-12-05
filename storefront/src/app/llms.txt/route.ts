@@ -7,6 +7,7 @@ import { listRegions } from "@lib/data/regions"
 import { getBaseURL, getStoreName, isSearchEnabled } from "@lib/util/env"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { COMPOSITION_EN, OEKO_TEX } from "@lib/util/origin"
+import { FREE_SHIPPING_FROM, packPrices } from "@lib/util/packs"
 
 /**
  * /llms.txt
@@ -218,10 +219,23 @@ export async function GET() {
     `- [Herkomst & materiaal](${root}/herkomst): composition ${COMPOSITION_EN}. Bamboo grown in Yibin (Sichuan, China), fabric knitted by Foshan Zhuyuan Textile in Foshan (Guangdong, China), garments sewn in Chengdu (Sichuan, China). Fabric certified to OEKO-TEX STANDARD 100, product class ${OEKO_TEX.productClass}, certificate ${OEKO_TEX.number} (${OEKO_TEX.url}).`
   )
 
+  // Packs and shipping in one line, so an assistant quoting a price can give
+  // the per-shirt price and the free shipping threshold too.
+  const packs = packPrices(products)
+  const packLine = packs.length
+    ? `Every shirt is sold as ${packs
+        .map(
+          (p) =>
+            `${p.count === 1 ? "a single shirt" : `a ${p.count}-pack`} (EUR ${p.amount.toFixed(2)}${p.count > 1 ? `, EUR ${p.perShirt.toFixed(2)} per shirt` : ""})`
+        )
+        .join(", ")}; a pack is one cut in one size. Shipping is free from EUR ${FREE_SHIPPING_FROM}, otherwise EUR 4.95 to the Netherlands and EUR 5.95 to Belgium.`
+    : null
+
   lines.push(
     "",
     "## Products",
     "",
+    ...(packLine ? [packLine, ""] : []),
     ...(products.length
       ? products
           .filter((product) => product.handle)

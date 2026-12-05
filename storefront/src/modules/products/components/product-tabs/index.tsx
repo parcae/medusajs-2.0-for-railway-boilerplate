@@ -17,9 +17,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
       ? [
           {
             label: "Beschrijving",
-            component: (
-              <ProductDescription text={product.description} />
-            ),
+            component: <ProductDescription text={product.description} />,
           },
         ]
       : []),
@@ -170,7 +168,8 @@ const ShippingInfoTab = () => {
           <div>
             <span className="font-semibold">Verzending</span>
             <p className="max-w-sm">
-              Nederland € 4,95, België € 5,95. Met track & trace.
+              Nederland € 4,95, België € 5,95, gratis vanaf € 50. Met track &
+              trace.
             </p>
           </div>
         </div>

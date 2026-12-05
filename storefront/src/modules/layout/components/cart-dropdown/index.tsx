@@ -21,6 +21,7 @@ import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
 import { Icon } from "@modules/home/components/why-bamboo/icons"
+import FreeShipping from "@modules/cart/components/free-shipping"
 
 /**
  * The cart as a drawer that slides in from the right. It opens when the
@@ -180,6 +181,10 @@ const CartDropdown = ({
                         room, and an upsell or bundle offer can go at the end
                         of that list without pushing the button out of view. */}
                     <div className="border-t border-brand-100 px-6 pt-3 pb-4 flex flex-col gap-y-2.5 bg-cream">
+                      <FreeShipping
+                        itemTotal={itemsTotal}
+                        currencyCode={cartState!.currency_code}
+                      />
                       <div className="flex items-baseline justify-between">
                         <span className="text-sm font-semibold">
                           Subtotaal{" "}
@@ -219,7 +224,8 @@ const CartDropdown = ({
                       Je winkelmand is nog leeg
                     </p>
                     <p className="text-sm text-brand-800/70">
-                      Ontdek onze bamboe T-shirts: zacht, warm in de winter en koel in de zomer.
+                      Ontdek onze bamboe T-shirts: zacht, warm in de winter en
+                      koel in de zomer.
                     </p>
                     <LocalizedClientLink href="/store">
                       <Button size="large">Bekijk de shirts</Button>
@@ -284,36 +290,36 @@ const QuantityStepper = ({
 
   return (
     <div className="flex flex-col items-start gap-y-1">
-    <div
-      className="inline-flex items-center border border-brand-200 rounded-full"
-      data-testid="cart-item-quantity"
-      data-value={quantity}
-    >
-      <button
-        type="button"
-        onClick={() => change(quantity - 1)}
-        disabled={quantity <= 1 || pending}
-        className="p-1.5 disabled:opacity-30"
-        aria-label="Eén minder"
+      <div
+        className="inline-flex items-center border border-brand-200 rounded-full"
+        data-testid="cart-item-quantity"
+        data-value={quantity}
       >
-        <Minus />
-      </button>
-      <span className="w-6 text-center text-sm tabular-nums">{quantity}</span>
-      <button
-        type="button"
-        onClick={() => change(quantity + 1)}
-        disabled={pending}
-        className="p-1.5 disabled:opacity-30"
-        aria-label="Eén meer"
-      >
-        <Plus />
-      </button>
-    </div>
-    {limit && (
-      <span className="text-xs text-brand-800/80" role="status">
-        Meer is er niet op voorraad
-      </span>
-    )}
+        <button
+          type="button"
+          onClick={() => change(quantity - 1)}
+          disabled={quantity <= 1 || pending}
+          className="p-1.5 disabled:opacity-30"
+          aria-label="Eén minder"
+        >
+          <Minus />
+        </button>
+        <span className="w-6 text-center text-sm tabular-nums">{quantity}</span>
+        <button
+          type="button"
+          onClick={() => change(quantity + 1)}
+          disabled={pending}
+          className="p-1.5 disabled:opacity-30"
+          aria-label="Eén meer"
+        >
+          <Plus />
+        </button>
+      </div>
+      {limit && (
+        <span className="text-xs text-brand-800/80" role="status">
+          Meer is er niet op voorraad
+        </span>
+      )}
     </div>
   )
 }

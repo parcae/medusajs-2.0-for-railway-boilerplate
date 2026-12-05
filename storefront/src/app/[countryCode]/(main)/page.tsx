@@ -5,6 +5,8 @@ import UspBar from "@modules/home/components/usp-bar"
 import WhyBamboo from "@modules/home/components/why-bamboo"
 import Faq from "@modules/home/components/faq"
 import ProductPreview from "@modules/products/components/product-preview"
+import PackLadder from "@modules/home/components/pack-ladder"
+import { packPrices } from "@lib/util/packs"
 import { getCollectionByHandle } from "@lib/data/collections"
 import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
@@ -48,16 +50,24 @@ export default async function Home({
     .filter(Boolean)
     .sort((a, b) => a!.calculated_price_number - b!.calculated_price_number)[0]
 
+  const packs = packPrices(products)
+
   return (
     <>
       <BrandHero
         image={products[0]?.thumbnail}
         fromPrice={cheapest?.calculated_price}
+        packs={packs}
       />
       <UspBar />
+      <PackLadder packs={packs} />
 
       {products.length > 0 && (
-        <section className="content-container py-16 small:py-24" data-testid="latest-products">
+        <section
+          id="collectie"
+          className="scroll-mt-32 content-container py-16 small:py-24"
+          data-testid="latest-products"
+        >
           <div className="flex items-end justify-between mb-10 gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">

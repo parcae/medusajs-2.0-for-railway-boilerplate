@@ -7,6 +7,7 @@ import Divider from "@modules/common/components/divider"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import FreeShipping from "@modules/cart/components/free-shipping"
 
 type SummaryProps = {
   cart: HttpTypes.StoreCart & {
@@ -35,6 +36,10 @@ const Summary = ({ cart }: SummaryProps) => {
       <DiscountCode cart={cart} />
       <Divider />
       <CartTotals totals={cart} />
+      <FreeShipping
+        itemTotal={cart.item_total ?? cart.subtotal ?? 0}
+        currencyCode={cart.currency_code}
+      />
       <LocalizedClientLink
         href={"/checkout?step=" + step}
         data-testid="checkout-button"
