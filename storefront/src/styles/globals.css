@@ -132,9 +132,16 @@
 }
 
 /* The mobile add to cart bar stays fixed on product pages, so the footer gets
-   room below it for the bar's height and the phone's home indicator. */
+   room below it for the bar's height and the phone's home indicator. On a
+   desktop the bar is one row and is showing by the time the footer is
+   reached, so the footer needs room for that row too. */
 @media (max-width: 1023px) {
   body:has([data-testid="mobile-actions"]) footer {
     padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  body:has([data-testid="mobile-actions"]) footer {
+    padding-bottom: 5rem;
   }
 }

@@ -36,7 +36,9 @@ type MobileActionsProps = {
 /**
  * The add to cart bar that sticks to the bottom of the screen on phones for
  * the whole product page, so buying is one tap away wherever the shopper has
- * scrolled; globals.css pads the footer so nothing hides behind it. One row: the chosen size (tap to change) and
+ * scrolled; globals.css pads the footer so nothing hides behind it. On a
+ * desktop it slides in only once the buy box's button is out of view (see
+ * useBarVisibility in index.tsx), laid out as a single row. One row: the chosen size (tap to change) and
  * the button. The size sheet closes as soon as a size is picked, because the
  * only thing left to do then is add to cart.
  */
@@ -82,7 +84,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
         // No z-index meant this sticky add-to-cart bar sat in normal stacking
         // order, so positioned page content (the related-products thumbnails)
         // painted over it and swallowed taps. Below the nav, above content.
-        className={clx("lg:hidden inset-x-0 bottom-0 fixed z-40", {
+        className={clx("inset-x-0 bottom-0 fixed z-40", {
           "pointer-events-none": !show,
         })}
       >
@@ -97,47 +99,52 @@ const MobileActions: React.FC<MobileActionsProps> = ({
           leaveTo="opacity-0 translate-y-full"
         >
           <div
-            className="bg-white border-t border-brand-100 shadow-[0_-4px_16px_rgba(31,42,26,0.08)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-y-2"
+            className="bg-white border-t border-brand-100 shadow-[0_-4px_16px_rgba(31,42,26,0.08)] px-4 lg:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             data-testid="mobile-actions"
           >
-            <div className="flex items-center justify-between text-sm">
-              <span className="truncate pr-3" data-testid="mobile-title">
-                {product.title}
-              </span>
-              {selectedPrice && (
-                <span className="font-bold shrink-0">
-                  {selectedPrice.calculated_price}
-                </span>
-              )}
-            </div>
-            <div className="flex gap-x-2">
-              {hasOptions && (
-                <button
-                  type="button"
-                  onClick={open}
-                  className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
-                  data-testid="mobile-actions-button"
-                  aria-label="Maat wijzigen"
+            <div className="flex flex-col gap-y-2 lg:flex-row lg:items-center lg:gap-x-8 lg:max-w-[1440px] lg:mx-auto">
+              <div className="flex items-center justify-between text-sm lg:flex-1 lg:justify-start lg:gap-x-4 lg:text-base min-w-0">
+                <span
+                  className="truncate pr-3 lg:font-semibold"
+                  data-testid="mobile-title"
                 >
-                  <span>
-                    {variant ? Object.values(options).join(" / ") : "Maat"}
+                  {product.title}
+                </span>
+                {selectedPrice && (
+                  <span className="font-bold shrink-0">
+                    {selectedPrice.calculated_price}
                   </span>
-                  <ChevronDown />
-                </button>
-              )}
-              <Button
-                onClick={handleAddToCart}
-                disabled={!inStock || !variant}
-                className="flex-1 h-12 text-base"
-                isLoading={isAdding}
-                data-testid="mobile-cart-button"
-              >
-                {!variant
-                  ? "Kies je maat"
-                  : !inStock
-                  ? "Uitverkocht"
-                  : "In winkelmand"}
-              </Button>
+                )}
+              </div>
+              <div className="flex gap-x-2 lg:w-[420px] lg:shrink-0">
+                {hasOptions && (
+                  <button
+                    type="button"
+                    onClick={open}
+                    className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
+                    data-testid="mobile-actions-button"
+                    aria-label="Maat wijzigen"
+                  >
+                    <span>
+                      {variant ? Object.values(options).join(" / ") : "Maat"}
+                    </span>
+                    <ChevronDown />
+                  </button>
+                )}
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={!inStock || !variant}
+                  className="flex-1 h-12 text-base"
+                  isLoading={isAdding}
+                  data-testid="mobile-cart-button"
+                >
+                  {!variant
+                    ? "Kies je maat"
+                    : !inStock
+                    ? "Uitverkocht"
+                    : "In winkelmand"}
+                </Button>
+              </div>
             </div>
             {/* A phone shopper taps the bar, not the block further up the page,
                 so a failed add has to report itself here too. */}

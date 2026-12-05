@@ -3,7 +3,13 @@
 import { Button } from "@medusajs/ui"
 import { isEqual } from "lodash"
 import { useParams, useRouter } from "next/navigation"
-import React, { useEffect, useMemo, useState, useTransition } from "react"
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react"
 
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 
@@ -94,6 +100,7 @@ export default function ProductActions({
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const showBar = useBarVisibility()
   const countryCode = useParams().countryCode as string
   const router = useRouter()
   const [, startTransition] = useTransition()
@@ -157,7 +164,6 @@ export default function ProductActions({
   const stockQuantity = selectedVariant?.manage_inventory
     ? selectedVariant.inventory_quantity ?? 0
     : null
-
 
   // add the selected variant to the cart
   const handleAddToCart = async () => {
@@ -235,6 +241,7 @@ export default function ProductActions({
           />
 
           <Button
+            ref={showBar.buttonRef}
             onClick={handleAddToCart}
             disabled={!inStock || !selectedVariant || !!disabled || isAdding}
             variant="primary"
@@ -264,12 +271,61 @@ export default function ProductActions({
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           error={error}
-          show={true}
+          show={showBar.show}
           optionsDisabled={!!disabled || isAdding}
         />
       </div>
     </>
   )
+}
+
+/**
+ * When the add to cart bar shows. On a phone always, as before. On a desktop
+ * only once the buy box's own button has scrolled up out of view: while that
+ * button is on screen a second one at the bottom is noise, and the buy box is
+ * sticky, so this happens only past the photos, in the description and
+ * reviews. Starts hidden on desktop, so it never flashes on page load. Below
+ * the fold (a short window) does not count as scrolled past.
+ */
+const DESKTOP = "(min-width: 1024px)"
+
+const useBarVisibility = () => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  // null until the first effect: the server cannot know the screen width,
+  // and guessing "phone" would flash the bar on a desktop while hydrating.
+  const [isDesktop, setIsDesktop] = useState<boolean | null>(null)
+  const [scrolledPast, setScrolledPast] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP)
+    const update = () => setIsDesktop(query.matches)
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+
+  useEffect(() => {
+    const el = buttonRef.current
+    if (!el) {
+      return
+    }
+    // The nav is fixed over the top of the page, so the button counts as gone
+    // once it slides under it rather than at the window's edge.
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setScrolledPast(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0
+        ),
+      { rootMargin: "-120px 0px 0px 0px" }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return {
+    buttonRef,
+    show: isDesktop === false || (isDesktop === true && scrolledPast),
+  }
 }
 
 const StockLine = ({
