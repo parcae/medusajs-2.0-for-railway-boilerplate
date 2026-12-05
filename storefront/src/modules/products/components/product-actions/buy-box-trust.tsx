@@ -14,8 +14,8 @@ export default function BuyBoxTrust() {
           5,95, met track & trace
         </TrustItem>
         <TrustItem icon="return">
-          <strong className="font-semibold">14 dagen bedenktijd</strong>, niet
-          goed is retour
+          <strong className="font-semibold">14 dagen bedenktijd</strong>: niet
+          tevreden? Stuur het terug.
         </TrustItem>
         <TrustItem icon="lock">
           <strong className="font-semibold">Veilig betalen</strong> via Mollie
