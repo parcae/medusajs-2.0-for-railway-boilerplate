@@ -99,8 +99,16 @@ export const packPrices = (
     .sort((a, b) => a.count - b.count)
 }
 
-export const money = (amount: number, currency = "eur") =>
-  convertToLocale({ amount, currency_code: currency })
+// Whole amounts without cents: "€ 50", not "€ 50,00" for the threshold.
+export const money = (amount: number, currency = "eur") => {
+  const whole = Number.isInteger(amount) ? 0 : undefined
+  return convertToLocale({
+    amount,
+    currency_code: currency,
+    minimumFractionDigits: whole,
+    maximumFractionDigits: whole,
+  })
+}
 
 export const packLabel = (count: number) =>
   count === 1 ? "1 shirt" : `${count} shirts`
