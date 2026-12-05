@@ -18,7 +18,7 @@ import X from "@modules/common/icons/x"
 import { getProductPrice } from "@lib/util/get-product-price"
 import OptionSelect from "./option-select"
 import { isSizeOption } from "@lib/util/sizes"
-import { isPackOption } from "@lib/util/packs"
+import { isPackOption, packCount, packLabel, packPrices, money } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 
 type MobileActionsProps = {
@@ -43,6 +43,11 @@ type MobileActionsProps = {
  * useBarVisibility in index.tsx), laid out as a single row. One row: the chosen size (tap to change) and
  * the button. The size sheet closes as soon as a size is picked, because the
  * only thing left to do then is add to cart.
+ *
+ * The pack (1, 2 or 4 shirts) is part of that choice. On a desktop there is
+ * room for it as a three segment control next to the size; on a phone the row
+ * is full, so the size button names both ("M · 2 shirts") and opens the sheet
+ * with the pack first.
  */
 const MobileActions: React.FC<MobileActionsProps> = ({
   product,
@@ -74,6 +79,14 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   }, [price])
 
   const hasOptions = (product.variants?.length ?? 0) > 1
+
+  const packOption = product.options?.find((o) => isPackOption(o.title))
+  const packs = useMemo(() => packPrices(product), [product])
+  const showPacks = !!packOption && packs.length > 1
+  const currentPack = packOption ? options[packOption.title ?? ""] : undefined
+  const currentSize = Object.entries(options).find(([title]) =>
+    isSizeOption(title)
+  )?.[1]
 
   const pick = (title: string, value: string) => {
     updateOptions(title, value)
@@ -122,7 +135,49 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   </span>
                 )}
               </div>
-              <div className="flex gap-x-2 lg:w-[420px] lg:shrink-0">
+              {showPacks && packOption && (
+                <div
+                  className="hidden lg:flex shrink-0 gap-x-1 rounded-lg border border-brand-200 bg-white p-1"
+                  role="radiogroup"
+                  aria-label="Aantal shirts"
+                  data-testid="bar-pack-options"
+                >
+                  {packs.map((pack) => {
+                    const selected = pack.value === currentPack
+                    const available = isAvailable(packOption.title ?? "")(
+                      pack.value
+                    )
+                    return (
+                      <button
+                        key={pack.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={optionsDisabled}
+                        onClick={() =>
+                          updateOptions(packOption.title ?? "", pack.value)
+                        }
+                        title={
+                          pack.count > 1
+                            ? `${money(pack.perShirt, pack.currency)} per shirt`
+                            : undefined
+                        }
+                        className={clx(
+                          "h-10 px-3 rounded-md text-sm font-semibold transition-colors cursor-pointer",
+                          selected
+                            ? "bg-brand-700 text-white"
+                            : "text-brand-900 hover:bg-brand-50",
+                          !available && !selected && "line-through text-brand-900/40"
+                        )}
+                        data-testid="bar-pack-button"
+                      >
+                        {packLabel(pack.count)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="flex gap-x-2 lg:w-[360px] lg:shrink-0">
                 {hasOptions && (
                   <button
                     type="button"
@@ -131,13 +186,32 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                     data-testid="mobile-actions-button"
                     aria-label="Maat of aantal wijzigen"
                   >
+                    {/* Size and pack by name on a phone, where the pack has no
+                        control of its own in the bar; the size alone on a
+                        desktop, where it does. */}
                     <span>
-                      {variant
-                        ? Object.entries(options)
-                            .sort(([a]) => (isSizeOption(a) ? -1 : 1))
-                            .map(([, value]) => value)
-                            .join(" · ")
-                        : "Maat"}
+                      {variant ? (
+                        <>
+                          <span className={showPacks ? "lg:hidden" : undefined}>
+                            {[
+                              currentSize,
+                              showPacks && currentPack
+                                ? packLabel(packCount(currentPack))
+                                : undefined,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") ||
+                              Object.values(options).filter(Boolean).join(" · ")}
+                          </span>
+                          {showPacks && (
+                            <span className="hidden lg:inline">
+                              {currentSize}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        "Maat"
+                      )}
                     </span>
                     <ChevronDown />
                   </button>
@@ -214,16 +288,26 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   {[...(product.options || [])]
                     .sort((a) => (isPackOption(a.title) ? -1 : 1))
                     .map((option) => (
-                      <OptionSelect
+                      // On a desktop the bar has its own pack control, so the
+                      // sheet keeps the size only.
+                      <div
                         key={option.id}
-                        option={option}
-                        current={options[option.title ?? ""]}
-                        updateOption={pick}
-                        title={option.title ?? ""}
-                        isAvailable={isAvailable(option.title ?? "")}
-                        disabled={optionsDisabled}
-                        data-testid="product-options"
-                      />
+                        className={
+                          showPacks && isPackOption(option.title)
+                            ? "lg:hidden"
+                            : undefined
+                        }
+                      >
+                        <OptionSelect
+                          option={option}
+                          current={options[option.title ?? ""]}
+                          updateOption={pick}
+                          title={option.title ?? ""}
+                          isAvailable={isAvailable(option.title ?? "")}
+                          disabled={optionsDisabled}
+                          data-testid="product-options"
+                        />
+                      </div>
                     ))}
                 </div>
               </DialogPanel>
