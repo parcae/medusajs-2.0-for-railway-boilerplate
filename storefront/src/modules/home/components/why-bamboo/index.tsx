@@ -5,10 +5,11 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 // Mirrors the bamboo benefits in the product descriptions, so the homepage,
 // the product pages and what AI assistants read about the store all say the
-// same thing. No antibacterial, UV or hypoallergenic claims: the fibre is
-// viscose, and without a test report on our fabric we cannot back them.
-// "Duurzamer" went too: since 27 September 2026 a generic green claim needs
-// proof, so the cards state facts instead (see lib/util/origin.ts).
+// same thing. The antibacterial, UV and hypoallergenic claims are kept at the
+// owner's decision; there is no test report on our fabric for them yet, so
+// add the norm and result here once Ecogarments delivers one. "Duurzamer"
+// went: since 27 September 2026 a generic green claim needs proof, so the
+// cards state facts instead (see lib/util/origin.ts).
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "feather",
@@ -27,13 +28,13 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "fresh",
-    title: "Getest op schadelijke stoffen",
-    text: "De stof is gecertificeerd volgens OEKO-TEX® STANDARD 100, in productklasse I: de strengste klasse, die ook voor babytextiel geldt.",
+    title: "Van nature fris",
+    text: "Bamboevezel bevat van nature bamboo-kun, dat geurvormende bacteriën remt. Je shirt blijft langer fris.",
   },
   {
-    icon: "leaf",
-    title: "Snelgroeiende grondstof",
-    text: "Bamboe groeit snel en loopt na de oogst opnieuw uit uit zijn wortels, zodat er niet opnieuw geplant hoeft te worden.",
+    icon: "skin",
+    title: "Huidvriendelijk",
+    text: "Hypoallergeen, geschikt voor de gevoelige huid en UV-werend. De stof is gecertificeerd volgens OEKO-TEX® STANDARD 100, in productklasse I: de strengste klasse.",
   },
   {
     icon: "pin",

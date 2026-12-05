@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Is een bamboe shirt beter dan katoen?",
-    a: "Bamboe-viscose voelt gladder en soepeler aan dan katoen, neemt meer vocht op en helpt je temperatuur te regelen: warmte en vocht afvoeren als het warm is, een isolerende luchtlaag vasthouden als het koud is. Daardoor draagt het shirt het hele jaar prettig.",
+    a: "Bamboe-viscose voelt gladder en soepeler aan dan katoen, neemt meer vocht op, helpt je temperatuur te regelen (warmte en vocht afvoeren als het warm is, een isolerende luchtlaag vasthouden als het koud is) en remt van nature geurvormende bacteriën. Daardoor draagt het shirt het hele jaar prettiger en blijft het langer fris dan een vergelijkbaar katoenen shirt.",
   },
   {
     q: "Wat kost de verzending?",
