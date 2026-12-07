@@ -1,32 +1,85 @@
 import { Metadata } from "next"
 
 import { getStoreName } from "@lib/util/env"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { FREE_SHIPPING_FROM, SHIPPING_TO, money } from "@lib/util/packs"
 import {
-  Placeholder,
+  COMPANY,
+  CompanyDetails,
   PolicyPage,
   PolicySection,
 } from "@modules/policies/templates"
 
 export const metadata: Metadata = {
-  title: `Shipping | ${getStoreName()}`,
-  description: "Where we deliver, what it costs and how long it takes.",
+  title: `Verzending | ${getStoreName()}`,
+  description:
+    "Verzendkosten en levertijden voor Nederland en België. Gratis verzending vanaf € 50.",
 }
 
+// Amounts come from lib/util/packs.ts, which mirrors the shipping options in
+// the admin, so this page cannot drift from the checkout. The dispatch and
+// delivery times are the shop's own promise; change them here.
 export default function ShippingPage() {
   return (
-    <PolicyPage title="Shipping" example="your own shipping information">
-      <PolicySection title="Where we deliver">
-        {getStoreName()} delivers to the countries you can choose at checkout.
+    <PolicyPage title="Verzending">
+      <PolicySection title="Waar we naartoe verzenden">
+        <p>We verzenden naar adressen in Nederland en België.</p>
       </PolicySection>
-      <PolicySection title="Delivery options and costs">
-        The delivery options for your address, and what each one costs, are
-        shown at checkout before you pay.
+
+      <PolicySection title="Verzendkosten">
+        <ul>
+          {Object.values(SHIPPING_TO).map((country) => (
+            <li key={country.name}>
+              {country.name}: {money(country.price)}
+            </li>
+          ))}
+          <li>
+            Gratis verzending vanaf {money(FREE_SHIPPING_FROM)}, in beide landen
+          </li>
+        </ul>
+        <p>
+          Je ziet de verzendkosten voor jouw adres in de checkout, voordat je
+          betaalt. Alle prijzen zijn inclusief 21% btw.
+        </p>
       </PolicySection>
-      <PolicySection title="Delivery times">
-        <Placeholder>
-          How soon you send an order, and how long each delivery option usually
-          takes to arrive.
-        </Placeholder>
+
+      <PolicySection title="Wanneer je je bestelling krijgt">
+        <p>
+          Bestellingen die op voorraad zijn, versturen we binnen 1 werkdag
+          vanuit &apos;s-Hertogenbosch. Je krijgt een e-mail met een track &amp;
+          trace-code zodra je pakket onderweg is.
+        </p>
+        <ul>
+          <li>Nederland: meestal 1 tot 2 werkdagen na verzending</li>
+          <li>België: meestal 2 tot 3 werkdagen na verzending</li>
+        </ul>
+        <p>
+          We verzenden met PostNL of DHL. Een of twee shirts passen door de
+          brievenbus; een grotere bestelling komt als pakket.
+        </p>
+      </PolicySection>
+
+      <PolicySection title="Betalen">
+        <p>
+          Je betaalt veilig via Mollie, onder andere met iDEAL en Bancontact. De
+          betaalmethoden voor jouw land zie je in de checkout.
+        </p>
+      </PolicySection>
+
+      <PolicySection title="Retourneren">
+        <p>
+          Je hebt 14 dagen bedenktijd na ontvangst. Hoe dat werkt lees je op de
+          pagina{" "}
+          <LocalizedClientLink href="/returns">Retourneren</LocalizedClientLink>
+          .
+        </p>
+      </PolicySection>
+
+      <PolicySection title="Vragen over je bestelling?">
+        <p>
+          Mail ons op <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+        </p>
+        <CompanyDetails />
       </PolicySection>
     </PolicyPage>
   )

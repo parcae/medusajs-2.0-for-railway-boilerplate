@@ -374,8 +374,9 @@ test.describe("UCP: shopping from an AI assistant", () => {
     for (const path of ["shipping", "returns", "terms", "privacy"]) {
       const res = await page.goto(url(path))
       expect(res?.status(), `/${path}`).toBe(200)
-      // Placeholder text, and it says so.
-      await expect(page.getByTestId("policy-example-label")).toBeVisible()
+      // Bamboo First's own text: a page, without the example banner.
+      await expect(page.getByTestId("policy-page")).toBeVisible()
+      await expect(page.getByTestId("policy-example-label")).toHaveCount(0)
     }
   })
 })
