@@ -12,9 +12,6 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
   return (
     <div id="product-info" className="flex flex-col gap-y-1.5">
       <ReviewSummaryLine />
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">
-        Bamboo First
-      </p>
       <h1
         className="text-2xl small:text-[1.6rem] font-bold leading-tight"
         data-testid="product-title"

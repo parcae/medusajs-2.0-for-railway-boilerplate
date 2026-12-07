@@ -1,6 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { REVIEWS, REVIEW_SUMMARY } from "@lib/reviews"
+import { getStoreName } from "./env"
 
 /**
  * schema.org Product data for a product page, as JSON-LD. Search engines and
@@ -8,14 +9,24 @@ import { REVIEWS, REVIEW_SUMMARY } from "@lib/reviews"
  * from the rendered HTML. Taken from upstream's dtc-starter, with two things
  * left out:
  *
- * - `brand`, which upstream fills with the store's name. That is right for a
- *   store selling its own goods and wrong for one reselling other brands, and
- *   a wrong brand is worse than none.
  * - `shippingDetails` and `hasMerchantReturnPolicy`. Upstream reads them from
  *   region metadata that its backend seeds. This template seeds no such
  *   values, and publishing a return window or a shipping rate the store owner
  *   never set would be a promise made in their name.
  */
+
+// The store sells its own shirts, so the brand is its own name, as in the
+// product feeds (lib/util/product-feed.ts). A product can name another brand
+// in `metadata.brand`. Upstream leaves this out because a reseller would get
+// a wrong brand; the page no longer prints the brand above the title, so this
+// is where search engines and AI assistants read it.
+const brandOf = (product: HttpTypes.StoreProduct) => {
+  const own =
+    typeof product.metadata?.brand === "string"
+      ? product.metadata.brand.trim()
+      : ""
+  return { "@type": "Brand", name: own || getStoreName() }
+}
 
 const SCHEMA_IN_STOCK = "https://schema.org/InStock"
 const SCHEMA_OUT_OF_STOCK = "https://schema.org/OutOfStock"
@@ -90,6 +101,7 @@ export const buildProductStructuredData = ({
       "@context": "https://schema.org",
       "@type": "Product",
       name: product.title,
+      brand: brandOf(product),
       description,
       image: images,
       sku: variants[0]?.sku || undefined,
@@ -103,6 +115,7 @@ export const buildProductStructuredData = ({
     "@context": "https://schema.org",
     "@type": "ProductGroup",
     name: product.title,
+    brand: brandOf(product),
     description,
     image: images,
     url: productUrl,

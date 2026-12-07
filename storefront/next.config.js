@@ -80,7 +80,10 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // Images are not resized by Next: Cloudinary does it per width through the
+    // custom loader, and everything else is served as is (see the loader).
+    loader: "custom",
+    loaderFile: "./src/lib/util/image-loader.ts",
     // Thumbnails request quality 50. Next 16 requires every quality used to be
     // declared here, and warns about it from 15 onwards.
     qualities: [50, 75, 100],
