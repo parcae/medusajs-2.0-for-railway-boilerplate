@@ -13,9 +13,13 @@ import {
   updateCart,
 } from "@lib/data/cart"
 import { login } from "@lib/data/customer"
+import { checkoutEmailEntered, checkoutPaymentStarted } from "@lib/data/klaviyo"
 import { isManual, isMollie, mollieSessionData } from "@lib/constants"
 import { convertToLocale } from "@lib/util/money"
-import { groupByProfile, type Group } from "@modules/checkout/components/shipping"
+import {
+  groupByProfile,
+  type Group,
+} from "@modules/checkout/components/shipping"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Icon } from "@modules/home/components/why-bamboo/icons"
 import Spinner from "@modules/common/icons/spinner"
@@ -59,7 +63,10 @@ const toMedusa = (a: Address) => ({
   address_2: "",
   postal_code:
     a.country_code === "nl"
-      ? a.postal_code.replace(/\s+/g, "").toUpperCase().replace(/^(\d{4})/, "$1 ")
+      ? a.postal_code
+          .replace(/\s+/g, "")
+          .toUpperCase()
+          .replace(/^(\d{4})/, "$1 ")
       : a.postal_code.trim(),
   city: a.city.trim(),
   country_code: a.country_code,
@@ -72,7 +79,11 @@ const toMedusa = (a: Address) => ({
 })
 
 const fromMedusa = (
-  m: HttpTypes.StoreCartAddress | HttpTypes.StoreCustomerAddress | null | undefined,
+  m:
+    | HttpTypes.StoreCartAddress
+    | HttpTypes.StoreCustomerAddress
+    | null
+    | undefined,
   fallbackCountry: string
 ): Address | null => {
   if (!m?.address_1 && !m?.first_name) {
@@ -115,7 +126,9 @@ export default function OnePageCheckout({
       (cart.region?.countries ?? [])
         .map((c) => c.iso_2)
         .filter((c): c is string => !!c)
-        .sort((a, b) => (a === "nl" ? -1 : b === "nl" ? 1 : a.localeCompare(b))),
+        .sort((a, b) =>
+          a === "nl" ? -1 : b === "nl" ? 1 : a.localeCompare(b)
+        ),
     [cart.region]
   )
   const defaultCountry =
@@ -139,6 +152,22 @@ export default function OnePageCheckout({
   const [billingErrors, setBillingErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  // Leaving the email field saves the email on the cart and tells Klaviyo,
+  // for the abandoned cart email (lib/data/klaviyo.ts). Fire and forget: the
+  // shopper never waits for it, and a failure only means no reminder.
+  const emailEntered = (value: string) => {
+    if (EMAIL.test(value.trim()) && cart.items?.length) {
+      checkoutEmailEntered(value.trim(), countryCode).catch(() => {})
+    }
+  }
+
+  // A signed-in shopper never leaves an email field, so the checkout counts
+  // as started once it opens with their email.
+  useEffect(() => {
+    if (customer?.email) emailEntered(customer.email)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer?.email])
 
   // A shopper who logs in halfway gets their saved details, without losing
   // anything already typed.
@@ -184,9 +213,7 @@ export default function OnePageCheckout({
   // so the total includes shipping as soon as the country is known.
   const autoPicked = useRef<string | null>(null)
   useEffect(() => {
-    const missing = groups.find(
-      (g, i) => !chosen[i] && g.options.length > 0
-    )
+    const missing = groups.find((g, i) => !chosen[i] && g.options.length > 0)
     if (!missing || pendingOption) return
     const first = missing.options[0].id
     if (autoPicked.current === first) return
@@ -212,7 +239,10 @@ export default function OnePageCheckout({
     setErrors(nextErrors)
     setBillingErrors(nextBillingErrors)
 
-    if (Object.keys(nextErrors).length || Object.keys(nextBillingErrors).length) {
+    if (
+      Object.keys(nextErrors).length ||
+      Object.keys(nextBillingErrors).length
+    ) {
       // Take the shopper to the first field that needs attention.
       requestAnimationFrame(() =>
         document
@@ -247,7 +277,10 @@ export default function OnePageCheckout({
       )
       for (const option of chosen) {
         if (option && !kept.has(option.id)) {
-          await setShippingMethod({ cartId: cart.id, shippingMethodId: option.id })
+          await setShippingMethod({
+            cartId: cart.id,
+            shippingMethodId: option.id,
+          })
         }
       }
       fresh = await retrieveCart()
@@ -283,6 +316,13 @@ export default function OnePageCheckout({
               : null
         }
         if (!url) throw new Error()
+        // For the abandoned checkout email. Awaited briefly, because leaving
+        // the page can cancel a request still in flight; never longer than
+        // a moment, so Mollie opens even when Klaviyo is slow.
+        await Promise.race([
+          checkoutPaymentStarted(countryCode).catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ])
         window.location.assign(url)
         return
       }
@@ -322,6 +362,7 @@ export default function OnePageCheckout({
         <Section title="Contact">
           <Contact
             email={email}
+            onEmailBlur={emailEntered}
             setEmail={setEmail}
             error={errors.email}
             customer={customer}
@@ -388,17 +429,21 @@ export default function OnePageCheckout({
             <div className="flex items-center justify-between gap-x-3">
               <span className="flex items-center gap-x-3 font-medium">
                 <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                {isMollie(provider) ? "iDEAL, Bancontact en meer" : "Testbetaling"}
+                {isMollie(provider)
+                  ? "iDEAL, Bancontact en meer"
+                  : "Testbetaling"}
               </span>
               <span className="flex gap-x-1.5">
-                {(isMollie(provider) ? ["iDEAL", "Bancontact"] : []).map((m) => (
-                  <span
-                    key={m}
-                    className="rounded border border-brand-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-brand-900"
-                  >
-                    {m}
-                  </span>
-                ))}
+                {(isMollie(provider) ? ["iDEAL", "Bancontact"] : []).map(
+                  (m) => (
+                    <span
+                      key={m}
+                      className="rounded border border-brand-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-brand-900"
+                    >
+                      {m}
+                    </span>
+                  )
+                )}
               </span>
             </div>
             <p className="text-sm text-brand-800/80">
@@ -470,12 +515,14 @@ const Section = ({
 const Contact = ({
   email,
   setEmail,
+  onEmailBlur,
   error,
   customer,
   onLoggedIn,
 }: {
   email: string
   setEmail: (v: string) => void
+  onEmailBlur: (v: string) => void
   error?: string
   customer: HttpTypes.StoreCustomer | null
   onLoggedIn: () => void
@@ -503,7 +550,9 @@ const Contact = ({
     const result = await login(null, form).catch(() => "error")
     setBusy(false)
     if (result) {
-      setLoginError("Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord.")
+      setLoginError(
+        "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord."
+      )
       return
     }
     onLoggedIn()
@@ -519,6 +568,7 @@ const Contact = ({
         inputMode="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        onBlur={(e) => onEmailBlur(e.target.value)}
         error={error}
         aside={
           <button
@@ -574,7 +624,10 @@ const ShippingChoice = ({
   money: (n?: number | null) => string
   showTitle: boolean
 }) => (
-  <div className="flex flex-col gap-y-2" data-testid="delivery-options-container">
+  <div
+    className="flex flex-col gap-y-2"
+    data-testid="delivery-options-container"
+  >
     {showTitle && (
       <p className="text-sm font-medium">Voor {group.titles.join(", ")}</p>
     )}

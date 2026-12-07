@@ -5,6 +5,12 @@ import {
   revalidateCacheTag,
   setCartId,
 } from "@lib/data/cookies"
+import { getBaseURL } from "@lib/util/env"
+import {
+  cartEventProperties,
+  klaviyoEnabled,
+  trackKlaviyoEvent,
+} from "@lib/util/klaviyo"
 import { type NextRequest, NextResponse } from "next/server"
 
 /**
@@ -50,8 +56,40 @@ export async function GET(req: NextRequest) {
   // Not paid. Keep the cart as the shopper's cart so the checkout shows it.
   await setCartId(cartId)
   await revalidateCacheTag("carts")
+  await paymentFailedEvent(cartId, countryCode)
 
   return NextResponse.redirect(
     `${origin}/${countryCode}/checkout?step=review&payment=failed`
   )
+}
+
+/**
+ * Tells Klaviyo the payment did not go through, so the abandoned checkout
+ * email can say so (lib/util/klaviyo.ts). Here rather than in the page,
+ * because this route is the one place that knows for certain.
+ */
+async function paymentFailedEvent(cartId: string, countryCode: string) {
+  if (!klaviyoEnabled()) {
+    return
+  }
+  const cart = await sdk.store.cart
+    .retrieve(cartId, {}, await getAuthHeaders())
+    .then(({ cart }) => cart)
+    .catch(() => null)
+  if (!cart?.email || !cart.items?.length) {
+    return
+  }
+  const country =
+    cart.shipping_address?.country_code?.toLowerCase() ?? countryCode
+  const data = cartEventProperties(cart, getBaseURL(), country)
+  await trackKlaviyoEvent({
+    metric: "Checkout Payment Failed",
+    email: cart.email,
+    properties: data.properties,
+    value: data.value,
+    uniqueId: `${data.fingerprint(
+      "Checkout Payment Failed",
+      cart.email
+    )}:${Date.now()}`,
+  })
 }
