@@ -55,7 +55,7 @@ export default async function ProductPreview({
             alt={product.title}
           />
           {packs.length > 0 && (
-            <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-800 shadow-sm">
+            <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-800 shadow-sm">
               Voordeelpacks
             </span>
           )}

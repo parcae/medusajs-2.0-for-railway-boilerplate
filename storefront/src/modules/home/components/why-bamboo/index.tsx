@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 import { Icon, type IconName } from "./icons"
 import { seasonalCopy } from "@lib/util/season"
 import { COMPOSITION } from "@lib/util/origin"
@@ -10,6 +12,11 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 // add the norm and result here once Ecogarments delivers one. "Duurzamer"
 // went: since 27 September 2026 a generic green claim needs proof, so the
 // cards state facts instead (see lib/util/origin.ts).
+// Close-up of the jersey, so the "zacht" and "soepel" claims have something to
+// look at. Cloudinary, folder bamboofirst/site.
+const FABRIC_IMAGE =
+  "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,ar_4:3,w_1200/f_auto/q_auto/v1796637447/bamboofirst/site/stof-close-up.jpg"
+
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "feather",
@@ -50,13 +57,28 @@ export default function WhyBamboo() {
       className="scroll-mt-32 bg-brand-50 py-16 small:py-24"
     >
       <div className="content-container">
-        <div className="max-w-2xl mb-12">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">
-            Waarom bamboe
-          </p>
-          <h2 className="text-3xl small:text-4xl font-bold leading-tight">
-            Een basic shirt, maar dan met stof die echt iets doet
-          </h2>
+        <div className="grid grid-cols-1 small:grid-cols-2 items-center gap-8 small:gap-12 mb-12">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 mb-2">
+              Waarom bamboe
+            </p>
+            <h2 className="text-3xl small:text-4xl font-bold leading-tight">
+              Een basic shirt, maar dan met stof die echt iets doet
+            </h2>
+            <p className="mt-4 text-brand-800/80 max-w-lg">
+              Zacht, soepel vallend jersey van bamboevezel met biologisch
+              katoen. Je voelt het verschil met katoen zodra je het aantrekt.
+            </p>
+          </div>
+          <div className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden bg-white shadow-sm">
+            <Image
+              src={FABRIC_IMAGE}
+              alt="Close-up van de zachte witte bamboe-jersey stof van een Bamboo First T-shirt"
+              fill
+              sizes="(max-width: 1024px) 90vw, 45vw"
+              className="object-cover"
+            />
+          </div>
         </div>
         <ul className="grid grid-cols-1 xsmall:grid-cols-2 small:grid-cols-3 gap-6">
           {BENEFITS.map((b) => (

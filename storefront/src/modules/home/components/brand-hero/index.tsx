@@ -5,10 +5,14 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { currentSeason, seasonalCopy } from "@lib/util/season"
 import { FREE_SHIPPING_FROM, PackPrice, money } from "@lib/util/packs"
 
+// Hero photo: the brand model in the white round-neck shirt, on the same warm
+// grey as the packshots. Hosted on Cloudinary (folder bamboofirst/model-v2);
+// swap the URL to change it. The catalogue thumbnail stays as a fallback.
+const HERO_IMAGE =
+  "https://res.cloudinary.com/u9t3eaxv/image/upload/c_crop,h_2200,w_1760,x_0,y_0/c_limit,w_1200/f_auto/q_auto/v1796637403/bamboofirst/model-v2/ronde-hals-slim-fit-1.jpg"
+
 /**
- * The first screen: what it is, why it is better, and one obvious button. The
- * photo is the thumbnail of the first shirt in the catalogue, so it changes
- * with the product photos in the admin and never needs its own upload.
+ * The first screen: what it is, why it is better, and one obvious button.
  */
 export default function BrandHero({
   image,
@@ -70,9 +74,9 @@ export default function BrandHero({
           </ul>
         </div>
         <div className="order-1 small:order-2 relative aspect-[4/5] w-full max-w-md mx-auto small:max-w-none rounded-3xl overflow-hidden bg-brand-100">
-          {image ? (
+          {HERO_IMAGE || image ? (
             <Image
-              src={image}
+              src={HERO_IMAGE || image!}
               alt="Man in een wit bamboe T-shirt van Bamboo First"
               fill
               priority
