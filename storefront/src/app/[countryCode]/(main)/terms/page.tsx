@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "De algemene voorwaarden van Bamboo First.",
 }
 
-// Based on the terms of Vybe Drums, the same company, rewritten for consumers:
+// Based on the terms of Vybe Drums, a sister shop, rewritten for consumers:
 // a clause that excludes a consumer's legal rights is void anyway, so the
 // terms state those rights instead. Version date in the last section.
 export default function TermsPage() {

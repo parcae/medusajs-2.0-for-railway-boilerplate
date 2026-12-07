@@ -97,12 +97,12 @@ export const Placeholder = ({ children }: { children: React.ReactNode }) => (
 
 /**
  * Who is behind the shop, as a consumer must be able to find it (art. 6:230m
- * BW). Bamboo First is a trade name of Vybe Drums BV, which holds the
+ * BW). Bamboo First is a trade name of Parcae Holding BV, which holds the
  * registration numbers below.
  */
 export const COMPANY = {
   tradeName: "Bamboo First",
-  legalName: "Vybe Drums BV",
+  legalName: "Parcae Holding BV",
   street: "Graaf van Solmsweg 99E-31",
   postcode: "5221 BM",
   city: "'s-Hertogenbosch",
