@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import React, {
   useEffect,
   useMemo,
-  useRef,
+  useCallback,
   useState,
   useTransition,
 } from "react"
@@ -343,7 +343,15 @@ export default function ProductActions({
 const DESKTOP = "(min-width: 1024px)"
 
 const useBarVisibility = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null)
+  // A callback ref into state, not a ref object read once on mount: the
+  // observer must follow the button itself. Read once, it kept watching a
+  // detached node (or never started) when the button was re-created after the
+  // first render, so on the live desktop page the bar never appeared however
+  // far the shopper scrolled.
+  const [button, setButton] = useState<HTMLButtonElement | null>(null)
+  const buttonRef = useCallback((el: HTMLButtonElement | null) => {
+    setButton(el)
+  }, [])
   // null until the first effect: the server cannot know the screen width,
   // and guessing "phone" would flash the bar on a desktop while hydrating.
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null)
@@ -358,7 +366,7 @@ const useBarVisibility = () => {
   }, [])
 
   useEffect(() => {
-    const el = buttonRef.current
+    const el = button
     if (!el) {
       return
     }
@@ -373,7 +381,7 @@ const useBarVisibility = () => {
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [button])
 
   return {
     buttonRef,
