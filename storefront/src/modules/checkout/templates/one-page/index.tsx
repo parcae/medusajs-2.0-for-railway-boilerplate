@@ -45,6 +45,7 @@ type Props = {
   shippingOptions: HttpTypes.StoreCartShippingOption[]
   paymentMethods: { id: string }[]
   mollieMethods: MollieMethod[]
+  cardBrandLogos?: { brand: string; src: string }[]
   countryCode: string
 }
 
@@ -122,6 +123,7 @@ export default function OnePageCheckout({
   shippingOptions,
   paymentMethods,
   mollieMethods,
+  cardBrandLogos = [],
   countryCode,
 }: Props) {
   const router = useRouter()
@@ -481,7 +483,21 @@ export default function OnePageCheckout({
                       )}
                     />
                     <span className="flex-1">{m.description}</span>
-                    {m.image && (
+                    {m.id === "creditcard" && cardBrandLogos.length > 0 ? (
+                      <span className="flex items-center gap-x-1.5">
+                        {cardBrandLogos.map((logo) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={logo.brand}
+                            src={logo.src}
+                            alt={logo.brand}
+                            width={38}
+                            height={24}
+                            className="h-6 w-[38px] object-contain"
+                          />
+                        ))}
+                      </span>
+                    ) : m.image && (
                       // Mollie's own logo, served by Mollie. A plain img: the
                       // optimizer would need www.mollie.com in remotePatterns
                       // for a 1 kB SVG.

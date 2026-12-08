@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -12,6 +14,14 @@ import { listCartPaymentMethods, listMollieMethods } from "@lib/data/payment"
 export const metadata: Metadata = {
   title: "Afrekenen",
 }
+
+// Card brand logos shown next to Creditcard, in this order, for each file
+// present in public/payment-icons (see the README there). Mollie's own card
+// icon is used until they are added.
+const CARD_BRANDS = ["visa", "mastercard", "maestro", "amex"]
+const cardBrandLogos = CARD_BRANDS.filter((brand) =>
+  existsSync(join(process.cwd(), "public", "payment-icons", `${brand}.svg`))
+).map((brand) => ({ brand, src: `/payment-icons/${brand}.svg` }))
 
 export default async function Checkout({
   params,
@@ -46,6 +56,7 @@ export default async function Checkout({
         shippingOptions={shippingOptionsForCart(shippingOptions ?? [], cart)}
         paymentMethods={paymentMethods ?? []}
         mollieMethods={mollieMethods}
+        cardBrandLogos={cardBrandLogos}
         countryCode={countryCode}
       />
     </Wrapper>
