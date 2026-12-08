@@ -7,6 +7,7 @@ import { MagnifyingGlass, ShoppingBag, User } from "@medusajs/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
+import CountryMenu from "@modules/layout/components/country-menu"
 import AnnouncementBar from "@modules/layout/components/announcement-bar"
 import { getStoreName, isSearchEnabled } from "@lib/util/env"
 
@@ -78,6 +79,7 @@ export default async function Nav() {
           </ul>
 
           <div className="flex items-center gap-x-1 small:gap-x-3 h-full flex-1 basis-0 justify-end">
+            <CountryMenu regions={regions} />
             {isSearchEnabled() && (
               <LocalizedClientLink
                 className="hidden small:flex p-2 rounded-full hover:bg-brand-50"
