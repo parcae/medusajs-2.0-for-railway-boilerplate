@@ -164,6 +164,27 @@ export const SENDGRID_INVITE_USER_TEMPLATE_ID = process.env.SENDGRID_INVITE_USER
 export const SENDGRID_ORDER_PLACED_TEMPLATE_ID = process.env.SENDGRID_ORDER_PLACED_TEMPLATE_ID;
 
 /**
+ * (optional) Mailgun. API key, the sending domain registered in Mailgun, and the
+ * from address on that domain, for example "Bamboo First <info@mg.example.com>".
+ * MAILGUN_REGION is "eu" when the domain was created in Mailgun's EU region; an
+ * EU domain on the US API answers 401, so it matters. When all three are set
+ * Mailgun wins over SendGrid and Resend, so their variables can stay in place.
+ * It renders the same react-email templates as Resend and needs nothing created
+ * in the Mailgun dashboard besides the domain.
+ */
+export const MAILGUN_API_KEY = process.env.MAILGUN_API_KEY;
+export const MAILGUN_DOMAIN = process.env.MAILGUN_DOMAIN;
+export const MAILGUN_FROM_EMAIL = process.env.MAILGUN_FROM_EMAIL || process.env.MAILGUN_FROM;
+export const MAILGUN_REGION = process.env.MAILGUN_REGION;
+export const MAILGUN_ENABLED = Boolean(MAILGUN_API_KEY && MAILGUN_DOMAIN && MAILGUN_FROM_EMAIL);
+
+/**
+ * SendGrid is only the live provider when Mailgun is not. The subscribers branch
+ * on this rather than on SENDGRID_API_KEY, which can stay set after a switch.
+ */
+export const SENDGRID_ENABLED = Boolean(SENDGRID_API_KEY && SENDGRID_FROM_EMAIL) && !MAILGUN_ENABLED;
+
+/**
  * (optional) Stripe API key and webhook secret
  */
 export const STRIPE_API_KEY = process.env.STRIPE_API_KEY;

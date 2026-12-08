@@ -5,8 +5,10 @@ import { render } from '@react-email/components'
 import * as React from 'react'
 import {
   BACKEND_URL,
+  MAILGUN_ENABLED,
+  MAILGUN_FROM_EMAIL,
   RESEND_FROM_EMAIL,
-  SENDGRID_API_KEY,
+  SENDGRID_ENABLED,
   SENDGRID_FROM_EMAIL,
   SENDGRID_ORDER_PLACED_TEMPLATE_ID,
   STOREFRONT_URL,
@@ -20,11 +22,11 @@ import { ShopOrder } from '../modules/email-notifications/templates/shop/shared'
  * Two emails per order: a Dutch confirmation to the customer and a heads up to
  * the shop (ORDER_NOTIFY_EMAIL, else the sender address).
  *
- * With SendGrid the emails are rendered here from the React templates in
- * templates/shop and sent as HTML, so they need no Dynamic Template in the
- * SendGrid dashboard. A SENDGRID_ORDER_PLACED_TEMPLATE_ID, when set, still
- * wins for the customer email. With Resend the existing order-placed template
- * is used as before.
+ * With Mailgun or SendGrid the emails are rendered here from the React
+ * templates in templates/shop and sent as HTML, so they need no template in
+ * the provider's dashboard. A SENDGRID_ORDER_PLACED_TEMPLATE_ID, when set, still
+ * wins for the customer email on SendGrid. With Resend the existing
+ * order-placed template is used as before.
  */
 export default async function orderPlacedHandler({
   event: { data },
@@ -33,7 +35,7 @@ export default async function orderPlacedHandler({
   const notificationModuleService: INotificationModuleService = container.resolve(Modules.NOTIFICATION)
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
 
-  if (SENDGRID_API_KEY && !SENDGRID_ORDER_PLACED_TEMPLATE_ID) {
+  if (MAILGUN_ENABLED || (SENDGRID_ENABLED && !SENDGRID_ORDER_PLACED_TEMPLATE_ID)) {
     await sendRenderedEmails(container, notificationModuleService, data.id, logger)
     return
   }
@@ -46,7 +48,7 @@ export default async function orderPlacedHandler({
   // order threw here and the confirmation email was never sent.
   const shippingAddress = order.shipping_address ?? null
 
-  const template = SENDGRID_API_KEY ? SENDGRID_ORDER_PLACED_TEMPLATE_ID! : EmailTemplates.ORDER_PLACED
+  const template = SENDGRID_ENABLED ? SENDGRID_ORDER_PLACED_TEMPLATE_ID! : EmailTemplates.ORDER_PLACED
 
   try {
     await notificationModuleService.createNotifications({
@@ -114,8 +116,12 @@ async function sendRenderedEmails(
   }
 
   const shopOrder = order as unknown as ShopOrder
-  const contactEmail = process.env.ORDER_REPLY_TO_EMAIL || SENDGRID_FROM_EMAIL || ''
-  const notifyEmail = process.env.ORDER_NOTIFY_EMAIL || SENDGRID_FROM_EMAIL
+  // A from address may carry a display name ("Name <a@b.com>"). The contact
+  // line in the email and the recipient of the shop notification need the bare
+  // address.
+  const fromAddress = (MAILGUN_FROM_EMAIL || SENDGRID_FROM_EMAIL || '').replace(/^.*<(.+)>\s*$/, '$1')
+  const contactEmail = process.env.ORDER_REPLY_TO_EMAIL || fromAddress
+  const notifyEmail = process.env.ORDER_NOTIFY_EMAIL || fromAddress
 
   // Each email on its own, so a failure of one never stops the other.
   try {

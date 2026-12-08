@@ -76,6 +76,7 @@ The local `docker-compose.yml` in the repository root provides all four.
 | ---- | ---------- |
 | `medusa-config.js` | Registers every optional integration behind a presence check on its environment variables, so an unconfigured store starts rather than crashing. |
 | `src/modules/email-notifications/` | Resend provider with react-email templates for order confirmation and admin invites. [Its own README](src/modules/email-notifications/README.md). |
+| `src/modules/mailgun-notification/` | Mailgun provider. Sends the same react-email templates, over Mailgun's HTTP API. |
 | `src/subscribers/` | `order-placed` and `invite-created`, which send those emails. |
 | `src/search/products.ts` | The product search index definition consumed by Medusa's Search Module. |
 | `src/api/key-exchange/` | Hands the storefront its publishable API key at boot, since the two services deploy independently. |
@@ -96,10 +97,12 @@ published in this repository:
   warning at boot when a production deploy is still on the placeholder.
 - `MEDUSA_ADMIN_PASSWORD` is the login to your own dashboard.
 
-Email needs both halves of one provider: `RESEND_API_KEY` **and**
-`RESEND_FROM_EMAIL` (or the SendGrid pair). With only one set, the notification
-module is not registered at all and no order confirmations or admin invites
-send, silently.
+Email needs every variable of one provider: `RESEND_API_KEY` **and**
+`RESEND_FROM_EMAIL` (or the SendGrid pair, or `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`
+and `MAILGUN_FROM_EMAIL`, plus `MAILGUN_REGION=eu` for a domain in Mailgun's EU
+region). With only part of a set, that provider is not registered and, when it
+is the only one, no order confirmations or admin invites send, silently. A
+complete Mailgun set wins over the other two.
 
 Stripe likewise needs both `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` before
 the payment module is registered. The webhook endpoint is on **this** service,

@@ -6,10 +6,16 @@ import {
   COOKIE_SECRET,
   DATABASE_URL,
   JWT_SECRET,
+  MAILGUN_API_KEY,
+  MAILGUN_DOMAIN,
+  MAILGUN_ENABLED,
+  MAILGUN_FROM_EMAIL,
+  MAILGUN_REGION,
   REDIS_URL,
   RESEND_API_KEY,
   RESEND_FROM_EMAIL,
   SENDGRID_API_KEY,
+  SENDGRID_ENABLED,
   SENDGRID_FROM_EMAIL,
   SHOULD_DISABLE_ADMIN,
   STORE_CORS,
@@ -130,12 +136,25 @@ const medusaConfig = {
         }
       }
     }] : []),
-    ...(SENDGRID_API_KEY && SENDGRID_FROM_EMAIL || RESEND_API_KEY && RESEND_FROM_EMAIL ? [{
+    ...(MAILGUN_ENABLED || SENDGRID_API_KEY && SENDGRID_FROM_EMAIL || RESEND_API_KEY && RESEND_FROM_EMAIL ? [{
       key: Modules.NOTIFICATION,
       resolve: '@medusajs/notification',
       options: {
         providers: [
-          ...(SENDGRID_API_KEY && SENDGRID_FROM_EMAIL ? [{
+          // One provider per channel. Mailgun, when configured, replaces the
+          // other two instead of joining them.
+          ...(MAILGUN_ENABLED ? [{
+            resolve: './src/modules/mailgun-notification',
+            id: 'mailgun',
+            options: {
+              channels: ['email'],
+              api_key: MAILGUN_API_KEY,
+              domain: MAILGUN_DOMAIN,
+              from: MAILGUN_FROM_EMAIL,
+              region: MAILGUN_REGION,
+            },
+          }] : []),
+          ...(SENDGRID_ENABLED ? [{
             resolve: '@medusajs/notification-sendgrid',
             id: 'sendgrid',
             options: {
@@ -144,7 +163,7 @@ const medusaConfig = {
               from: SENDGRID_FROM_EMAIL,
             }
           }] : []), 
-          ...(RESEND_API_KEY && RESEND_FROM_EMAIL ? [{
+          ...(RESEND_API_KEY && RESEND_FROM_EMAIL && !MAILGUN_ENABLED ? [{
             resolve: './src/modules/email-notifications',
             id: 'resend',
             options: {

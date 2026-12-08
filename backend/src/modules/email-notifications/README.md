@@ -19,8 +19,10 @@ This will start a react-email server at `http://localhost:3002` where you can pr
 | `reset-password` | `src/subscribers/password-reset.ts` | Someone asks to reset a password, whether a shopper or an administrator. |
 
 All three need a configured provider: `RESEND_API_KEY` **and** `RESEND_FROM_EMAIL`
-together (or the SendGrid pair). With only one of a pair set, the notification
-module is not registered at all and nothing sends, silently.
+together (or the SendGrid pair, or the three Mailgun variables, see
+`.env.template`). With only part of a set, that provider is not registered and
+nothing sends, silently. Mailgun (`src/modules/mailgun-notification`) renders the
+templates in this directory too, and a complete Mailgun set wins over the others.
 
 ### A note on the reset-password link
 

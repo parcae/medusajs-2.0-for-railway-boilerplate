@@ -1,7 +1,7 @@
 import { INotificationModuleService } from '@medusajs/framework/types'
 import { Modules } from '@medusajs/framework/utils'
 import { SubscriberArgs, SubscriberConfig } from '@medusajs/framework'
-import { BACKEND_URL, IS_DEV, RESEND_FROM_EMAIL, STOREFRONT_URL } from '../lib/constants'
+import { BACKEND_URL, IS_DEV, MAILGUN_FROM_EMAIL, RESEND_FROM_EMAIL, STOREFRONT_URL } from '../lib/constants'
 import { EmailTemplates } from '../modules/email-notifications/templates'
 
 /**
@@ -86,7 +86,7 @@ export default async function passwordResetHandler({
       template: EmailTemplates.RESET_PASSWORD,
       data: {
         emailOptions: {
-          replyTo: process.env.ORDER_REPLY_TO_EMAIL || RESEND_FROM_EMAIL,
+          replyTo: process.env.ORDER_REPLY_TO_EMAIL || MAILGUN_FROM_EMAIL || RESEND_FROM_EMAIL,
           subject: `Reset your ${process.env.STORE_NAME || 'store'} password`,
         },
         resetLink,
