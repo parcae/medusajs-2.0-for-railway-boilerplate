@@ -344,10 +344,8 @@ const DESKTOP = "(min-width: 1024px)"
 
 const useBarVisibility = () => {
   // A callback ref into state, not a ref object read once on mount: the
-  // observer must follow the button itself. Read once, it kept watching a
-  // detached node (or never started) when the button was re-created after the
-  // first render, so on the live desktop page the bar never appeared however
-  // far the shopper scrolled.
+  // measuring must follow the button itself, also when it is re-created after
+  // the first render.
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
   const buttonRef = useCallback((el: HTMLButtonElement | null) => {
     setButton(el)
@@ -370,17 +368,33 @@ const useBarVisibility = () => {
     if (!el) {
       return
     }
-    // The nav is fixed over the top of the page, so the button counts as gone
-    // once it slides under it rather than at the window's edge.
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setScrolledPast(
-          !entry.isIntersecting && entry.boundingClientRect.top < 0
-        ),
-      { rootMargin: "-120px 0px 0px 0px" }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
+    // A scroll listener rather than an IntersectionObserver: an observer only
+    // reports when the button enters or leaves the window, so a jump from far
+    // below to the top (Home key, scroll restoration) goes from "above" to
+    // "below the fold" without a report and left the bar showing. Measuring on
+    // every frame of scrolling cannot miss that. The nav is fixed over the top
+    // of the page, so the button counts as gone once it slides under it.
+    const NAV_HEIGHT = 120
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      setScrolledPast(el.getBoundingClientRect().bottom < NAV_HEIGHT)
+    }
+    const schedule = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(measure)
+      }
+    }
+    measure()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      if (frame) {
+        cancelAnimationFrame(frame)
+      }
+    }
   }, [button])
 
   return {
