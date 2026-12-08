@@ -1,9 +1,6 @@
 "use client"
 
-import { Button, Heading } from "@medusajs/ui"
-
 import CartTotals from "@modules/common/components/cart-totals"
-import Divider from "@modules/common/components/divider"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
@@ -29,12 +26,8 @@ const Summary = ({ cart }: SummaryProps) => {
   const step = getCheckoutStep(cart)
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <Heading level="h2" className="text-[2rem] leading-[2.75rem]">
-        Overzicht
-      </Heading>
-      <DiscountCode cart={cart} />
-      <Divider />
+    <div className="flex flex-col gap-y-6">
+      <h2 className="text-lg font-semibold">Overzicht</h2>
       <CartTotals totals={cart} />
       <FreeShipping
         itemTotal={cart.item_total ?? cart.subtotal ?? 0}
@@ -43,9 +36,11 @@ const Summary = ({ cart }: SummaryProps) => {
       <LocalizedClientLink
         href={"/checkout?step=" + step}
         data-testid="checkout-button"
+        className="h-14 w-full rounded-lg bg-brand-700 text-white text-base font-semibold hover:bg-brand-800 flex items-center justify-center"
       >
-        <Button className="w-full h-10">Naar afrekenen</Button>
+        Naar afrekenen
       </LocalizedClientLink>
+      <DiscountCode cart={cart} />
     </div>
   )
 }

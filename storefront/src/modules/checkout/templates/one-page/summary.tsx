@@ -12,6 +12,12 @@ import ChevronDown from "@modules/common/icons/chevron-down"
 const money = (cart: HttpTypes.StoreCart, amount?: number | null) =>
   convertToLocale({ amount: amount ?? 0, currency_code: cart.currency_code })
 
+// A line's total as the shopper pays it. Some cart responses (the one after
+// a return from Mollie among them) come without item.total, which showed a
+// 2-pack as 0,00 next to a correct subtotal.
+const lineTotal = (item: HttpTypes.StoreCartLineItem) =>
+  item.total || (item.unit_price ?? 0) * (item.quantity ?? 0)
+
 const Lines = ({ cart }: { cart: HttpTypes.StoreCart }) => (
   <div className="flex flex-col gap-y-6">
     <ul className="flex flex-col gap-y-4" data-testid="items-table">
@@ -38,7 +44,7 @@ const Lines = ({ cart }: { cart: HttpTypes.StoreCart }) => (
               <p className="text-brand-800/70">Maat: {item.variant_title}</p>
             </div>
             <span className="text-sm font-medium">
-              {money(cart, item.total)}
+              {money(cart, lineTotal(item))}
             </span>
           </li>
         ))}

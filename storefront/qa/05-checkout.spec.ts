@@ -45,14 +45,16 @@ test.describe("Checkout", () => {
     })
     await expect(page).toHaveURL(/\/order\/confirmed\//)
 
-    // "Subtotal (excl. shipping and taxes)" is the items alone. It used to be
-    // Medusa's order subtotal, which counts the shipping too.
+    // Every amount includes btw (cart-totals), so items plus shipping is the
+    // total. The subtotal is the items alone, never Medusa's order subtotal,
+    // which counts the shipping too.
     const value = async (id: string) =>
       parseMoney(await page.getByTestId(id).first().getAttribute("data-value"))
     const shipping = await value("cart-shipping")
     expect(shipping).toBeGreaterThan(0)
-    expect(await value("cart-subtotal") + shipping + (await value("cart-taxes"))).toBe(
-      await value("cart-total")
+    expect(await value("cart-subtotal") + shipping).toBeCloseTo(
+      await value("cart-total"),
+      2
     )
   })
 

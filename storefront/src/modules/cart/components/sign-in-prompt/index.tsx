@@ -1,25 +1,20 @@
-import { Button, Heading, Text } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+// A single line under the items rather than a block above them: most buyers
+// check out as a guest, and the cart should open on what they are buying.
 const SignInPrompt = () => {
   return (
-    <div className="bg-white flex items-center justify-between">
-      <div>
-        <Heading level="h2" className="txt-xlarge">
-          Heb je al een account?
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle mt-2">
-          Log in om sneller af te rekenen.
-        </Text>
-      </div>
-      <div>
-        <LocalizedClientLink href="/account">
-          <Button variant="secondary" className="h-10" data-testid="sign-in-button">
-            Inloggen
-          </Button>
-        </LocalizedClientLink>
-      </div>
-    </div>
+    <p className="text-sm text-brand-800/80 px-1">
+      Heb je al een account?{" "}
+      <LocalizedClientLink
+        href="/account"
+        className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
+        data-testid="sign-in-button"
+      >
+        Log in
+      </LocalizedClientLink>{" "}
+      om sneller af te rekenen.
+    </p>
   )
 }
 

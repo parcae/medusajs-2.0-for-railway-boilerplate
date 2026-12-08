@@ -82,16 +82,35 @@ export const mollieSessionData = (
   }
 }
 
-/** Mollie's methods with the one a country's shoppers expect first. */
-export const orderMollieMethods = <T extends { id: string }>(
+// The methods each country's shoppers look for first, in that order. The rest
+// follow in the order Mollie gives them.
+const PREFERRED_METHODS: Record<string, string[]> = {
+  be: ["bancontact", "kbc", "belfius", "ideal"],
+  nl: ["ideal"],
+}
+
+// Mollie's own names where they read oddly in a Dutch checkout: Mollie calls
+// the card method "Kaart".
+const METHOD_LABELS: Record<string, string> = {
+  creditcard: "Creditcard",
+}
+
+/** Mollie's methods with the ones a country's shoppers expect first. */
+export const orderMollieMethods = <
+  T extends { id: string; description: string }
+>(
   methods: T[],
   countryCode?: string | null
 ): T[] => {
-  const first = countryCode?.toLowerCase() === "be" ? "bancontact" : "ideal"
-  return [
-    ...methods.filter((m) => m.id === first),
-    ...methods.filter((m) => m.id !== first),
-  ]
+  const preferred = PREFERRED_METHODS[countryCode?.toLowerCase() ?? ""] ?? []
+  const rank = (id: string) => {
+    const i = preferred.indexOf(id)
+    return i === -1 ? preferred.length : i
+  }
+  return methods
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => rank(a.m.id) - rank(b.m.id) || a.i - b.i)
+    .map(({ m }) => ({ ...m, description: METHOD_LABELS[m.id] ?? m.description }))
 }
 
 // Add currencies that don't need to be divided by 100

@@ -29,7 +29,13 @@ export default async function Checkout({
       getCustomer(),
       listCartShippingMethods(cart.id),
       listCartPaymentMethods(cart.region?.id ?? ""),
-      listMollieMethods(countryCode, cart.currency_code, cart.total ?? 0),
+      // The delivery country in the form, which the cart follows, decides
+      // which methods Mollie offers (Bancontact for Belgium).
+      listMollieMethods(
+        cart.shipping_address?.country_code ?? countryCode,
+        cart.currency_code,
+        cart.total ?? 0
+      ),
     ])
 
   return (
