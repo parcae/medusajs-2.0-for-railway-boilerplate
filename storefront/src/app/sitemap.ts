@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next"
 import { getCollectionsList } from "@lib/data/collections"
 import { listCategories } from "@lib/data/categories"
 import { listAllProducts, listingCountryCode } from "@lib/data/catalogue"
+import { listRegions } from "@lib/data/regions"
 import { getBaseURL } from "@lib/util/env"
 
 /**
@@ -16,6 +17,13 @@ import { getBaseURL } from "@lib/util/env"
  * Never pinned at build time. A merchant who adds a product should not have to
  * redeploy the storefront for it to become crawlable, which is the same class
  * of staleness that made every /collections/* URL return 500 until a rebuild.
+ *
+ * Every country the store serves is listed, each URL with hreflang alternates
+ * (nl-NL, nl-BE, x-default). The countries share one language and the shop
+ * answers at /nl and /be alike, so listing them without alternates would
+ * submit the whole catalogue twice as duplicate content; with them, search
+ * engines treat the pair as one page for two audiences and show /be to
+ * Belgian searchers.
  *
  * In practice the build reports this route as server-rendered on demand rather
  * than revalidated on a timer, because the shared data layer touches request
@@ -48,22 +56,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return []
   }
 
-  const root = `${base}/${countryCode}`
+  const regions = await listRegions().catch(() => null)
+  const served = Array.from(
+    new Set(
+      (regions ?? [])
+        .flatMap((region) => region.countries?.map((c) => c.iso_2) ?? [])
+        .filter((code): code is string => Boolean(code))
+    )
+  )
+  // The default country first, so its URL leads each group.
+  const countries = [
+    countryCode,
+    ...served.filter((code) => code !== countryCode),
+  ]
+
+  /**
+   * One entry per country for a path, each carrying the others as alternates.
+   * x-default is the default country, where a visitor from anywhere else lands.
+   */
+  const localized = (path: string, entry: Omit<Entry, "url">): Entry[] => {
+    const languages: Record<string, string> = {}
+    for (const code of countries) {
+      languages[`nl-${code.toUpperCase()}`] = `${base}/${code}${path}`
+    }
+    languages["x-default"] = `${base}/${countryCode}${path}`
+    return countries.map((code) => ({
+      url: `${base}/${code}${path}`,
+      ...entry,
+      alternates: { languages },
+    }))
+  }
 
   const entries: Entry[] = [
-    { url: root, changeFrequency: "daily", priority: 1 },
-    { url: `${root}/store`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${root}/over-ons`, changeFrequency: "monthly", priority: 0.5 },
+    ...localized("", { changeFrequency: "daily", priority: 1 }),
+    ...localized("/store", { changeFrequency: "daily", priority: 0.9 }),
+    ...localized("/over-ons", { changeFrequency: "monthly", priority: 0.5 }),
     // Where and how the shirts are made, the page AI assistants should cite.
-    { url: `${root}/herkomst`, changeFrequency: "monthly", priority: 0.6 },
+    ...localized("/herkomst", { changeFrequency: "monthly", priority: 0.6 }),
     // The policy pages (src/modules/policies), which the footer and the UCP
     // checkout link to.
-    ...["shipping", "returns", "terms", "privacy"].map(
-      (page): Entry => ({
-        url: `${root}/${page}`,
-        changeFrequency: "monthly",
-        priority: 0.3,
-      })
+    ...["shipping", "returns", "terms", "privacy"].flatMap((page) =>
+      localized(`/${page}`, { changeFrequency: "monthly", priority: 0.3 })
     ),
   ]
 
@@ -93,32 +126,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const product of products) {
     if (!product.handle) continue
-    entries.push({
-      url: `${root}/products/${product.handle}`,
-      lastModified: lastModified(product.updated_at),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    })
+    entries.push(
+      ...localized(`/products/${product.handle}`, {
+        lastModified: lastModified(product.updated_at),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      })
+    )
   }
 
   for (const category of categories ?? []) {
     if (!category.handle) continue
-    entries.push({
-      url: `${root}/categories/${category.handle}`,
-      lastModified: lastModified(category.updated_at),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    })
+    entries.push(
+      ...localized(`/categories/${category.handle}`, {
+        lastModified: lastModified(category.updated_at),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      })
+    )
   }
 
   for (const collection of collections ?? []) {
     if (!collection.handle) continue
-    entries.push({
-      url: `${root}/collections/${collection.handle}`,
-      lastModified: lastModified(collection.updated_at),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    })
+    entries.push(
+      ...localized(`/collections/${collection.handle}`, {
+        lastModified: lastModified(collection.updated_at),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      })
+    )
   }
 
   return entries
