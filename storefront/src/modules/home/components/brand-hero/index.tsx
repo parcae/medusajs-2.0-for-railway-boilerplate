@@ -26,8 +26,12 @@ export default function BrandHero({
   const twoPack = packs.find((p) => p.count === 2)
   return (
     <section className="bg-cream">
-      <div className="content-container grid grid-cols-1 small:grid-cols-2 items-center gap-10 py-12 small:py-20">
-        <div className="flex flex-col gap-y-6 order-2 small:order-1">
+      {/* Text gets the wider column on desktop and the photo is capped in
+          height, so the USP bar below stays above the fold on a laptop. A
+          full-height portrait photo pushed it off screen and outweighed the
+          message. */}
+      <div className="content-container grid grid-cols-1 small:grid-cols-12 items-center gap-10 small:gap-12 py-10 small:py-14">
+        <div className="flex flex-col gap-y-6 order-2 small:order-1 small:col-span-7">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">
             T-shirts van bamboevezel
           </p>
@@ -58,10 +62,10 @@ export default function BrandHero({
               Waarom bamboe?
             </LocalizedClientLink>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-800/80">
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-brand-800/80">
             {twoPack ? (
               <li>
-                <span className="font-semibold text-brand-800">
+                <span className="inline-block rounded-full bg-brand-100 px-3 py-1 font-semibold text-brand-800">
                   2 shirts voor {money(twoPack.amount, twoPack.currency)}
                 </span>
               </li>
@@ -73,15 +77,15 @@ export default function BrandHero({
             <li>Betalen met iDEAL of Bancontact</li>
           </ul>
         </div>
-        <div className="order-1 small:order-2 relative aspect-[4/5] w-full max-w-md mx-auto small:max-w-none rounded-3xl overflow-hidden bg-brand-100">
+        <div className="order-1 small:order-2 small:col-span-5 relative aspect-[4/5] small:aspect-square w-full max-w-md mx-auto small:max-w-[520px] small:max-h-[520px] rounded-3xl overflow-hidden bg-brand-100">
           {HERO_IMAGE || image ? (
             <Image
               src={HERO_IMAGE || image!}
               alt="Man in een wit bamboe T-shirt van Bamboo First"
               fill
               priority
-              sizes="(max-width: 1024px) 90vw, 45vw"
-              className="object-cover object-top"
+              sizes="(max-width: 1024px) 90vw, 520px"
+              className="object-cover object-[center_15%]"
             />
           ) : (
             <Image
