@@ -29,18 +29,19 @@ export default function BrandHero({
       {/* Text gets the wider column on desktop and the photo is capped in
           height, so the USP bar below stays above the fold on a laptop. A
           full-height portrait photo pushed it off screen and outweighed the
-          message. */}
-      <div className="content-container grid grid-cols-1 small:grid-cols-12 items-center gap-10 small:gap-12 py-10 small:py-14">
-        <div className="flex flex-col gap-y-6 order-2 small:order-1 small:col-span-7">
+          message. On mobile the photo is landscape for the same reason: a
+          portrait one pushed the button below the first screen. */}
+      <div className="content-container grid grid-cols-1 small:grid-cols-12 items-center gap-6 small:gap-12 py-6 small:py-14">
+        <div className="flex flex-col gap-y-4 small:gap-y-6 order-2 small:order-1 small:col-span-7">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">
             T-shirts van bamboevezel
           </p>
-          <h1 className="text-4xl small:text-5xl font-bold leading-[1.1]">
+          <h1 className="text-3xl small:text-5xl font-bold leading-[1.1]">
             {currentSeason() === "warm"
               ? "Het basic shirt dat zachter, koeler en frisser draagt"
               : "Het basic shirt dat zachter, warmer en frisser draagt"}
           </h1>
-          <p className="text-lg text-brand-800/80 max-w-lg">
+          <p className="text-base small:text-lg text-brand-800/80 max-w-lg">
             Wit heren T-shirt van bamboe. Gladder dan katoen,{" "}
             {seasonalCopy().heroLine} en getest op schadelijke stoffen. In slim
             fit en regular fit, met ronde hals of v-hals.
@@ -77,7 +78,7 @@ export default function BrandHero({
             <li>Betalen met iDEAL of Bancontact</li>
           </ul>
         </div>
-        <div className="order-1 small:order-2 small:col-span-5 relative aspect-[4/5] small:aspect-square w-full max-w-md mx-auto small:max-w-[520px] small:max-h-[520px] rounded-3xl overflow-hidden bg-brand-100">
+        <div className="order-1 small:order-2 small:col-span-5 relative aspect-[4/3] small:aspect-square w-full max-w-md mx-auto small:max-w-[520px] small:max-h-[520px] rounded-3xl overflow-hidden bg-brand-100">
           {HERO_IMAGE || image ? (
             <Image
               src={HERO_IMAGE || image!}
