@@ -312,35 +312,25 @@ export default function OnePageCheckout({
       if (!fresh) throw new Error()
 
       if (isMollie(provider)) {
-        const session = fresh.payment_collection?.payment_sessions?.find((s) =>
+        // Always a new Mollie payment. Reusing the session's checkout_url
+        // looked safe but sent a buyer whose payment had failed straight
+        // back to that failed payment: Mollie returned them at once and the
+        // checkout showed the failure again without ever opening Mollie.
+        // Medusa's session data cannot tell, because the plugin does not
+        // write the failed status back. Starting a new session replaces the
+        // old one; the plugin cancels its Mollie payment where Mollie allows
+        // it and refunds it should it still be paid.
+        const { payment_collection } = await initiatePaymentSession(fresh, {
+          provider_id: provider,
+          data: mollieSessionData(fresh, selectedMethod),
+        })
+        const created = payment_collection?.payment_sessions?.find((s) =>
           isMollie(s.provider_id)
         )
-        const live =
-          typeof session?.data?.checkout_url === "string" &&
-          !(
-            typeof session?.data?.expires_at === "string" &&
-            Date.parse(session.data.expires_at) <= Date.now()
-          ) &&
-          // The amount is fixed when Mollie creates the payment, so a cart
-          // that changed since needs a new one. So is the method.
-          session?.amount === fresh.total &&
-          (session?.data?.method ?? null) === (selectedMethod ?? null)
-            ? (session.data.checkout_url as string)
+        const url =
+          typeof created?.data?.checkout_url === "string"
+            ? created.data.checkout_url
             : null
-        let url = live
-        if (!url) {
-          const { payment_collection } = await initiatePaymentSession(fresh, {
-            provider_id: provider,
-            data: mollieSessionData(fresh, selectedMethod),
-          })
-          const created = payment_collection?.payment_sessions?.find((s) =>
-            isMollie(s.provider_id)
-          )
-          url =
-            typeof created?.data?.checkout_url === "string"
-              ? created.data.checkout_url
-              : null
-        }
         if (!url) throw new Error()
         // For the abandoned checkout email. Awaited briefly, because leaving
         // the page can cancel a request still in flight; never longer than
