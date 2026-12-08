@@ -56,11 +56,18 @@ export const isMollie = (providerId?: string) => {
  * redirect_url after paying (or giving up), where /api/payment-return places
  * the order; the webhook places it too if the buyer never comes back. Built in
  * the browser because the return address must be the storefront's own origin.
+ *
+ * `method` is the Mollie method the buyer picked in our checkout. The backend
+ * (src/modules/mollie-payment) creates the payment for that method, so Mollie
+ * opens it directly; without one Mollie shows its own method page.
  */
-export const mollieSessionData = (cart: {
-  id: string
-  shipping_address?: { country_code?: string | null } | null
-}) => {
+export const mollieSessionData = (
+  cart: {
+    id: string
+    shipping_address?: { country_code?: string | null } | null
+  },
+  method?: string
+) => {
   const countryCode = cart.shipping_address?.country_code?.toLowerCase() || "nl"
   const params = new URLSearchParams({
     provider: "mollie",
@@ -71,7 +78,38 @@ export const mollieSessionData = (cart: {
   return {
     redirect_url: `${window.location.origin}/api/payment-return?${params}`,
     locale: countryCode === "be" ? "nl_BE" : "nl_NL",
+    ...(method ? { mollie_method: method } : {}),
   }
+}
+
+/**
+ * The Mollie methods the checkout offers, as Mollie names them. Each must be
+ * switched on in the Mollie profile, or creating the payment fails. Narrow the
+ * list per deploy with NEXT_PUBLIC_MOLLIE_METHODS (comma separated ids); the
+ * backend only accepts the ids in its own list.
+ */
+const ALL_MOLLIE_METHODS = [
+  { id: "ideal", label: "iDEAL" },
+  { id: "bancontact", label: "Bancontact" },
+  { id: "creditcard", label: "Creditcard" },
+  { id: "paypal", label: "PayPal" },
+] as const
+
+export type MollieMethod = (typeof ALL_MOLLIE_METHODS)[number]
+
+/** The methods for a country, the one its shoppers expect first. */
+export const mollieMethods = (countryCode?: string | null): MollieMethod[] => {
+  const enabled = process.env.NEXT_PUBLIC_MOLLIE_METHODS?.split(",")
+    .map((m) => m.trim().toLowerCase())
+    .filter(Boolean)
+  const methods = ALL_MOLLIE_METHODS.filter(
+    (m) => !enabled?.length || enabled.includes(m.id)
+  )
+  const first = countryCode?.toLowerCase() === "be" ? "bancontact" : "ideal"
+  return [
+    ...methods.filter((m) => m.id === first),
+    ...methods.filter((m) => m.id !== first),
+  ]
 }
 
 // Add currencies that don't need to be divided by 100

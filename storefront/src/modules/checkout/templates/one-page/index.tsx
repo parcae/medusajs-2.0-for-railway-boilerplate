@@ -14,7 +14,12 @@ import {
 } from "@lib/data/cart"
 import { login } from "@lib/data/customer"
 import { checkoutEmailEntered, checkoutPaymentStarted } from "@lib/data/klaviyo"
-import { isManual, isMollie, mollieSessionData } from "@lib/constants"
+import {
+  isManual,
+  isMollie,
+  mollieMethods,
+  mollieSessionData,
+} from "@lib/constants"
 import { convertToLocale } from "@lib/util/money"
 import {
   groupByProfile,
@@ -229,6 +234,16 @@ export default function OnePageCheckout({
 
   const paymentFailed = searchParams.get("payment") === "failed"
 
+  // The method is chosen here, not on Mollie's page: the payment is created
+  // for it, so Mollie opens iDEAL's bank choice (or the card form) directly.
+  const methods = useMemo(
+    () => (isMollie(provider) ? mollieMethods(shipping.country_code) : []),
+    [provider, shipping.country_code]
+  )
+  const [method, setMethod] = useState<string | null>(null)
+  const selectedMethod =
+    methods.find((m) => m.id === method)?.id ?? methods[0]?.id
+
   const submit = async () => {
     setFormError(null)
     const nextErrors: Errors = { ...validateAddress(shipping) }
@@ -297,15 +312,16 @@ export default function OnePageCheckout({
             Date.parse(session.data.expires_at) <= Date.now()
           ) &&
           // The amount is fixed when Mollie creates the payment, so a cart
-          // that changed since needs a new one.
-          session?.amount === fresh.total
+          // that changed since needs a new one. So is the method.
+          session?.amount === fresh.total &&
+          session?.data?.method === selectedMethod
             ? (session.data.checkout_url as string)
             : null
         let url = live
         if (!url) {
           const { payment_collection } = await initiatePaymentSession(fresh, {
             provider_id: provider,
-            data: mollieSessionData(fresh),
+            data: mollieSessionData(fresh, selectedMethod),
           })
           const created = payment_collection?.payment_sessions?.find((s) =>
             isMollie(s.provider_id)
@@ -425,33 +441,57 @@ export default function OnePageCheckout({
         </Section>
 
         <Section title="Betaling">
-          <div className="rounded-lg border-2 border-brand-700 bg-brand-50/60 p-4 flex flex-col gap-y-3">
-            <div className="flex items-center justify-between gap-x-3">
+          {isMollie(provider) ? (
+            <div
+              role="radiogroup"
+              aria-label="Betaalmethode"
+              className="flex flex-col gap-y-2"
+            >
+              {methods.map((m) => {
+                const active = m.id === selectedMethod
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setMethod(m.id)}
+                    data-testid={`payment-method-${m.id}`}
+                    className={clx(
+                      "flex items-center gap-x-3 rounded-lg border-2 p-4 text-left font-medium transition-colors",
+                      active
+                        ? "border-brand-700 bg-brand-50/60"
+                        : "border-brand-200 bg-white hover:border-brand-400"
+                    )}
+                  >
+                    <span
+                      className={clx(
+                        "w-4 h-4 shrink-0 rounded-full bg-white",
+                        active
+                          ? "border-[5px] border-brand-700"
+                          : "border-2 border-brand-300"
+                      )}
+                    />
+                    {m.label}
+                  </button>
+                )
+              })}
+              <p className="text-sm text-brand-800/80">
+                Na het klikken op Nu betalen rond je de betaling af in de
+                beveiligde omgeving van Mollie.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-lg border-2 border-brand-700 bg-brand-50/60 p-4 flex flex-col gap-y-3">
               <span className="flex items-center gap-x-3 font-medium">
                 <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                {isMollie(provider)
-                  ? "iDEAL, Bancontact en meer"
-                  : "Testbetaling"}
+                Testbetaling
               </span>
-              <span className="flex gap-x-1.5">
-                {(isMollie(provider) ? ["iDEAL", "Bancontact"] : []).map(
-                  (m) => (
-                    <span
-                      key={m}
-                      className="rounded border border-brand-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-brand-900"
-                    >
-                      {m}
-                    </span>
-                  )
-                )}
-              </span>
+              <p className="text-sm text-brand-800/80">
+                Er wordt geen echte betaling gedaan.
+              </p>
             </div>
-            <p className="text-sm text-brand-800/80">
-              {isMollie(provider)
-                ? "Na het klikken op Nu betalen kies je je bank of betaalmethode in de beveiligde omgeving van Mollie."
-                : "Er wordt geen echte betaling gedaan."}
-            </p>
-          </div>
+          )}
         </Section>
 
         <div className="flex flex-col gap-y-4">

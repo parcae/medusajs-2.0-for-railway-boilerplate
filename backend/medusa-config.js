@@ -192,8 +192,10 @@ const medusaConfig = {
             },
           }] : []),
           // Registered as pp_mollie_mollie, webhook at /hooks/payment/mollie_mollie.
+          // Our subclass of the plugin's provider, so the checkout can open the
+          // method the buyer picked (src/modules/mollie-payment).
           ...(MOLLIE_ENABLED ? [{
-            resolve: '@gorgo/medusa-payment-mollie/providers/payment-mollie',
+            resolve: './src/modules/mollie-payment',
             id: 'mollie',
             options: { id: MOLLIE_INTEGRATION_ID },
           }] : []),

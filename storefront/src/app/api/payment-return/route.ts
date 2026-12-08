@@ -5,7 +5,7 @@ import {
   revalidateCacheTag,
   setCartId,
 } from "@lib/data/cookies"
-import { getBaseURL } from "@lib/util/env"
+import { getBaseURL, getRequestOrigin } from "@lib/util/env"
 import {
   cartEventProperties,
   klaviyoEnabled,
@@ -25,9 +25,14 @@ import { type NextRequest, NextResponse } from "next/server"
  *
  * /api is excluded from the region middleware, so this route builds the
  * region-prefixed URLs itself from the country it was given.
+ *
+ * The origin comes from getRequestOrigin, not req.nextUrl. On Railway the app
+ * listens behind Railway's edge and req.nextUrl names the internal address,
+ * which sent every buyer back from Mollie to localhost.
  */
 export async function GET(req: NextRequest) {
-  const { origin, searchParams } = req.nextUrl
+  const origin = getRequestOrigin(req)
+  const { searchParams } = req.nextUrl
   const cartId = searchParams.get("cart_id")
   const requested = searchParams.get("country")?.toLowerCase() ?? ""
   const countryCode = /^[a-z]{2}$/.test(requested) ? requested : "nl"
