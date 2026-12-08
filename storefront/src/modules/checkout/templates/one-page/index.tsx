@@ -458,13 +458,15 @@ export default function OnePageCheckout({
           <Section title="Betaling">
             {isMollie(provider) && methods.length > 0 ? (
               <div className="flex flex-col gap-y-3">
-                {/* One list with thin dividers rather than a heavy box per method:
-                the choice should read as one quiet group, the selected row
-                marked by a tint and a fine outline. */}
+                {/* One quiet list, as Shopify draws it: every row has its own
+                thin border, overlapping its neighbour by a pixel, and only the
+                outer corners are round. The selected row is lifted above the
+                others so its green border is whole, corners included; an inset
+                ring on square rows inside a rounded box was cut off there. */}
                 <div
                   role="radiogroup"
                   aria-label="Betaalmethode"
-                  className="flex flex-col rounded-lg border border-grey-30 bg-white divide-y divide-grey-20 overflow-hidden"
+                  className="flex flex-col"
                 >
                   {methods.map((m) => {
                     const active = m.id === selectedMethod
@@ -477,10 +479,10 @@ export default function OnePageCheckout({
                         onClick={() => setMethod(m.id)}
                         data-testid={`payment-method-${m.id}`}
                         className={clx(
-                          "flex items-center gap-x-3 px-4 py-3.5 text-left transition-colors",
+                          "relative -mt-px first:mt-0 first:rounded-t-lg last:rounded-b-lg border flex items-center gap-x-3 px-4 py-3.5 text-left transition-colors",
                           active
-                            ? "bg-brand-50/70 ring-1 ring-inset ring-brand-700"
-                            : "hover:bg-grey-5"
+                            ? "z-10 border-brand-700 bg-brand-50"
+                            : "border-grey-30 bg-white hover:bg-grey-5"
                         )}
                       >
                         <span
@@ -745,7 +747,7 @@ const ShippingChoice = ({
       <p className="text-sm font-medium">Voor {group.titles.join(", ")}</p>
     )}
     {group.options.length ? (
-      <div className="flex flex-col rounded-lg border border-grey-30 bg-white divide-y divide-grey-20 overflow-hidden">
+      <div className="flex flex-col">
         {group.options.map((option) => {
           const selected = option.id === chosen?.id
           return (
@@ -754,10 +756,10 @@ const ShippingChoice = ({
               type="button"
               onClick={() => !selected && onChoose(option.id)}
               className={clx(
-                "flex items-center justify-between gap-x-3 px-4 py-3.5 text-left transition-colors",
+                "relative -mt-px first:mt-0 first:rounded-t-lg last:rounded-b-lg border flex items-center justify-between gap-x-3 px-4 py-3.5 text-left transition-colors",
                 selected
-                  ? "bg-brand-50/70 ring-1 ring-inset ring-brand-700"
-                  : "hover:bg-grey-5"
+                  ? "z-10 border-brand-700 bg-brand-50"
+                  : "border-grey-30 bg-white hover:bg-grey-5"
               )}
               aria-pressed={selected}
               data-testid="delivery-option-radio"
