@@ -8,7 +8,8 @@ import {
   TransitionChild,
 } from "@headlessui/react"
 import { Button, clx } from "@medusajs/ui"
-import React, { Fragment, useMemo } from "react"
+import React, { Fragment, useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -18,7 +19,13 @@ import X from "@modules/common/icons/x"
 import { getProductPrice } from "@lib/util/get-product-price"
 import OptionSelect from "./option-select"
 import { isSizeOption } from "@lib/util/sizes"
-import { isPackOption, packCount, packLabel, packPrices, money } from "@lib/util/packs"
+import {
+  isPackOption,
+  packCount,
+  packLabel,
+  packPrices,
+  money,
+} from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 
 type MobileActionsProps = {
@@ -97,149 +104,172 @@ const MobileActions: React.FC<MobileActionsProps> = ({
     }
   }
 
+  // The bar is rendered into <body>, not where this component sits. The buy
+  // box it belongs to is position: sticky on desktop, which makes it a
+  // stacking context of its own, so a z-index on the bar only ranked it among
+  // the buy box's own children and the gallery photos, later in the page,
+  // scrolled over it. Inside <body> its z-index competes with the page itself.
+  // Mounted first, since the server has no <body> to render into; the bar is
+  // never visible before the first effect anyway.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
   return (
     <>
-      <div
-        // No z-index meant this sticky add-to-cart bar sat in normal stacking
-        // order, so positioned page content (the related-products thumbnails)
-        // painted over it and swallowed taps. Below the nav, above content.
-        className={clx("inset-x-0 bottom-0 fixed z-40", {
-          "pointer-events-none": !show,
-        })}
-      >
-        <Transition
-          as={Fragment}
-          show={show}
-          enter="ease-out duration-200"
-          enterFrom="opacity-0 translate-y-full"
-          enterTo="opacity-100 translate-y-0"
-          leave="ease-in duration-150"
-          leaveFrom="opacity-100 translate-y-0"
-          leaveTo="opacity-0 translate-y-full"
-        >
+      {mounted &&
+        createPortal(
           <div
-            className="bg-white border-t border-brand-100 shadow-[0_-4px_16px_rgba(31,42,26,0.08)] px-4 lg:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-            data-testid="mobile-actions"
+            // No z-index meant this sticky add-to-cart bar sat in normal stacking
+            // order, so positioned page content (the related-products thumbnails)
+            // painted over it and swallowed taps. Below the nav, above content.
+            className={clx("inset-x-0 bottom-0 fixed z-40", {
+              "pointer-events-none": !show,
+            })}
           >
-            <div className="flex flex-col gap-y-2 lg:flex-row lg:items-center lg:gap-x-8 lg:max-w-[1440px] lg:mx-auto">
-              <div className="flex items-center justify-between text-sm lg:flex-1 lg:justify-start lg:gap-x-4 lg:text-base min-w-0">
-                <span
-                  className="truncate pr-3 lg:font-semibold"
-                  data-testid="mobile-title"
-                >
-                  {product.title}
-                </span>
-                {selectedPrice && (
-                  <span className="font-bold shrink-0">
-                    {selectedPrice.calculated_price}
-                  </span>
-                )}
-              </div>
-              {showPacks && packOption && (
-                <div
-                  className="hidden lg:flex shrink-0 gap-x-1 rounded-lg border border-brand-200 bg-white p-1"
-                  role="radiogroup"
-                  aria-label="Aantal shirts"
-                  data-testid="bar-pack-options"
-                >
-                  {packs.map((pack) => {
-                    const selected = pack.value === currentPack
-                    const available = isAvailable(packOption.title ?? "")(
-                      pack.value
-                    )
-                    return (
+            <Transition
+              as={Fragment}
+              show={show}
+              enter="ease-out duration-200"
+              enterFrom="opacity-0 translate-y-full"
+              enterTo="opacity-100 translate-y-0"
+              leave="ease-in duration-150"
+              leaveFrom="opacity-100 translate-y-0"
+              leaveTo="opacity-0 translate-y-full"
+            >
+              <div
+                className="bg-white border-t border-brand-100 shadow-[0_-4px_16px_rgba(31,42,26,0.08)] px-4 lg:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                data-testid="mobile-actions"
+              >
+                <div className="flex flex-col gap-y-2 lg:flex-row lg:items-center lg:gap-x-8 lg:max-w-[1440px] lg:mx-auto">
+                  <div className="flex items-center justify-between text-sm lg:flex-1 lg:justify-start lg:gap-x-4 lg:text-base min-w-0">
+                    <span
+                      className="truncate pr-3 lg:font-semibold"
+                      data-testid="mobile-title"
+                    >
+                      {product.title}
+                    </span>
+                    {selectedPrice && (
+                      <span className="font-bold shrink-0">
+                        {selectedPrice.calculated_price}
+                      </span>
+                    )}
+                  </div>
+                  {showPacks && packOption && (
+                    <div
+                      className="hidden lg:flex shrink-0 gap-x-1 rounded-lg border border-brand-200 bg-white p-1"
+                      role="radiogroup"
+                      aria-label="Aantal shirts"
+                      data-testid="bar-pack-options"
+                    >
+                      {packs.map((pack) => {
+                        const selected = pack.value === currentPack
+                        const available = isAvailable(packOption.title ?? "")(
+                          pack.value
+                        )
+                        return (
+                          <button
+                            key={pack.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            disabled={optionsDisabled}
+                            onClick={() =>
+                              updateOptions(packOption.title ?? "", pack.value)
+                            }
+                            title={
+                              pack.count > 1
+                                ? `${money(
+                                    pack.perShirt,
+                                    pack.currency
+                                  )} per shirt`
+                                : undefined
+                            }
+                            className={clx(
+                              "h-10 px-3 rounded-md text-sm font-semibold transition-colors cursor-pointer",
+                              selected
+                                ? "bg-brand-700 text-white"
+                                : "text-brand-900 hover:bg-brand-50",
+                              !available &&
+                                !selected &&
+                                "line-through text-brand-900/40"
+                            )}
+                            data-testid="bar-pack-button"
+                          >
+                            {packLabel(pack.count)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                  <div className="flex gap-x-2 lg:w-[360px] lg:shrink-0">
+                    {hasOptions && (
                       <button
-                        key={pack.value}
                         type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        disabled={optionsDisabled}
-                        onClick={() =>
-                          updateOptions(packOption.title ?? "", pack.value)
-                        }
-                        title={
-                          pack.count > 1
-                            ? `${money(pack.perShirt, pack.currency)} per shirt`
-                            : undefined
-                        }
-                        className={clx(
-                          "h-10 px-3 rounded-md text-sm font-semibold transition-colors cursor-pointer",
-                          selected
-                            ? "bg-brand-700 text-white"
-                            : "text-brand-900 hover:bg-brand-50",
-                          !available && !selected && "line-through text-brand-900/40"
-                        )}
-                        data-testid="bar-pack-button"
+                        onClick={open}
+                        className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
+                        data-testid="mobile-actions-button"
+                        aria-label="Maat of aantal wijzigen"
                       >
-                        {packLabel(pack.count)}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-              <div className="flex gap-x-2 lg:w-[360px] lg:shrink-0">
-                {hasOptions && (
-                  <button
-                    type="button"
-                    onClick={open}
-                    className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
-                    data-testid="mobile-actions-button"
-                    aria-label="Maat of aantal wijzigen"
-                  >
-                    {/* Size and pack by name on a phone, where the pack has no
+                        {/* Size and pack by name on a phone, where the pack has no
                         control of its own in the bar; the size alone on a
                         desktop, where it does. */}
-                    <span>
-                      {variant ? (
-                        <>
-                          <span className={showPacks ? "lg:hidden" : undefined}>
-                            {[
-                              currentSize,
-                              showPacks && currentPack
-                                ? packLabel(packCount(currentPack))
-                                : undefined,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ") ||
-                              Object.values(options).filter(Boolean).join(" · ")}
-                          </span>
-                          {showPacks && (
-                            <span className="hidden lg:inline">
-                              {currentSize}
-                            </span>
+                        <span>
+                          {variant ? (
+                            <>
+                              <span
+                                className={showPacks ? "lg:hidden" : undefined}
+                              >
+                                {[
+                                  currentSize,
+                                  showPacks && currentPack
+                                    ? packLabel(packCount(currentPack))
+                                    : undefined,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ") ||
+                                  Object.values(options)
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                              </span>
+                              {showPacks && (
+                                <span className="hidden lg:inline">
+                                  {currentSize}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            "Maat"
                           )}
-                        </>
-                      ) : (
-                        "Maat"
-                      )}
-                    </span>
-                    <ChevronDown />
-                  </button>
-                )}
-                <Button
-                  onClick={handleAddToCart}
-                  disabled={!inStock || !variant}
-                  className="flex-1 h-12 text-base"
-                  isLoading={isAdding}
-                  data-testid="mobile-cart-button"
-                >
-                  {!variant
-                    ? "Kies je maat"
-                    : !inStock
-                    ? "Uitverkocht"
-                    : "In winkelmand"}
-                </Button>
-              </div>
-            </div>
-            {/* A phone shopper taps the bar, not the block further up the page,
+                        </span>
+                        <ChevronDown />
+                      </button>
+                    )}
+                    <Button
+                      onClick={handleAddToCart}
+                      disabled={!inStock || !variant}
+                      className="flex-1 h-12 text-base"
+                      isLoading={isAdding}
+                      data-testid="mobile-cart-button"
+                    >
+                      {!variant
+                        ? "Kies je maat"
+                        : !inStock
+                        ? "Uitverkocht"
+                        : "In winkelmand"}
+                    </Button>
+                  </div>
+                </div>
+                {/* A phone shopper taps the bar, not the block further up the page,
                 so a failed add has to report itself here too. */}
-            <ErrorMessage
-              error={error}
-              data-testid="mobile-add-product-error-message"
-            />
-          </div>
-        </Transition>
-      </div>
+                <ErrorMessage
+                  error={error}
+                  data-testid="mobile-add-product-error-message"
+                />
+              </div>
+            </Transition>
+          </div>,
+          document.body
+        )}
 
       <Transition show={state} as={Fragment}>
         <Dialog as="div" className="relative z-[75]" onClose={close}>
