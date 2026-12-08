@@ -3,6 +3,9 @@ import { Metadata } from "next"
 import Footer from "@modules/layout/templates/footer"
 import Nav from "@modules/layout/templates/nav"
 import { getBaseURL } from "@lib/util/env"
+import { defaultCountryCode } from "@lib/data/catalogue"
+import { listRegions } from "@lib/data/regions"
+import HreflangLinks from "@modules/layout/components/hreflang-links"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -17,8 +20,25 @@ export const metadata: Metadata = {
 export const revalidate = 60
 
 export default async function PageLayout(props: { children: React.ReactNode }) {
+  const regions = await listRegions().catch(() => null)
+  const countries = Array.from(
+    new Set(
+      (regions ?? [])
+        .flatMap((region) => region.countries?.map((c) => c.iso_2) ?? [])
+        .filter((code): code is string => Boolean(code))
+    )
+  )
+  const defaultCountry = defaultCountryCode(regions)
+
   return (
     <>
+      {defaultCountry && (
+        <HreflangLinks
+          countries={countries}
+          defaultCountry={defaultCountry}
+          baseUrl={getBaseURL().replace(/\/+$/, "")}
+        />
+      )}
       <Nav />
       {props.children}
       <Footer />
