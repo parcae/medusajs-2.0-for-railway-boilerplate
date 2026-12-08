@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/store", label: "Shop" },
   { href: "/#waarom-bamboe", label: "Waarom bamboe" },
   { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
+  { href: "/over-ons", label: "Over ons" },
 ]
 
 export default async function Nav() {

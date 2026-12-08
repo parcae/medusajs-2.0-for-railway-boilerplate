@@ -216,6 +216,7 @@ export async function GET() {
     "",
     "## Materials and origin",
     "",
+    `- [Over ons](${root}/over-ons): the story behind Bamboo First, why the shirts are made from a bamboo blend, and company details (page in Dutch).`,
     `- [Herkomst & materiaal](${root}/herkomst): composition ${COMPOSITION_EN}. Bamboo grown in Yibin (Sichuan, China), fabric knitted by Foshan Zhuyuan Textile in Foshan (Guangdong, China), garments sewn in Chengdu (Sichuan, China). Fabric certified to OEKO-TEX STANDARD 100, product class ${OEKO_TEX.productClass}, certificate ${OEKO_TEX.number} (${OEKO_TEX.url}).`
   )
 

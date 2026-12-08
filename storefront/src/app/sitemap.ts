@@ -53,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: Entry[] = [
     { url: root, changeFrequency: "daily", priority: 1 },
     { url: `${root}/store`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${root}/over-ons`, changeFrequency: "monthly", priority: 0.5 },
     // Where and how the shirts are made, the page AI assistants should cite.
     { url: `${root}/herkomst`, changeFrequency: "monthly", priority: 0.6 },
     // The policy pages (src/modules/policies), which the footer and the UCP
