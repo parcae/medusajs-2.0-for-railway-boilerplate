@@ -17,9 +17,10 @@ import { checkoutEmailEntered, checkoutPaymentStarted } from "@lib/data/klaviyo"
 import {
   isManual,
   isMollie,
-  mollieMethods,
   mollieSessionData,
+  orderMollieMethods,
 } from "@lib/constants"
+import type { MollieMethod } from "@lib/data/payment"
 import { convertToLocale } from "@lib/util/money"
 import {
   groupByProfile,
@@ -43,6 +44,7 @@ type Props = {
   customer: HttpTypes.StoreCustomer | null
   shippingOptions: HttpTypes.StoreCartShippingOption[]
   paymentMethods: { id: string }[]
+  mollieMethods: MollieMethod[]
   countryCode: string
 }
 
@@ -119,6 +121,7 @@ export default function OnePageCheckout({
   customer,
   shippingOptions,
   paymentMethods,
+  mollieMethods,
   countryCode,
 }: Props) {
   const router = useRouter()
@@ -236,9 +239,14 @@ export default function OnePageCheckout({
 
   // The method is chosen here, not on Mollie's page: the payment is created
   // for it, so Mollie opens iDEAL's bank choice (or the card form) directly.
+  // Asked from Mollie (lib/data/payment.ts), so only methods that are switched
+  // on are offered. With none, the buyer picks on Mollie's page as before.
   const methods = useMemo(
-    () => (isMollie(provider) ? mollieMethods(shipping.country_code) : []),
-    [provider, shipping.country_code]
+    () =>
+      isMollie(provider)
+        ? orderMollieMethods(mollieMethods, shipping.country_code)
+        : [],
+    [provider, mollieMethods, shipping.country_code]
   )
   const [method, setMethod] = useState<string | null>(null)
   const selectedMethod =
@@ -314,7 +322,7 @@ export default function OnePageCheckout({
           // The amount is fixed when Mollie creates the payment, so a cart
           // that changed since needs a new one. So is the method.
           session?.amount === fresh.total &&
-          session?.data?.method === selectedMethod
+          (session?.data?.method ?? null) === (selectedMethod ?? null)
             ? (session.data.checkout_url as string)
             : null
         let url = live
@@ -441,7 +449,7 @@ export default function OnePageCheckout({
         </Section>
 
         <Section title="Betaling">
-          {isMollie(provider) ? (
+          {isMollie(provider) && methods.length > 0 ? (
             <div
               role="radiogroup"
               aria-label="Betaalmethode"
@@ -458,7 +466,7 @@ export default function OnePageCheckout({
                     onClick={() => setMethod(m.id)}
                     data-testid={`payment-method-${m.id}`}
                     className={clx(
-                      "flex items-center gap-x-3 rounded-lg border-2 p-4 text-left font-medium transition-colors",
+                      "flex items-center gap-x-3 rounded-lg border-2 px-4 py-3 text-left font-medium transition-colors",
                       active
                         ? "border-brand-700 bg-brand-50/60"
                         : "border-brand-200 bg-white hover:border-brand-400"
@@ -472,13 +480,37 @@ export default function OnePageCheckout({
                           : "border-2 border-brand-300"
                       )}
                     />
-                    {m.label}
+                    <span className="flex-1">{m.description}</span>
+                    {m.image && (
+                      // Mollie's own logo, served by Mollie. A plain img: the
+                      // optimizer would need www.mollie.com in remotePatterns
+                      // for a 1 kB SVG.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.image}
+                        alt=""
+                        width={32}
+                        height={24}
+                        className="h-6 w-8 object-contain"
+                      />
+                    )}
                   </button>
                 )
               })}
               <p className="text-sm text-brand-800/80">
                 Na het klikken op Nu betalen rond je de betaling af in de
                 beveiligde omgeving van Mollie.
+              </p>
+            </div>
+          ) : isMollie(provider) ? (
+            <div className="rounded-lg border-2 border-brand-700 bg-brand-50/60 p-4 flex flex-col gap-y-3">
+              <span className="flex items-center gap-x-3 font-medium">
+                <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
+                iDEAL, Bancontact en meer
+              </span>
+              <p className="text-sm text-brand-800/80">
+                Na het klikken op Nu betalen kies je je bank of betaalmethode
+                in de beveiligde omgeving van Mollie.
               </p>
             </div>
           ) : (

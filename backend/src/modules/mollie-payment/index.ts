@@ -17,20 +17,13 @@ import molliePlugin from '@gorgo/medusa-payment-mollie/providers/payment-mollie'
  * is the plugin's own code, and the provider id stays pp_mollie_mollie.
  */
 
-// Mollie's method ids we accept from the storefront. Anything else is ignored
-// and the buyer gets Mollie's own method page, as before.
-const METHODS = new Set([
-  'ideal',
-  'bancontact',
-  'creditcard',
-  'paypal',
-  'applepay',
-  'kbc',
-  'belfius',
-])
+// A Mollie method id, such as ideal or creditcard. Which ones the checkout
+// offers comes from Mollie itself (src/api/store/mollie/methods), so only the
+// shape is checked here; Mollie refuses a method the profile does not have.
+const METHOD_ID = /^[a-z0-9]{2,32}$/
 
 const readMethod = (value: unknown): string | undefined =>
-  typeof value === 'string' && METHODS.has(value) ? value : undefined
+  typeof value === 'string' && METHOD_ID.test(value) ? value : undefined
 
 // The method for the payment being created in this call. Provider instances
 // are shared between requests, so it cannot live on `this`.

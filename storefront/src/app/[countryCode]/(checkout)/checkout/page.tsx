@@ -7,7 +7,7 @@ import { retrieveCart } from "@lib/data/cart"
 import { getCustomer } from "@lib/data/customer"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { shippingOptionsForCart } from "@lib/util/packs"
-import { listCartPaymentMethods } from "@lib/data/payment"
+import { listCartPaymentMethods, listMollieMethods } from "@lib/data/payment"
 
 export const metadata: Metadata = {
   title: "Afrekenen",
@@ -24,11 +24,13 @@ export default async function Checkout({
     return notFound()
   }
 
-  const [customer, shippingOptions, paymentMethods] = await Promise.all([
-    getCustomer(),
-    listCartShippingMethods(cart.id),
-    listCartPaymentMethods(cart.region?.id ?? ""),
-  ])
+  const [customer, shippingOptions, paymentMethods, mollieMethods] =
+    await Promise.all([
+      getCustomer(),
+      listCartShippingMethods(cart.id),
+      listCartPaymentMethods(cart.region?.id ?? ""),
+      listMollieMethods(countryCode, cart.currency_code, cart.total ?? 0),
+    ])
 
   return (
     <Wrapper cart={cart}>
@@ -37,6 +39,7 @@ export default async function Checkout({
         customer={customer}
         shippingOptions={shippingOptionsForCart(shippingOptions ?? [], cart)}
         paymentMethods={paymentMethods ?? []}
+        mollieMethods={mollieMethods}
         countryCode={countryCode}
       />
     </Wrapper>

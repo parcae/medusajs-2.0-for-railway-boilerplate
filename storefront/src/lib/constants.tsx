@@ -82,29 +82,11 @@ export const mollieSessionData = (
   }
 }
 
-/**
- * The Mollie methods the checkout offers, as Mollie names them. Each must be
- * switched on in the Mollie profile, or creating the payment fails. Narrow the
- * list per deploy with NEXT_PUBLIC_MOLLIE_METHODS (comma separated ids); the
- * backend only accepts the ids in its own list.
- */
-const ALL_MOLLIE_METHODS = [
-  { id: "ideal", label: "iDEAL" },
-  { id: "bancontact", label: "Bancontact" },
-  { id: "creditcard", label: "Creditcard" },
-  { id: "paypal", label: "PayPal" },
-] as const
-
-export type MollieMethod = (typeof ALL_MOLLIE_METHODS)[number]
-
-/** The methods for a country, the one its shoppers expect first. */
-export const mollieMethods = (countryCode?: string | null): MollieMethod[] => {
-  const enabled = process.env.NEXT_PUBLIC_MOLLIE_METHODS?.split(",")
-    .map((m) => m.trim().toLowerCase())
-    .filter(Boolean)
-  const methods = ALL_MOLLIE_METHODS.filter(
-    (m) => !enabled?.length || enabled.includes(m.id)
-  )
+/** Mollie's methods with the one a country's shoppers expect first. */
+export const orderMollieMethods = <T extends { id: string }>(
+  methods: T[],
+  countryCode?: string | null
+): T[] => {
   const first = countryCode?.toLowerCase() === "be" ? "bancontact" : "ideal"
   return [
     ...methods.filter((m) => m.id === first),
