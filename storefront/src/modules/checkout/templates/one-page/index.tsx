@@ -452,67 +452,74 @@ export default function OnePageCheckout({
 
         <Section title="Betaling">
           {isMollie(provider) && methods.length > 0 ? (
-            <div
-              role="radiogroup"
-              aria-label="Betaalmethode"
-              className="flex flex-col gap-y-2"
-            >
-              {methods.map((m) => {
-                const active = m.id === selectedMethod
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setMethod(m.id)}
-                    data-testid={`payment-method-${m.id}`}
-                    className={clx(
-                      "flex items-center gap-x-3 rounded-lg border-2 px-4 py-3 text-left font-medium transition-colors",
-                      active
-                        ? "border-brand-700 bg-brand-50/60"
-                        : "border-brand-200 bg-white hover:border-brand-400"
-                    )}
-                  >
-                    <span
+            <div className="flex flex-col gap-y-3">
+              {/* One list with thin dividers rather than a heavy box per method:
+                the choice should read as one quiet group, the selected row
+                marked by a tint and a fine outline. */}
+              <div
+                role="radiogroup"
+                aria-label="Betaalmethode"
+                className="flex flex-col rounded-lg border border-brand-100 bg-white divide-y divide-brand-100 overflow-hidden"
+              >
+                {methods.map((m) => {
+                  const active = m.id === selectedMethod
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setMethod(m.id)}
+                      data-testid={`payment-method-${m.id}`}
                       className={clx(
-                        "w-4 h-4 shrink-0 rounded-full bg-white",
+                        "flex items-center gap-x-3 px-4 py-3.5 text-left transition-colors",
                         active
-                          ? "border-[5px] border-brand-700"
-                          : "border-2 border-brand-300"
+                          ? "bg-brand-50/70 ring-1 ring-inset ring-brand-600"
+                          : "hover:bg-brand-50/40"
                       )}
-                    />
-                    <span className="flex-1">{m.description}</span>
-                    {m.id === "creditcard" && cardBrandLogos.length > 0 ? (
-                      <span className="flex items-center gap-x-1.5">
-                        {cardBrandLogos.map((logo) => (
+                    >
+                      <span
+                        className={clx(
+                          "w-4 h-4 shrink-0 rounded-full bg-white",
+                          active
+                            ? "border-[5px] border-brand-700"
+                            : "border border-brand-300"
+                        )}
+                      />
+                      <span className="flex-1">{m.description}</span>
+                      {m.id === "creditcard" && cardBrandLogos.length > 0 ? (
+                        <span className="flex items-center gap-x-1.5">
+                          {cardBrandLogos.map((logo) => (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={logo.brand}
+                              src={logo.src}
+                              alt={logo.brand}
+                              width={38}
+                              height={24}
+                              className="h-6 w-[38px] object-contain"
+                            />
+                          ))}
+                        </span>
+                      ) : (
+                        m.image && (
+                          // Mollie's own logo, served by Mollie. A plain img: the
+                          // optimizer would need www.mollie.com in remotePatterns
+                          // for a 1 kB SVG.
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            key={logo.brand}
-                            src={logo.src}
-                            alt={logo.brand}
-                            width={38}
+                            src={m.image}
+                            alt=""
+                            width={32}
                             height={24}
-                            className="h-6 w-[38px] object-contain"
+                            className="h-6 w-8 object-contain"
                           />
-                        ))}
-                      </span>
-                    ) : m.image && (
-                      // Mollie's own logo, served by Mollie. A plain img: the
-                      // optimizer would need www.mollie.com in remotePatterns
-                      // for a 1 kB SVG.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={m.image}
-                        alt=""
-                        width={32}
-                        height={24}
-                        className="h-6 w-8 object-contain"
-                      />
-                    )}
-                  </button>
-                )
-              })}
+                        )
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
               <p className="text-sm text-brand-800/80">
                 Na het klikken op Nu betalen rond je de betaling af in de
                 beveiligde omgeving van Mollie.
@@ -525,8 +532,8 @@ export default function OnePageCheckout({
                 iDEAL, Bancontact en meer
               </span>
               <p className="text-sm text-brand-800/80">
-                Na het klikken op Nu betalen kies je je bank of betaalmethode
-                in de beveiligde omgeving van Mollie.
+                Na het klikken op Nu betalen kies je je bank of betaalmethode in
+                de beveiligde omgeving van Mollie.
               </p>
             </div>
           ) : (
