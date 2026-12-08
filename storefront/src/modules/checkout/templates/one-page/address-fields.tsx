@@ -50,41 +50,44 @@ export const validateAddress = (a: Address): Errors => {
 }
 
 /**
- * An input with its label inside the box, small at the top, as Shopify's
- * checkout has it. A label above every field made the form twice as tall as
- * it needed to be.
+ * An input whose label sits in the box like a placeholder and moves up small
+ * once the shopper types or focuses, as in Shopify's checkout. The input's
+ * placeholder is a single space so :placeholder-shown tells an empty field
+ * from a filled one, autofill included.
  */
 export const Field = ({
   label,
   error,
   className,
   aside,
+  placeholder: _placeholder,
   ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string
   error?: string
-  // Something small at the right end of the box, like a login link.
+  // Something small at the right end of the box.
   aside?: React.ReactNode
 }) => (
   <div className={clx("flex flex-col gap-y-1 min-w-0", className)}>
     <div className="relative">
-      <label
-        htmlFor={input.name}
-        className="pointer-events-none absolute left-3.5 top-2 text-xs text-brand-800/70"
-      >
-        {label}
-      </label>
       {/* text-base: anything smaller makes iOS zoom in on focus. */}
       <input
         {...input}
         id={input.name}
+        placeholder=" "
         aria-invalid={!!error}
         className={clx(
-          "h-14 w-full rounded-lg border bg-white px-3.5 pt-5 pb-1 text-base text-brand-900 outline-none transition-colors placeholder:text-brand-800/35 focus:border-brand-700 focus:ring-1 focus:ring-brand-700",
-          error ? "border-red-600" : "border-brand-200",
+          "peer h-[52px] w-full rounded-lg border bg-white px-3.5 pt-5 pb-1 text-base text-grey-90 outline-none transition-colors focus:border-brand-700 focus:ring-1 focus:ring-brand-700",
+          error ? "border-red-600" : "border-grey-30",
           aside ? "pr-28" : undefined
         )}
       />
+      <label
+        htmlFor={input.name}
+        className="pointer-events-none absolute left-3.5 right-3.5 truncate text-grey-50 transition-all top-1/2 -translate-y-1/2 text-base peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-xs"
+      >
+        {label}
+      </label>
       {aside && (
         <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
           {aside}
@@ -118,8 +121,10 @@ export default function AddressFields({
   prefix: string
   showPhone?: boolean
 }) {
-  const set = (key: keyof Address) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    onChange({ ...value, [key]: e.target.value })
+  const set =
+    (key: keyof Address) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      onChange({ ...value, [key]: e.target.value })
 
   const [lookup, setLookup] = useState<"idle" | "busy" | "found" | "missing">(
     "idle"
@@ -139,14 +144,17 @@ export default function AddressFields({
     setLookup("busy")
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      fetch(
-        `/api/address-lookup?postcode=${postcode}&number=${number}`,
-        { signal: controller.signal }
-      )
+      fetch(`/api/address-lookup?postcode=${postcode}&number=${number}`, {
+        signal: controller.signal,
+      })
         .then((res) => (res.ok ? res.json() : null))
         .then((found) => {
           if (found?.street && found?.city) {
-            onChange({ ...latest.current, street: found.street, city: found.city })
+            onChange({
+              ...latest.current,
+              street: found.street,
+              city: found.city,
+            })
             setLookup("found")
           } else {
             setLookup("missing")
@@ -173,7 +181,6 @@ export default function AddressFields({
       name={id("postal_code")}
       autoComplete={`${prefix} postal-code`}
       inputMode={isNl ? "text" : "numeric"}
-      placeholder={isNl ? "1234 AB" : "2000"}
       value={value.postal_code}
       onChange={set("postal_code")}
       error={errors.postal_code}
@@ -195,7 +202,6 @@ export default function AddressFields({
       key="addition"
       label={isNl ? "Toevoeging" : "Bus"}
       name={id("addition")}
-      placeholder="Optioneel"
       value={value.addition}
       onChange={set("addition")}
     />
@@ -229,7 +235,7 @@ export default function AddressFields({
         <div className="relative">
           <label
             htmlFor={id("country_code")}
-            className="pointer-events-none absolute left-3.5 top-2 text-xs text-brand-800/70"
+            className="pointer-events-none absolute left-3.5 top-2 text-xs text-grey-50"
           >
             Land
           </label>
@@ -239,7 +245,7 @@ export default function AddressFields({
             autoComplete={`${prefix} country`}
             value={value.country_code}
             onChange={set("country_code")}
-            className="h-14 w-full rounded-lg border border-brand-200 bg-white px-3 pt-5 pb-1 text-base text-brand-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+            className="h-[52px] w-full appearance-none rounded-lg border border-grey-30 bg-white pl-3 pr-10 pt-5 pb-1 text-base text-grey-90 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
           >
             {countries.map((c) => (
               <option key={c} value={c}>
@@ -247,6 +253,20 @@ export default function AddressFields({
               </option>
             ))}
           </select>
+          <svg
+            aria-hidden
+            viewBox="0 0 20 20"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-grey-60"
+          >
+            <path
+              d="M5 7.5l5 5 5-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       )}
 
@@ -272,7 +292,7 @@ export default function AddressFields({
       {isNl ? (
         <>
           {/* Postcode and number first: they fill in street and town. */}
-          <div className="grid grid-cols-[3fr_2fr_2fr] gap-3">
+          <div className="grid grid-cols-[4fr_3fr_3fr] gap-3">
             {postcodeField}
             {numberField}
             {additionField}

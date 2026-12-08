@@ -22,13 +22,9 @@ const applyCode = async (
   code: string,
   options: { reload?: boolean } = {}
 ) => {
-  // "Add Promotion Code(s)" is a toggle and is always on screen, so the form's
-  // own state has to drive whether it needs clicking.
+  // The code field is always open (discount-code component).
   const input = page.getByTestId("discount-input")
-  if (!(await input.isVisible())) {
-    await page.getByTestId("add-discount-button").click()
-    await expect(input).toBeVisible()
-  }
+  await expect(input).toBeVisible()
   await input.fill(code)
   await page.getByTestId("discount-apply-button").click()
 
@@ -157,7 +153,6 @@ test.describe("Discount codes", () => {
     await expect(appliedCodes(page)).toHaveCount(1)
 
     const input = page.getByTestId("discount-input")
-    await page.getByTestId("add-discount-button").click()
     await expect(input).toBeVisible()
     await input.fill(CODES.second)
     await page.getByTestId("discount-apply-button").click()

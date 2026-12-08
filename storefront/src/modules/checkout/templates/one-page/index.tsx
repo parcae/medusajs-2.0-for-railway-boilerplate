@@ -369,25 +369,29 @@ export default function OnePageCheckout({
     convertToLocale({ amount: amount ?? 0, currency_code: cart.currency_code })
 
   return (
-    <div className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_420px] gap-x-16 pb-16 small:py-10">
-      {/* Sticky as a whole column, so the order stays in view while the
+    // Two halves as Shopify draws them: the form on white, the order on a
+    // light grey panel that runs to the right edge and the bottom of the
+    // window. The background split sits at the middle of the viewport, which
+    // is where the two equal grid columns meet.
+    <div className="small:min-h-[calc(100vh-5rem)] small:bg-[linear-gradient(90deg,#ffffff_50%,#F5F5F3_50%)]">
+      <div className="content-container grid grid-cols-1 small:grid-cols-2 pb-16 small:pb-0">
+        {/* Sticky as a whole column, so the order stays in view while the
           form scrolls; the aside inside is only as tall as its content. */}
-      <div className="small:col-start-2 small:row-start-1 small:sticky small:top-8 small:self-start">
-        <Summary cart={cart} />
-      </div>
+        <div className="small:col-start-2 small:row-start-1 small:sticky small:top-0 small:self-start small:pl-12 small:py-10 w-full small:max-w-[480px]">
+          <Summary cart={cart} />
+        </div>
 
-      <div className="small:col-start-1 small:row-start-1 flex flex-col gap-y-8 pt-6 small:pt-0 max-w-xl w-full small:justify-self-end">
-        {paymentFailed && (
-          <div
-            className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-            role="alert"
-          >
-            De betaling is niet gelukt of afgebroken. Je bestelling staat nog
-            klaar; probeer het hieronder opnieuw.
-          </div>
-        )}
+        <div className="small:col-start-1 small:row-start-1 flex flex-col gap-y-8 pt-6 small:pt-10 small:pb-16 small:pr-12 max-w-[560px] w-full small:justify-self-end">
+          {paymentFailed && (
+            <div
+              className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+              role="alert"
+            >
+              De betaling is niet gelukt of afgebroken. Je bestelling staat nog
+              klaar; probeer het hieronder opnieuw.
+            </div>
+          )}
 
-        <Section title="Contact">
           <Contact
             email={email}
             onEmailBlur={emailEntered}
@@ -396,196 +400,196 @@ export default function OnePageCheckout({
             customer={customer}
             onLoggedIn={refresh}
           />
-        </Section>
 
-        <Section title="Bezorgadres">
-          <AddressFields
-            value={shipping}
-            onChange={setShipping}
-            errors={errors}
-            countries={countries}
-            prefix="shipping"
-            showPhone
-          />
-          <label className="flex items-center gap-x-3 mt-4 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              checked={billingSame}
-              onChange={(e) => setBillingSame(e.target.checked)}
-              className="w-5 h-5 rounded border-brand-200 accent-brand-700"
+          <Section title="Bezorgadres">
+            <AddressFields
+              value={shipping}
+              onChange={setShipping}
+              errors={errors}
+              countries={countries}
+              prefix="shipping"
+              showPhone
             />
-            Factuuradres is hetzelfde als bezorgadres
-          </label>
-          {!billingSame && (
-            <div className="mt-6">
-              <h3 className="text-base font-semibold mb-4">Factuuradres</h3>
-              <AddressFields
-                value={billing}
-                onChange={setBilling}
-                errors={billingErrors}
-                countries={countries}
-                prefix="billing"
+            <label className="flex items-center gap-x-3 mt-4 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={billingSame}
+                onChange={(e) => setBillingSame(e.target.checked)}
+                className="w-[18px] h-[18px] rounded border-grey-40 accent-brand-700"
               />
-            </div>
-          )}
-        </Section>
-
-        <Section title="Verzending">
-          {groups.every((g) => !g.options.length) ? (
-            <p className="text-sm text-brand-800/80">
-              Kies je land om de verzendmogelijkheden te zien.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-y-5">
-              {groups.map((group, i) => (
-                <ShippingChoice
-                  key={group.profileId ?? i}
-                  group={group}
-                  chosen={chosen[i]}
-                  pending={pendingOption}
-                  onChoose={choose}
-                  money={money}
-                  showTitle={groups.length > 1}
+              Factuuradres is hetzelfde als bezorgadres
+            </label>
+            {!billingSame && (
+              <div className="mt-6">
+                <h3 className="text-base font-semibold mb-4">Factuuradres</h3>
+                <AddressFields
+                  value={billing}
+                  onChange={setBilling}
+                  errors={billingErrors}
+                  countries={countries}
+                  prefix="billing"
                 />
-              ))}
-            </div>
-          )}
-        </Section>
+              </div>
+            )}
+          </Section>
 
-        <Section title="Betaling">
-          {isMollie(provider) && methods.length > 0 ? (
-            <div className="flex flex-col gap-y-3">
-              {/* One list with thin dividers rather than a heavy box per method:
+          <Section title="Verzending">
+            {groups.every((g) => !g.options.length) ? (
+              <p className="text-sm text-brand-800/80">
+                Kies je land om de verzendmogelijkheden te zien.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-y-5">
+                {groups.map((group, i) => (
+                  <ShippingChoice
+                    key={group.profileId ?? i}
+                    group={group}
+                    chosen={chosen[i]}
+                    pending={pendingOption}
+                    onChoose={choose}
+                    money={money}
+                    showTitle={groups.length > 1}
+                  />
+                ))}
+              </div>
+            )}
+          </Section>
+
+          <Section title="Betaling">
+            {isMollie(provider) && methods.length > 0 ? (
+              <div className="flex flex-col gap-y-3">
+                {/* One list with thin dividers rather than a heavy box per method:
                 the choice should read as one quiet group, the selected row
                 marked by a tint and a fine outline. */}
-              <div
-                role="radiogroup"
-                aria-label="Betaalmethode"
-                className="flex flex-col rounded-lg border border-brand-100 bg-white divide-y divide-brand-100 overflow-hidden"
-              >
-                {methods.map((m) => {
-                  const active = m.id === selectedMethod
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setMethod(m.id)}
-                      data-testid={`payment-method-${m.id}`}
-                      className={clx(
-                        "flex items-center gap-x-3 px-4 py-3.5 text-left transition-colors",
-                        active
-                          ? "bg-brand-50/70 ring-1 ring-inset ring-brand-600"
-                          : "hover:bg-brand-50/40"
-                      )}
-                    >
-                      <span
+                <div
+                  role="radiogroup"
+                  aria-label="Betaalmethode"
+                  className="flex flex-col rounded-lg border border-grey-30 bg-white divide-y divide-grey-20 overflow-hidden"
+                >
+                  {methods.map((m) => {
+                    const active = m.id === selectedMethod
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setMethod(m.id)}
+                        data-testid={`payment-method-${m.id}`}
                         className={clx(
-                          "w-4 h-4 shrink-0 rounded-full bg-white",
+                          "flex items-center gap-x-3 px-4 py-3.5 text-left transition-colors",
                           active
-                            ? "border-[5px] border-brand-700"
-                            : "border border-brand-300"
+                            ? "bg-brand-50/70 ring-1 ring-inset ring-brand-700"
+                            : "hover:bg-grey-5"
                         )}
-                      />
-                      <span className="flex-1">{m.description}</span>
-                      {m.id === "creditcard" && cardBrandLogos.length > 0 ? (
-                        <span className="flex items-center gap-x-1.5">
-                          {cardBrandLogos.map((logo) => (
+                      >
+                        <span
+                          className={clx(
+                            "w-4 h-4 shrink-0 rounded-full bg-white",
+                            active
+                              ? "border-[5px] border-brand-700"
+                              : "border border-grey-40"
+                          )}
+                        />
+                        <span className="flex-1">{m.description}</span>
+                        {m.id === "creditcard" && cardBrandLogos.length > 0 ? (
+                          <span className="flex items-center gap-x-1.5">
+                            {cardBrandLogos.map((logo) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                key={logo.brand}
+                                src={logo.src}
+                                alt={logo.brand}
+                                width={38}
+                                height={24}
+                                className="h-6 w-[38px] object-contain"
+                              />
+                            ))}
+                          </span>
+                        ) : (
+                          m.image && (
+                            // Mollie's own logo, served by Mollie. A plain img: the
+                            // optimizer would need www.mollie.com in remotePatterns
+                            // for a 1 kB SVG.
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              key={logo.brand}
-                              src={logo.src}
-                              alt={logo.brand}
-                              width={38}
+                              src={m.image}
+                              alt=""
+                              width={32}
                               height={24}
-                              className="h-6 w-[38px] object-contain"
+                              className="h-6 w-8 object-contain"
                             />
-                          ))}
-                        </span>
-                      ) : (
-                        m.image && (
-                          // Mollie's own logo, served by Mollie. A plain img: the
-                          // optimizer would need www.mollie.com in remotePatterns
-                          // for a 1 kB SVG.
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={m.image}
-                            alt=""
-                            width={32}
-                            height={24}
-                            className="h-6 w-8 object-contain"
-                          />
-                        )
-                      )}
-                    </button>
-                  )
-                })}
+                          )
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="text-sm text-brand-800/80">
+                  Na het klikken op Nu betalen rond je de betaling af in de
+                  beveiligde omgeving van Mollie.
+                </p>
               </div>
-              <p className="text-sm text-brand-800/80">
-                Na het klikken op Nu betalen rond je de betaling af in de
-                beveiligde omgeving van Mollie.
-              </p>
-            </div>
-          ) : isMollie(provider) ? (
-            <div className="rounded-lg border-2 border-brand-700 bg-brand-50/60 p-4 flex flex-col gap-y-3">
-              <span className="flex items-center gap-x-3 font-medium">
-                <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                iDEAL, Bancontact en meer
-              </span>
-              <p className="text-sm text-brand-800/80">
-                Na het klikken op Nu betalen kies je je bank of betaalmethode in
-                de beveiligde omgeving van Mollie.
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-lg border-2 border-brand-700 bg-brand-50/60 p-4 flex flex-col gap-y-3">
-              <span className="flex items-center gap-x-3 font-medium">
-                <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                Testbetaling
-              </span>
-              <p className="text-sm text-brand-800/80">
-                Er wordt geen echte betaling gedaan.
-              </p>
-            </div>
-          )}
-        </Section>
-
-        <div className="flex flex-col gap-y-4">
-          {formError && (
-            <p className="text-sm text-red-700" role="alert">
-              {formError}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={submit}
-            disabled={submitting}
-            className="h-14 w-full rounded-lg bg-brand-700 text-white text-base font-semibold hover:bg-brand-800 disabled:opacity-70 flex items-center justify-center gap-x-2"
-            data-testid="submit-order-button"
-          >
-            {submitting ? (
-              <>
-                <Spinner /> Bezig…
-              </>
+            ) : isMollie(provider) ? (
+              <div className="rounded-lg border border-brand-700 bg-brand-50/70 p-4 flex flex-col gap-y-3">
+                <span className="flex items-center gap-x-3 font-medium">
+                  <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
+                  iDEAL, Bancontact en meer
+                </span>
+                <p className="text-sm text-brand-800/80">
+                  Na het klikken op Nu betalen kies je je bank of betaalmethode
+                  in de beveiligde omgeving van Mollie.
+                </p>
+              </div>
             ) : (
-              <>Nu betalen · {money(cart.total)}</>
+              <div className="rounded-lg border border-brand-700 bg-brand-50/70 p-4 flex flex-col gap-y-3">
+                <span className="flex items-center gap-x-3 font-medium">
+                  <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
+                  Testbetaling
+                </span>
+                <p className="text-sm text-brand-800/80">
+                  Er wordt geen echte betaling gedaan.
+                </p>
+              </div>
             )}
-          </button>
-          <p className="flex items-center justify-center gap-x-2 text-sm text-brand-800/80">
-            <Icon name="lock" className="w-4 h-4" /> Veilig betalen via Mollie
-          </p>
-          <p className="text-xs text-center text-brand-800/70">
-            Door te bestellen ga je akkoord met onze{" "}
-            <LocalizedClientLink href="/terms" className="underline">
-              algemene voorwaarden
-            </LocalizedClientLink>{" "}
-            en ons{" "}
-            <LocalizedClientLink href="/privacy" className="underline">
-              privacybeleid
-            </LocalizedClientLink>
-            .
-          </p>
+          </Section>
+
+          <div className="flex flex-col gap-y-4">
+            {formError && (
+              <p className="text-sm text-red-700" role="alert">
+                {formError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={submit}
+              disabled={submitting}
+              className="h-14 w-full rounded-lg bg-brand-700 text-white text-base font-semibold hover:bg-brand-800 disabled:opacity-70 flex items-center justify-center gap-x-2"
+              data-testid="submit-order-button"
+            >
+              {submitting ? (
+                <>
+                  <Spinner /> Bezig…
+                </>
+              ) : (
+                <>Nu betalen · {money(cart.total)}</>
+              )}
+            </button>
+            <p className="flex items-center justify-center gap-x-2 text-sm text-brand-800/80">
+              <Icon name="lock" className="w-4 h-4" /> Veilig betalen via Mollie
+            </p>
+            <p className="text-xs text-center text-brand-800/70">
+              Door te bestellen ga je akkoord met onze{" "}
+              <LocalizedClientLink href="/terms" className="underline">
+                algemene voorwaarden
+              </LocalizedClientLink>{" "}
+              en ons{" "}
+              <LocalizedClientLink href="/privacy" className="underline">
+                privacybeleid
+              </LocalizedClientLink>
+              .
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -594,13 +598,19 @@ export default function OnePageCheckout({
 
 const Section = ({
   title,
+  aside,
   children,
 }: {
   title: string
+  // Something small at the right of the heading, like the login link.
+  aside?: React.ReactNode
   children: React.ReactNode
 }) => (
   <section className="flex flex-col">
-    <h2 className="text-xl font-semibold mb-3">{title}</h2>
+    <div className="flex items-baseline justify-between gap-x-4 mb-3">
+      <h2 className="text-xl font-bold text-grey-90">{title}</h2>
+      {aside}
+    </div>
     {children}
   </section>
 )
@@ -631,10 +641,12 @@ const Contact = ({
 
   if (customer) {
     return (
-      <p className="text-sm text-brand-800/80">
-        Ingelogd als{" "}
-        <span className="font-medium text-brand-900">{customer.email}</span>
-      </p>
+      <Section title="Contact">
+        <p className="text-sm text-grey-60">
+          Ingelogd als{" "}
+          <span className="font-medium text-grey-90">{customer.email}</span>
+        </p>
+      </Section>
     )
   }
 
@@ -656,53 +668,57 @@ const Contact = ({
   }
 
   return (
-    <div className="flex flex-col gap-y-3">
-      <Field
-        label="E-mailadres"
-        type="email"
-        name="email"
-        autoComplete="email"
-        inputMode="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        onBlur={(e) => onEmailBlur(e.target.value)}
-        error={error}
-        aside={
-          <button
-            type="button"
-            onClick={() => setLoginOpen(!loginOpen)}
-            className="text-sm text-brand-700 underline-offset-2 hover:underline"
-          >
-            {loginOpen ? "Als gast" : "Inloggen"}
-          </button>
-        }
-      />
-      {loginOpen ? (
-        <div className="flex flex-col gap-y-3">
-          <Field
-            label="Wachtwoord"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {loginError && <p className="text-sm text-red-700">{loginError}</p>}
-          <button
-            type="button"
-            onClick={doLogin}
-            disabled={busy || !email || !password}
-            className="h-12 rounded-lg border border-brand-700 text-brand-700 font-semibold hover:bg-brand-50 disabled:opacity-50"
-          >
-            {busy ? "Bezig…" : "Inloggen"}
-          </button>
-        </div>
-      ) : (
-        <p className="text-xs text-brand-800/70">
-          Hier sturen we je orderbevestiging en track & trace naartoe.
-        </p>
-      )}
-    </div>
+    <Section
+      title="Contact"
+      aside={
+        <button
+          type="button"
+          onClick={() => setLoginOpen(!loginOpen)}
+          className="text-sm text-brand-700 underline underline-offset-2 hover:text-brand-800"
+        >
+          {loginOpen ? "Doorgaan als gast" : "Inloggen"}
+        </button>
+      }
+    >
+      <div className="flex flex-col gap-y-3">
+        <Field
+          label="E-mailadres"
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={(e) => onEmailBlur(e.target.value)}
+          error={error}
+        />
+        {loginOpen ? (
+          <div className="flex flex-col gap-y-3">
+            <Field
+              label="Wachtwoord"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {loginError && <p className="text-sm text-red-700">{loginError}</p>}
+            <button
+              type="button"
+              onClick={doLogin}
+              disabled={busy || !email || !password}
+              className="h-12 rounded-lg border border-brand-700 text-brand-700 font-semibold hover:bg-brand-50 disabled:opacity-50"
+            >
+              {busy ? "Bezig…" : "Inloggen"}
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs text-grey-50">
+            Hier sturen we je orderbevestiging en track & trace naartoe.
+          </p>
+        )}
+      </div>
+    </Section>
   )
 }
 
@@ -729,40 +745,42 @@ const ShippingChoice = ({
       <p className="text-sm font-medium">Voor {group.titles.join(", ")}</p>
     )}
     {group.options.length ? (
-      group.options.map((option) => {
-        const selected = option.id === chosen?.id
-        return (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => !selected && onChoose(option.id)}
-            className={clx(
-              "flex items-center justify-between gap-x-3 rounded-lg border p-4 text-left transition-colors",
-              selected
-                ? "border-2 border-brand-700 bg-brand-50/60"
-                : "border-brand-200 bg-white hover:border-brand-500"
-            )}
-            aria-pressed={selected}
-            data-testid="delivery-option-radio"
-          >
-            <span className="flex items-center gap-x-3">
-              <span
-                className={clx(
-                  "w-4 h-4 rounded-full shrink-0",
-                  selected
-                    ? "border-[5px] border-brand-700 bg-white"
-                    : "border border-brand-300 bg-white"
-                )}
-              />
-              <span className="font-medium">{option.name}</span>
-            </span>
-            <span className="text-sm font-medium flex items-center gap-x-2">
-              {pending === option.id && <Spinner />}
-              {money(option.amount)}
-            </span>
-          </button>
-        )
-      })
+      <div className="flex flex-col rounded-lg border border-grey-30 bg-white divide-y divide-grey-20 overflow-hidden">
+        {group.options.map((option) => {
+          const selected = option.id === chosen?.id
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => !selected && onChoose(option.id)}
+              className={clx(
+                "flex items-center justify-between gap-x-3 px-4 py-3.5 text-left transition-colors",
+                selected
+                  ? "bg-brand-50/70 ring-1 ring-inset ring-brand-700"
+                  : "hover:bg-grey-5"
+              )}
+              aria-pressed={selected}
+              data-testid="delivery-option-radio"
+            >
+              <span className="flex items-center gap-x-3">
+                <span
+                  className={clx(
+                    "w-4 h-4 rounded-full shrink-0",
+                    selected
+                      ? "border-[5px] border-brand-700 bg-white"
+                      : "border border-grey-40 bg-white"
+                  )}
+                />
+                <span className="font-medium">{option.name}</span>
+              </span>
+              <span className="text-sm font-medium flex items-center gap-x-2">
+                {pending === option.id && <Spinner />}
+                {money(option.amount)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
     ) : (
       <p className="text-sm text-brand-800/80">
         Deze artikelen kunnen we niet naar dit adres verzenden.

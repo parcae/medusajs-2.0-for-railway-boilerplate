@@ -1,6 +1,6 @@
 "use client"
 
-import { Badge, Heading, Input, Label, Text } from "@medusajs/ui"
+import { Badge, Heading, Text } from "@medusajs/ui"
 import React from "react"
 
 import { applyPromotions } from "@lib/data/cart"
@@ -17,7 +17,6 @@ type DiscountCodeProps = {
 }
 
 const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
-  const [isOpen, setIsOpen] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState("")
 
   const { promotions = [] } = cart
@@ -56,57 +55,39 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   }
 
   return (
-    <div className="w-full bg-white flex flex-col">
+    <div className="w-full flex flex-col gap-y-3">
       <div className="txt-medium">
-        <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
-          <Label className="flex gap-x-1 my-2 items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="add-discount-button"
+        {/* Always open, as in Shopify's checkout: a field and a button
+            rather than a link that unfolds them. */}
+        <form action={(a) => addPromotionCode(a)} className="w-full">
+          <div className="flex w-full gap-x-2">
+            <input
+              className="h-12 min-w-0 flex-1 rounded-lg border border-grey-30 bg-white px-3.5 text-base text-grey-90 outline-none placeholder:text-grey-50 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+              id="promotion-input"
+              name="code"
+              type="text"
+              placeholder="Kortingscode"
+              aria-label="Kortingscode"
+              data-testid="discount-input"
+            />
+            <SubmitButton
+              variant="secondary"
+              className="h-12 px-5 rounded-lg"
+              data-testid="discount-apply-button"
             >
-              Kortingscode toevoegen
-            </button>
-
-            {/* <Tooltip content="You can add multiple promotion codes">
-              <InformationCircleSolid color="var(--fg-muted)" />
-            </Tooltip> */}
-          </Label>
-
-          {isOpen && (
-            <>
-              <div className="flex w-full gap-x-2">
-                <Input
-                  className="size-full"
-                  id="promotion-input"
-                  name="code"
-                  type="text"
-                  autoFocus={false}
-                  data-testid="discount-input"
-                />
-                <SubmitButton
-                  variant="secondary"
-                  data-testid="discount-apply-button"
-                >
-                  Toepassen
-                </SubmitButton>
-              </div>
-
-              <ErrorMessage
-                error={errorMessage}
-                data-testid="discount-error-message"
-              />
-            </>
-          )}
+              Toepassen
+            </SubmitButton>
+          </div>
+          <ErrorMessage
+            error={errorMessage}
+            data-testid="discount-error-message"
+          />
         </form>
 
         {promotions.length > 0 && (
           <div className="w-full flex items-center">
             <div className="flex flex-col w-full">
-              <Heading className="txt-medium mb-2">
-                Toegepaste korting:
-              </Heading>
+              <Heading className="txt-medium mb-2">Toegepaste korting:</Heading>
 
               {promotions.map((promotion) => {
                 return (
