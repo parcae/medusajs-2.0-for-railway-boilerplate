@@ -49,6 +49,11 @@ export const validateAddress = (a: Address): Errors => {
   return errors
 }
 
+/**
+ * An input with its label inside the box, small at the top, as Shopify's
+ * checkout has it. A label above every field made the form twice as tall as
+ * it needed to be.
+ */
 export const Field = ({
   label,
   error,
@@ -58,26 +63,34 @@ export const Field = ({
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string
   error?: string
-  // Something small to the right of the label, like a login link.
+  // Something small at the right end of the box, like a login link.
   aside?: React.ReactNode
 }) => (
-  <div className={clx("flex flex-col gap-y-1.5 min-w-0", className)}>
-    <span className="flex items-baseline justify-between gap-x-3">
-      <label htmlFor={input.name} className="text-sm font-medium text-brand-900">
+  <div className={clx("flex flex-col gap-y-1 min-w-0", className)}>
+    <div className="relative">
+      <label
+        htmlFor={input.name}
+        className="pointer-events-none absolute left-3.5 top-2 text-xs text-brand-800/70"
+      >
         {label}
       </label>
-      {aside}
-    </span>
-    {/* text-base: anything smaller makes iOS zoom in on focus. */}
-    <input
-      {...input}
-      id={input.name}
-      aria-invalid={!!error}
-      className={clx(
-        "h-12 w-full rounded-lg border bg-white px-3.5 text-base text-brand-900 outline-none transition-colors placeholder:text-brand-800/40 focus:border-brand-700 focus:ring-1 focus:ring-brand-700",
-        error ? "border-red-600" : "border-brand-200"
+      {/* text-base: anything smaller makes iOS zoom in on focus. */}
+      <input
+        {...input}
+        id={input.name}
+        aria-invalid={!!error}
+        className={clx(
+          "h-14 w-full rounded-lg border bg-white px-3.5 pt-5 pb-1 text-base text-brand-900 outline-none transition-colors placeholder:text-brand-800/35 focus:border-brand-700 focus:ring-1 focus:ring-brand-700",
+          error ? "border-red-600" : "border-brand-200",
+          aside ? "pr-28" : undefined
+        )}
+      />
+      {aside && (
+        <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
+          {aside}
+        </span>
       )}
-    />
+    </div>
     {error && <span className="text-sm text-red-700">{error}</span>}
   </div>
 )
@@ -166,24 +179,26 @@ export default function AddressFields({
       error={errors.postal_code}
     />
   )
-  const numberFields = (
-    <div key="number" className="grid grid-cols-[3fr_2fr] gap-3">
-      <Field
-        label="Huisnummer"
-        name={id("house_number")}
-        inputMode="numeric"
-        value={value.house_number}
-        onChange={set("house_number")}
-        error={errors.house_number}
-      />
-      <Field
-        label={isNl ? "Toevoeging" : "Bus"}
-        name={id("addition")}
-        placeholder="Optioneel"
-        value={value.addition}
-        onChange={set("addition")}
-      />
-    </div>
+  const numberField = (
+    <Field
+      key="number"
+      label="Huisnummer"
+      name={id("house_number")}
+      inputMode="numeric"
+      value={value.house_number}
+      onChange={set("house_number")}
+      error={errors.house_number}
+    />
+  )
+  const additionField = (
+    <Field
+      key="addition"
+      label={isNl ? "Toevoeging" : "Bus"}
+      name={id("addition")}
+      placeholder="Optioneel"
+      value={value.addition}
+      onChange={set("addition")}
+    />
   )
   const streetField = (
     <Field
@@ -209,16 +224,22 @@ export default function AddressFields({
   )
 
   return (
-    <div className="flex flex-col gap-y-4">
+    <div className="flex flex-col gap-y-3">
       {countries.length > 1 && (
-        <label className="flex flex-col gap-y-1.5">
-          <span className="text-sm font-medium text-brand-900">Land</span>
+        <div className="relative">
+          <label
+            htmlFor={id("country_code")}
+            className="pointer-events-none absolute left-3.5 top-2 text-xs text-brand-800/70"
+          >
+            Land
+          </label>
           <select
+            id={id("country_code")}
             name={id("country_code")}
             autoComplete={`${prefix} country`}
             value={value.country_code}
             onChange={set("country_code")}
-            className="h-12 w-full rounded-lg border border-brand-200 bg-white px-3 text-base text-brand-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
+            className="h-14 w-full rounded-lg border border-brand-200 bg-white px-3 pt-5 pb-1 text-base text-brand-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
           >
             {countries.map((c) => (
               <option key={c} value={c}>
@@ -226,10 +247,10 @@ export default function AddressFields({
               </option>
             ))}
           </select>
-        </label>
+        </div>
       )}
 
-      <div className="grid grid-cols-1 xsmall:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <Field
           label="Voornaam"
           name={id("first_name")}
@@ -250,25 +271,36 @@ export default function AddressFields({
 
       {isNl ? (
         <>
-          {postcodeField}
-          {numberFields}
+          {/* Postcode and number first: they fill in street and town. */}
+          <div className="grid grid-cols-[3fr_2fr_2fr] gap-3">
+            {postcodeField}
+            {numberField}
+            {additionField}
+          </div>
           {lookup === "busy" && (
-            <p className="text-sm text-brand-800/70 -mt-1">Adres zoeken…</p>
+            <p className="text-sm text-brand-800/70">Adres zoeken…</p>
           )}
           {lookup === "missing" && (
-            <p className="text-sm text-brand-800/70 -mt-1">
+            <p className="text-sm text-brand-800/70">
               We konden dit adres niet vinden. Vul je straat en plaats zelf in.
             </p>
           )}
-          {streetField}
-          {cityField}
+          <div className="grid grid-cols-1 xsmall:grid-cols-2 gap-3">
+            {streetField}
+            {cityField}
+          </div>
         </>
       ) : (
         <>
-          {streetField}
-          {numberFields}
-          {postcodeField}
-          {cityField}
+          <div className="grid grid-cols-[3fr_1.3fr_1.3fr] gap-3">
+            {streetField}
+            {numberField}
+            {additionField}
+          </div>
+          <div className="grid grid-cols-[2fr_3fr] gap-3">
+            {postcodeField}
+            {cityField}
+          </div>
         </>
       )}
 

@@ -118,7 +118,7 @@ export default function Summary({ cart }: { cart: HttpTypes.StoreCart }) {
       </div>
 
       <aside className="hidden small:block">
-        <div className="sticky top-8 rounded-2xl bg-cream border border-brand-100 p-8">
+        <div className="rounded-2xl bg-cream border border-brand-100 p-8">
           <h2 className="text-lg font-semibold mb-6">Je bestelling</h2>
           <Lines cart={cart} />
         </div>

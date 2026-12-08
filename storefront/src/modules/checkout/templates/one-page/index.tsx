@@ -370,11 +370,13 @@ export default function OnePageCheckout({
 
   return (
     <div className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_420px] gap-x-16 pb-16 small:py-10">
-      <div className="small:col-start-2 small:row-start-1">
+      {/* Sticky as a whole column, so the order stays in view while the
+          form scrolls; the aside inside is only as tall as its content. */}
+      <div className="small:col-start-2 small:row-start-1 small:sticky small:top-8 small:self-start">
         <Summary cart={cart} />
       </div>
 
-      <div className="small:col-start-1 small:row-start-1 flex flex-col gap-y-10 pt-6 small:pt-0 max-w-xl w-full small:justify-self-end">
+      <div className="small:col-start-1 small:row-start-1 flex flex-col gap-y-8 pt-6 small:pt-0 max-w-xl w-full small:justify-self-end">
         {paymentFailed && (
           <div
             className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
@@ -405,7 +407,7 @@ export default function OnePageCheckout({
             prefix="shipping"
             showPhone
           />
-          <label className="flex items-center gap-x-3 mt-5 text-sm cursor-pointer">
+          <label className="flex items-center gap-x-3 mt-4 text-sm cursor-pointer">
             <input
               type="checkbox"
               checked={billingSame}
@@ -598,7 +600,7 @@ const Section = ({
   children: React.ReactNode
 }) => (
   <section className="flex flex-col">
-    <h2 className="text-xl font-semibold mb-4">{title}</h2>
+    <h2 className="text-xl font-semibold mb-3">{title}</h2>
     {children}
   </section>
 )
@@ -671,7 +673,7 @@ const Contact = ({
             onClick={() => setLoginOpen(!loginOpen)}
             className="text-sm text-brand-700 underline-offset-2 hover:underline"
           >
-            {loginOpen ? "Doorgaan als gast" : "Al een account? Inloggen"}
+            {loginOpen ? "Als gast" : "Inloggen"}
           </button>
         }
       />
