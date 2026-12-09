@@ -153,6 +153,15 @@ export default function OnePageCheckout({
       fromMedusa(customer?.addresses?.[0], defaultCountry) ??
       emptyAddress(defaultCountry)
   )
+  // Marketing email for buyers, on by default. Not consent in the GDPR sense
+  // (that needs an active tick): this is the soft opt-in of art. 11.7 lid 3
+  // Telecommunicatiewet, which lets a shop mail its own customers about
+  // similar products if they can say no when they give their address. Only a
+  // placed order acts on it (backend/src/subscribers/order-placed-klaviyo.ts),
+  // so someone who abandons the checkout is never subscribed.
+  const [marketingOptIn, setMarketingOptIn] = useState(
+    cart.metadata?.marketing_opt_in !== false
+  )
   const [billingSame, setBillingSame] = useState(true)
   const [billing, setBilling] = useState<Address>(
     () =>
@@ -309,6 +318,8 @@ export default function OnePageCheckout({
         email: email.trim(),
         shipping_address: shippingAddress,
         billing_address: billingSame ? shippingAddress : toMedusa(billing),
+        // Medusa copies the cart's metadata onto the order it creates.
+        metadata: { ...(cart.metadata ?? {}), marketing_opt_in: marketingOptIn },
       })
 
       // Medusa may drop a delivery method when the address changes; put back
@@ -412,6 +423,23 @@ export default function OnePageCheckout({
             customer={customer}
             onLoggedIn={refresh}
           />
+          <label
+            className="-mt-5 flex items-start gap-x-3 text-sm cursor-pointer"
+            data-testid="marketing-opt-in"
+          >
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(e) => setMarketingOptIn(e.target.checked)}
+              className="mt-0.5 w-[18px] h-[18px] shrink-0 rounded border-grey-40 accent-brand-700"
+            />
+            <span>
+              Stuur me af en toe nieuws en aanbiedingen van Bamboo First.
+              <span className="block text-xs text-grey-50">
+                Afmelden kan altijd, via de link in elke e-mail.
+              </span>
+            </span>
+          </label>
 
           <Section title="Bezorgadres">
             <AddressFields
