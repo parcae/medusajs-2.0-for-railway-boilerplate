@@ -1,0 +1,169 @@
+"use client"
+
+import { useParams } from "next/navigation"
+import { useEffect, useState } from "react"
+
+import {
+  Consent,
+  CONSENT_OPEN_EVENT,
+  readConsent,
+  trackersConfigured,
+  writeConsent,
+} from "@lib/util/consent"
+
+/**
+ * The cookie banner. It appears only when a tracker is configured (see
+ * src/modules/common/components/tracking) and the visitor has not chosen yet,
+ * and again from "Cookie-instellingen" in the footer.
+ *
+ * Refusing is one click, next to and as visible as accepting, and nothing is
+ * pre-ticked in the settings: what the Autoriteit Persoonsgegevens checks for.
+ * Shown after mount only, because the choice lives in a cookie the static
+ * pages cannot know about at build.
+ */
+export default function CookieBanner() {
+  const [open, setOpen] = useState(false)
+  const [details, setDetails] = useState(false)
+  const [choice, setChoice] = useState<Consent>({
+    analytics: false,
+    marketing: false,
+  })
+  const params = useParams()
+  const country = typeof params?.countryCode === "string" ? params.countryCode : "nl"
+
+  useEffect(() => {
+    if (!trackersConfigured()) return
+    if (!readConsent()) setOpen(true)
+    const reopen = () => {
+      setChoice(readConsent() ?? { analytics: false, marketing: false })
+      setDetails(true)
+      setOpen(true)
+    }
+    window.addEventListener(CONSENT_OPEN_EVENT, reopen)
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen)
+  }, [])
+
+  if (!open) return null
+
+  const save = (consent: Consent) => {
+    writeConsent(consent)
+    setOpen(false)
+    setDetails(false)
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="cookie-banner-title"
+      className="fixed inset-x-0 bottom-0 z-[60] p-3 small:p-6 pointer-events-none"
+      data-testid="cookie-banner"
+    >
+      <div className="pointer-events-auto mx-auto max-w-2xl rounded-xl border border-brand-100 bg-white p-5 shadow-lg text-brand-900">
+        <h2 id="cookie-banner-title" className="font-display text-base font-semibold">
+          Cookies op bamboofirst.com
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-brand-900/80">
+          We gebruiken functionele cookies om de webshop te laten werken. Met
+          jouw toestemming meten we ook hoe de site gebruikt wordt (Google
+          Analytics) en tonen we relevantere advertenties (Meta). Je kunt je
+          keuze altijd aanpassen via Cookie-instellingen onderaan de pagina.{" "}
+          <a href={`/${country}/privacy`} className="underline underline-offset-2 text-brand-700">
+            Privacybeleid
+          </a>
+        </p>
+
+        {details && (
+          <div className="mt-4 flex flex-col gap-y-3 text-sm">
+            <Toggle
+              label="Functioneel"
+              description="Winkelwagen, inloggen en je cookiekeuze. Altijd aan."
+              checked
+              disabled
+            />
+            <Toggle
+              label="Statistieken"
+              description="Google Analytics: welke pagina's bezocht worden, zodat we de site kunnen verbeteren."
+              checked={choice.analytics}
+              onChange={(analytics) => setChoice((c) => ({ ...c, analytics }))}
+            />
+            <Toggle
+              label="Marketing"
+              description="Meta Pixel en Google-advertentiesignalen: advertenties die beter bij je passen en meten wat ze opleveren."
+              checked={choice.marketing}
+              onChange={(marketing) => setChoice((c) => ({ ...c, marketing }))}
+            />
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-col-reverse gap-2 small:flex-row small:items-center">
+          {details ? (
+            <button
+              type="button"
+              onClick={() => save(choice)}
+              className="rounded-md border border-brand-700 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+              data-testid="cookie-save"
+            >
+              Keuze opslaan
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setDetails(true)}
+              className="px-2 py-2.5 text-sm text-brand-700 underline underline-offset-2 small:mr-auto"
+              data-testid="cookie-settings"
+            >
+              Instellingen
+            </button>
+          )}
+          <div className="flex gap-2 small:ml-auto">
+            <button
+              type="button"
+              onClick={() => save({ analytics: false, marketing: false })}
+              className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              data-testid="cookie-reject"
+            >
+              Alleen noodzakelijk
+            </button>
+            <button
+              type="button"
+              onClick={() => save({ analytics: true, marketing: true })}
+              className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              data-testid="cookie-accept"
+            >
+              Alles accepteren
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const Toggle = ({
+  label,
+  description,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string
+  description: string
+  checked: boolean
+  disabled?: boolean
+  onChange?: (value: boolean) => void
+}) => (
+  <label className={`flex items-start gap-x-3 ${disabled ? "opacity-70" : "cursor-pointer"}`}>
+    <input
+      type="checkbox"
+      className="mt-1 h-4 w-4 accent-brand-700"
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onChange?.(e.target.checked)}
+    />
+    <span>
+      <span className="font-semibold">{label}</span>
+      <span className="block text-brand-900/70">{description}</span>
+    </span>
+  </label>
+)

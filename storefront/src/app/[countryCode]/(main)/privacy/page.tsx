@@ -15,9 +15,10 @@ export const metadata: Metadata = {
 }
 
 // Lists the processors this shop actually uses (Mollie, MyParcel and the
-// carriers, Klaviyo, SendGrid, Railway). Add one here before it goes live,
-// and remove it when it goes. The storefront sets only the functional cookies
-// named below; a tracking script needs a consent banner and a line here first.
+// carriers, Klaviyo, Mailgun, Google, Meta, Railway). Add one here before it
+// goes live, and remove it when it goes. Google Analytics and the Meta Pixel
+// load only after consent in the cookie banner (src/lib/util/consent.ts); a
+// new tracker needs a category there and a line here first.
 export default function PrivacyPage() {
   return (
     <PolicyPage title="Privacybeleid">
@@ -72,6 +73,11 @@ export default function PrivacyPage() {
             Afmelden kan altijd via de link in elke e-mail.
           </li>
           <li>
+            Met je toestemming: meten hoe de site gebruikt wordt en of onze
+            advertenties werken, zodat we de webshop en onze advertenties
+            kunnen verbeteren. Je toestemming kun je altijd intrekken.
+          </li>
+          <li>
             Voldoen aan wettelijke verplichtingen, zoals de fiscale
             bewaarplicht.
           </li>
@@ -91,7 +97,15 @@ export default function PrivacyPage() {
           <li>Mollie: betalingen.</li>
           <li>MyParcel, PostNL en DHL: het versturen van je bestelling.</li>
           <li>Klaviyo: e-mails zoals herinneringen en de nieuwsbrief.</li>
-          <li>SendGrid: orderbevestigingen per e-mail.</li>
+          <li>Mailgun: orderbevestigingen en andere servicemails.</li>
+          <li>
+            Google (Google Analytics): bezoekstatistieken, alleen met je
+            toestemming.
+          </li>
+          <li>
+            Meta (Meta Pixel): advertenties op Facebook en Instagram meten en
+            afstemmen, alleen met je toestemming.
+          </li>
           <li>Railway: hosting van de webshop.</li>
         </ul>
         <p>
@@ -119,15 +133,35 @@ export default function PrivacyPage() {
 
       <PolicySection title="Cookies">
         <p>
-          We gebruiken alleen functionele cookies die nodig zijn om de webshop
-          te laten werken. Daarvoor is geen toestemming nodig. We plaatsen geen
-          tracking- of advertentiecookies.
+          Functionele cookies zijn nodig om de webshop te laten werken. Daarvoor
+          is geen toestemming nodig:
         </p>
         <ul>
           <li>_medusa_cart_id: onthoudt je winkelwagen.</li>
           <li>_medusa_jwt: houdt je ingelogd in je account.</li>
           <li>_medusa_cache_id: zorgt dat je actuele gegevens ziet.</li>
+          <li>bf_consent: onthoudt je cookiekeuze, 6 maanden.</li>
         </ul>
+        <p>
+          Alleen als je daar in de cookiebanner toestemming voor geeft,
+          plaatsen we ook:
+        </p>
+        <ul>
+          <li>
+            Statistieken: Google Analytics (_ga, _ga_*), om te zien hoe de site
+            gebruikt wordt. Bewaard tot 2 jaar.
+          </li>
+          <li>
+            Marketing: Meta Pixel (_fbp, _fbc) en advertentiesignalen van
+            Google, om advertenties te meten en beter af te stemmen. Bewaard
+            tot 3 maanden.
+          </li>
+        </ul>
+        <p>
+          Je kunt je keuze altijd wijzigen of intrekken via
+          &quot;Cookie-instellingen&quot; onderaan elke pagina. Trek je je
+          toestemming in, dan verwijderen we deze cookies.
+        </p>
       </PolicySection>
 
       <PolicySection title="Beveiliging">

@@ -1,0 +1,86 @@
+/**
+ * The visitor's cookie choice, kept in one first-party cookie so the banner
+ * does not come back on every page and the server could read it if it ever
+ * needs to.
+ *
+ * Two categories on top of the functional cookies, which need no consent:
+ * - analytics: Google Analytics 4.
+ * - marketing: the Meta Pixel, and Google's ad signals in Consent Mode.
+ *
+ * Nothing in either category loads before the visitor says yes (see
+ * src/modules/common/components/tracking). The Autoriteit Persoonsgegevens
+ * asks for that, and for refusing to be as easy as accepting, which is why
+ * the banner shows both buttons side by side.
+ *
+ * VERSION goes up when a category is added, so every visitor is asked again
+ * instead of a new tracker riding on an old yes.
+ */
+
+export type Consent = { analytics: boolean; marketing: boolean }
+
+export const CONSENT_COOKIE = "bf_consent"
+const VERSION = 1
+// Six months, then the visitor is asked again.
+const MAX_AGE = 60 * 60 * 24 * 182
+
+/** Fired on window when the choice changes. */
+export const CONSENT_EVENT = "bf:consent"
+/** Fired on window to reopen the banner, from the footer link. */
+export const CONSENT_OPEN_EVENT = "bf:consent-open"
+
+export const trackersConfigured = () =>
+  !!(process.env.NEXT_PUBLIC_GA4_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID)
+
+export function readConsent(): Consent | null {
+  if (typeof document === "undefined") return null
+  const raw = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${CONSENT_COOKIE}=`))
+    ?.slice(CONSENT_COOKIE.length + 1)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(decodeURIComponent(raw))
+    if (parsed?.v !== VERSION) return null
+    return { analytics: !!parsed.a, marketing: !!parsed.m }
+  } catch {
+    return null
+  }
+}
+
+export function writeConsent(consent: Consent) {
+  const value = encodeURIComponent(
+    JSON.stringify({
+      v: VERSION,
+      a: consent.analytics ? 1 : 0,
+      m: consent.marketing ? 1 : 0,
+      t: new Date().toISOString().slice(0, 10),
+    })
+  )
+  const secure = location.protocol === "https:" ? "; Secure" : ""
+  document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${MAX_AGE}; Path=/; SameSite=Lax${secure}`
+  window.dispatchEvent(new CustomEvent<Consent>(CONSENT_EVENT, { detail: consent }))
+}
+
+export function openConsentSettings() {
+  window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))
+}
+
+/**
+ * Removes the cookies GA4 and the Meta Pixel set, after the visitor withdraws
+ * consent. They sit on the site's own domain, so the storefront can delete
+ * them; the scripts themselves are gone after the reload that follows.
+ */
+export function clearTrackingCookies(consent: Consent) {
+  const host = location.hostname
+  const domains = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`]
+  for (const cookie of document.cookie.split("; ")) {
+    const name = cookie.split("=")[0]
+    const isAnalytics = name === "_ga" || name.startsWith("_ga_")
+    const isMarketing = name === "_fbp" || name === "_fbc" || name === "_gcl_au"
+    if ((isAnalytics && !consent.analytics) || (isMarketing && !consent.marketing)) {
+      for (const domain of domains) {
+        document.cookie = `${name}=; Max-Age=0; Path=/${domain ? `; Domain=${domain}` : ""}`
+      }
+    }
+  }
+}

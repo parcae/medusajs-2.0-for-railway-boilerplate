@@ -28,6 +28,7 @@ import {
   packPrices,
 } from "@lib/util/packs"
 import BuyBoxTrust from "./buy-box-trust"
+import { trackEvent, TrackedItem } from "@lib/util/analytics"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -173,6 +174,35 @@ export default function ProductActions({
     [selectedVariant]
   )
 
+  const trackedItem = (
+    variant?: HttpTypes.StoreProductVariant
+  ): TrackedItem | null => {
+    const price = variant?.calculated_price?.calculated_amount
+    if (!variant?.id || price == null) return null
+    return {
+      id: variant.id,
+      name: product.title,
+      variant: variant.title ?? undefined,
+      price: Number(price),
+      quantity: 1,
+    }
+  }
+
+  // view_item once per product, with the variant the page opened on (the
+  // ?v_id= one from a Shopping ad, or the default size).
+  const viewed = React.useRef<string | null>(null)
+  useEffect(() => {
+    const item = trackedItem(selectedVariant)
+    if (!item || viewed.current === product.id) return
+    viewed.current = product.id
+    trackEvent("view_item", {
+      currency: region.currency_code,
+      value: item.price,
+      items: [item],
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVariant?.id, product.id])
+
   // An option value is available when an in-stock variant has it together
   // with the other options chosen now: size M can be in stock as a single
   // shirt and sold out as a 4-pack.
@@ -215,6 +245,15 @@ export default function ProductActions({
       if (result?.error) {
         setError(result.error)
         return
+      }
+
+      const item = trackedItem(selectedVariant)
+      if (item) {
+        trackEvent("add_to_cart", {
+          currency: region.currency_code,
+          value: item.price,
+          items: [item],
+        })
       }
 
       // Belt and braces on top of the scoped cache tag the action revalidates.

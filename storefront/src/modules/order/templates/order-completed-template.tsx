@@ -7,6 +7,8 @@ import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import PaymentDetails from "@modules/order/components/payment-details"
 import { HttpTypes } from "@medusajs/types"
+import PurchaseEvent from "@modules/order/components/purchase-event"
+import { lineItemsForTracking } from "@lib/util/analytics"
 
 type OrderCompletedTemplateProps = {
   order: HttpTypes.StoreOrder
@@ -31,6 +33,14 @@ export default function OrderCompletedTemplate({
             <span>Bedankt voor je bestelling!</span>
             <span>Je bestelling is geplaatst.</span>
           </Heading>
+          <PurchaseEvent
+            orderId={String(order.display_id ?? order.id)}
+            currency={order.currency_code}
+            value={Number(order.total ?? 0)}
+            shipping={Number(order.shipping_total ?? 0)}
+            tax={Number(order.tax_total ?? 0)}
+            items={lineItemsForTracking(order.items)}
+          />
           <OrderDetails order={order} />
           <Heading level="h2" className="flex flex-row text-3xl-regular">
             Overzicht

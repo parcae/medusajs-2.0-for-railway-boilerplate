@@ -2,6 +2,8 @@ import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import { Inter, Montserrat } from "next/font/google"
 import "styles/globals.css"
+import CookieBanner from "@modules/common/components/cookie-banner"
+import Tracking from "@modules/common/components/tracking"
 
 // Montserrat echoes the "FIRST" in the logo and carries headings; Inter is the
 // body text. Both are self-hosted by next/font at build time.
@@ -41,6 +43,10 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       </head>
       <body className="bg-cream text-brand-900 font-sans antialiased">
         <main className="relative">{props.children}</main>
+        {/* GA4 and the Meta Pixel, only after consent. Both render nothing
+            until NEXT_PUBLIC_GA4_ID or NEXT_PUBLIC_META_PIXEL_ID is set. */}
+        <Tracking />
+        <CookieBanner />
       </body>
     </html>
   )

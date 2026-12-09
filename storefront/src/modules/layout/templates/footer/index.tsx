@@ -2,6 +2,7 @@ import Image from "next/image"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { getStoreName } from "@lib/util/env"
+import CookieSettingsLink from "@modules/common/components/cookie-banner/settings-link"
 
 // The UCP checkout links an AI agent to the same four policy pages, see
 // src/modules/policies. Keep their paths.
@@ -80,9 +81,12 @@ export default async function Footer() {
 
       <div className="border-t border-white/10">
         <div className="content-container flex flex-col small:flex-row gap-y-3 items-center justify-between py-6 text-xs text-white/60">
-          <span>
-            © {new Date().getFullYear()} {getStoreName()}. Alle rechten
-            voorbehouden.
+          <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span>
+              © {new Date().getFullYear()} {getStoreName()}. Alle rechten
+              voorbehouden.
+            </span>
+            <CookieSettingsLink className="underline-offset-4 hover:underline hover:text-white" />
           </span>
           <span className="flex items-center gap-x-2">
             Veilig betalen met

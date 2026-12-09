@@ -14,6 +14,7 @@ import {
 } from "@lib/data/cart"
 import { login } from "@lib/data/customer"
 import { checkoutEmailEntered, checkoutPaymentStarted } from "@lib/data/klaviyo"
+import { lineItemsForTracking, trackEvent } from "@lib/util/analytics"
 import {
   isManual,
   isMollie,
@@ -172,6 +173,22 @@ export default function OnePageCheckout({
     }
   }
 
+  // begin_checkout once per cart and browser session, not on every refresh
+  // of this page (it refreshes itself after each change to the cart).
+  useEffect(() => {
+    const key = `bf_begin_checkout_${cart.id}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "1")
+    } catch {}
+    trackEvent("begin_checkout", {
+      currency: cart.currency_code,
+      value: Number(cart.total ?? cart.item_total ?? 0),
+      items: lineItemsForTracking(cart.items),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.id])
+
   // A signed-in shopper never leaves an email field, so the checkout counts
   // as started once it opens with their email.
   useEffect(() => {
@@ -310,6 +327,11 @@ export default function OnePageCheckout({
       }
       fresh = await retrieveCart()
       if (!fresh) throw new Error()
+      trackEvent("add_payment_info", {
+        currency: fresh.currency_code,
+        value: Number(fresh.total ?? 0),
+        items: lineItemsForTracking(fresh.items),
+      })
 
       if (isMollie(provider)) {
         // Always a new Mollie payment. Reusing the session's checkout_url
