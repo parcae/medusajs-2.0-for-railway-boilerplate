@@ -72,6 +72,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
       text: "Verkoelend: voert warmte en vocht sneller af dan katoen",
     },
     leadImage: "model",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_auto,h_1750,w_1400/f_auto/q_auto/v1796935279/bamboofirst/ads/scenes/koel.jpg",
   },
   fris: {
     key: "fris",
@@ -117,6 +119,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Bamboe groeit snel en heeft weinig water nodig. Gemengd met biologisch katoen, in een shirt dat lang meegaat.",
     highlight: { icon: "leaf", text: "Bamboe groeit snel met weinig water" },
     leadImage: "packshot",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_auto,h_1750,w_1400/f_auto/q_auto/v1796935278/bamboofirst/ads/scenes/duurzaam.jpg",
   },
 }
 
