@@ -39,6 +39,9 @@ export type AdAngle = {
   highlight: { icon: AngleIcon; text: string }
   // Which photo leads: the model for a feeling, the packshot for the product.
   leadImage: "model" | "packshot"
+  // The scene from the ad itself, shown first in the gallery so the page opens
+  // on the picture the visitor just tapped. Without it, leadImage decides.
+  image?: string
   // Pack preselected in the buy box; without it the shop default (2-pack).
   pack?: string
   // A line under the headline that disappears by itself after `until`.
@@ -56,6 +59,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
       text: "Isolerend: houdt een warme luchtlaag vast, ideaal onder een trui",
     },
     leadImage: "model",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_auto,h_1750,w_1400/f_auto/q_auto/v1796934421/bamboofirst/ads/scenes/warm.jpg",
   },
   koel: {
     key: "koel",
@@ -75,6 +80,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Bamboe neemt vocht snel op en laat het weer verdampen, en remt geurvormende bacteriën.",
     highlight: { icon: "drop", text: "Neemt vocht snel op en remt geurtjes" },
     leadImage: "model",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_auto,h_1750,w_1400/f_auto/q_auto/v1796934450/bamboofirst/ads/scenes/fris.jpg",
   },
   zacht: {
     key: "zacht",
@@ -83,6 +90,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "De gladde, ronde bamboevezel voelt zijdezacht op je huid. Eén keer dragen en je wilt niet meer terug.",
     highlight: { icon: "feather", text: "Zijdezacht: gladder dan katoen" },
     leadImage: "model",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_auto,h_1750,w_1400/f_auto/q_auto/v1796934473/bamboofirst/ads/scenes/zacht.jpg",
   },
   cadeau: {
     key: "cadeau",
@@ -91,6 +100,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Zijdezacht, fris en warm in de winter. Het witte shirt waar hij niet meer zonder wil.",
     highlight: { icon: "skin", text: "Een cadeau dat hij elke dag gebruikt" },
     leadImage: "packshot",
+    image:
+      "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,g_south,h_1750,w_1400/f_auto/q_auto/v1796934493/bamboofirst/ads/scenes/cadeau.jpg",
     pack: "2-pack",
     // Last order day for delivery before Christmas. Check against the carrier
     // cut-off every year; the line hides itself the moment this passes.

@@ -27,12 +27,22 @@ type ProductTemplateProps = {
   angle?: AdAngle
 }
 
-// An angle that sells a feeling leads with a model photo; the packshot then
-// moves to second place. Photos from bamboofirst/model-* in the image library.
+// Through an ad, the gallery opens on the ad's own scene when the angle has
+// one. Otherwise an angle that sells a feeling leads with a model photo and the
+// packshot moves to second place (photos from bamboofirst/model-*).
 const orderImages = (
   images: HttpTypes.StoreProductImage[],
   angle?: AdAngle
 ) => {
+  if (angle?.image) {
+    const scene = {
+      id: `angle-${angle.key}`,
+      url: angle.image,
+      rank: -1,
+      metadata: { alt: angle.headline },
+    } as HttpTypes.StoreProductImage
+    return [scene, ...images]
+  }
   if (angle?.leadImage !== "model") {
     return images
   }
