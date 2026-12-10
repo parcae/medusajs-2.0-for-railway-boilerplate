@@ -1,6 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { notFound } from "next/navigation"
 import { NextRequest, NextResponse } from "next/server"
+import { isAdAngle } from "@lib/util/ad-angles"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
@@ -146,9 +147,26 @@ export async function middleware(request: NextRequest) {
 
   // check if one of the country codes is in the url
   if (urlHasCountryCode && (!cartId || cartIdCookie)) {
-    const response = NextResponse.next({
-      request: { headers: request.headers },
-    })
+    // A Meta ad links to /{country}/products/{handle}?h={angle}. Serve the
+    // cached angle variant of the page under the same URL, so the visitor
+    // keeps seeing the link they clicked (with its utm tags) and the headline
+    // matching the ad is in the first HTML. See lib/util/ad-angles.ts.
+    const angle = searchParams.get("h")
+    const productPath = request.nextUrl.pathname.match(
+      /^\/[^/]+\/products\/[^/.]+\/?$/
+    )
+    const response =
+      productPath && isAdAngle(angle)
+        ? NextResponse.rewrite(
+            new URL(
+              `${request.nextUrl.pathname.replace(/\/$/, "")}/h/${angle}${request.nextUrl.search}`,
+              request.url
+            ),
+            { request: { headers: request.headers } }
+          )
+        : NextResponse.next({
+            request: { headers: request.headers },
+          })
 
     if (!cacheIdCookie) {
       response.cookies.set(

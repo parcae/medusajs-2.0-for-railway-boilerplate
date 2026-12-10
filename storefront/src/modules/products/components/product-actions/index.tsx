@@ -38,6 +38,8 @@ type ProductActionsProps = {
   // switcher, which are server components and so come in from the page.
   highlights?: React.ReactNode
   modelSwitcher?: React.ReactNode
+  // The pack to open on, from the ad angle; otherwise DEFAULT_PACK.
+  preferredPack?: string
 }
 
 const optionsAsKeymap = (variantOptions: any) => {
@@ -75,7 +77,8 @@ const packOf = (v: HttpTypes.StoreProductVariant) =>
 
 const defaultVariant = (
   variants: HttpTypes.StoreProductVariant[],
-  rememberedSize?: string | null
+  rememberedSize?: string | null,
+  preferredPack: string = DEFAULT_PACK
 ) => {
   const bySize = [...variants].sort(
     (a, b) => sizeRank(sizeOf(a)) - sizeRank(sizeOf(b))
@@ -83,7 +86,7 @@ const defaultVariant = (
   const inStock = bySize.filter(variantInStock)
   const packRank = (v: HttpTypes.StoreProductVariant) => {
     const pack = packOf(v)
-    return !pack ? 0 : pack === DEFAULT_PACK ? 0 : pack === "1 shirt" ? 1 : 2
+    return !pack ? 0 : pack === preferredPack ? 0 : pack === "1 shirt" ? 1 : 2
   }
   const pick = (size?: string | null) =>
     size
@@ -123,6 +126,7 @@ export default function ProductActions({
   disabled,
   highlights,
   modelSwitcher,
+  preferredPack,
 }: ProductActionsProps) {
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
@@ -143,9 +147,9 @@ export default function ProductActions({
     const variantId = new URLSearchParams(window.location.search).get("v_id")
     const variant =
       variants.find((v) => v.id === variantId) ??
-      defaultVariant(variants, readSize())
+      defaultVariant(variants, readSize(), preferredPack)
     setOptions(optionsAsKeymap(variant?.options) ?? {})
-  }, [product.variants])
+  }, [product.variants, preferredPack])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {

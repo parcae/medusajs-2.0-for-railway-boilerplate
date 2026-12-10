@@ -1,21 +1,11 @@
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
 
-import ProductTemplate from "@modules/products/templates"
-import { getRegion, listRegions } from "@lib/data/regions"
-import { getProductByHandle, getProductsList } from "@lib/data/products"
-import { getBaseURL, getStoreName } from "@lib/util/env"
+import { listRegions } from "@lib/data/regions"
+import { getProductsList } from "@lib/data/products"
 import {
-  buildProductStructuredData,
-  toJsonLd,
-} from "@lib/util/product-structured-data"
-
-/**
- * Absolute, because JSON-LD and the Markdown alternate are read by machines
- * that never resolve a relative URL against the page.
- */
-const productUrl = (countryCode: string, handle: string) =>
-  `${getBaseURL().replace(/\/+$/, "")}/${countryCode}/products/${handle}`
+  productMetadata,
+  renderProductPage,
+} from "@modules/products/templates/product-page"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -58,63 +48,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle, countryCode } = await params
-  const region = await getRegion(countryCode)
-
-  if (!region) {
-    notFound()
-  }
-
-  const product = await getProductByHandle(handle, region.id)
-
-  if (!product) {
-    notFound()
-  }
-
-  return {
-    title: `${product.title} | ${getStoreName()}`,
-    description: `${product.title}`,
-    openGraph: {
-      title: `${product.title} | ${getStoreName()}`,
-      description: `${product.title}`,
-      images: product.thumbnail ? [product.thumbnail] : [],
-    },
-    // The same product as Markdown, see products/[handle]/markdown.
-    alternates: {
-      types: { "text/markdown": `${productUrl(countryCode, handle)}.md` },
-    },
-  }
+  return productMetadata(countryCode, handle)
 }
 
 export default async function ProductPage({ params }: Props) {
   const { handle, countryCode } = await params
-  const region = await getRegion(countryCode)
-
-  if (!region) {
-    notFound()
-  }
-
-  const pricedProduct = await getProductByHandle(handle, region.id)
-  if (!pricedProduct) {
-    notFound()
-  }
-
-  const structuredData = buildProductStructuredData({
-    product: pricedProduct,
-    region,
-    productUrl: productUrl(countryCode, handle),
-  })
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
-      />
-      <ProductTemplate
-        product={pricedProduct}
-        region={region}
-        countryCode={countryCode}
-      />
-    </>
-  )
+  return renderProductPage(countryCode, handle)
 }

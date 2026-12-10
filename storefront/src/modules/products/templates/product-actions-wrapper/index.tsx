@@ -10,11 +10,13 @@ export default async function ProductActionsWrapper({
   region,
   highlights,
   modelSwitcher,
+  preferredPack,
 }: {
   id: string
   region: HttpTypes.StoreRegion
   highlights?: React.ReactNode
   modelSwitcher?: React.ReactNode
+  preferredPack?: string
 }) {
   const [product] = await getProductsById({
     ids: [id],
@@ -31,6 +33,7 @@ export default async function ProductActionsWrapper({
       region={region}
       highlights={highlights}
       modelSwitcher={modelSwitcher}
+      preferredPack={preferredPack}
     />
   )
 }
