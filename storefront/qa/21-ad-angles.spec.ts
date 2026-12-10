@@ -1,0 +1,54 @@
+import { test, expect, Page } from "@playwright/test"
+import { url } from "./helpers"
+
+/**
+ * Ad angles (src/lib/util/ad-angles.ts): a Meta ad links to a product page
+ * with ?h=<angle>, and the middleware serves the cached angle variant under
+ * that same URL. Checks that the headline is in the server HTML (no flash
+ * after load), that the visitor's URL with its utm tags is kept, that unknown
+ * values change nothing, and that search engines are pointed at the plain page.
+ *
+ * Read-only: it creates nothing.
+ */
+
+const firstProductPath = async (page: Page) => {
+  await page.goto(url("store"))
+  const href = await page
+    .locator('a[href*="/products/"]')
+    .first()
+    .getAttribute("href")
+  expect(href, "a product link on the store page").toBeTruthy()
+  return new URL(href!, page.url()).pathname
+}
+
+test.describe("ad angles", () => {
+  test("?h=warm shows the angle headline from the server", async ({
+    page,
+    request,
+  }) => {
+    const path = await firstProductPath(page)
+    const link = `${path}?h=warm&utm_source=meta&utm_content=warm_v1`
+
+    const html = await (await request.get(link)).text()
+    expect(html).toContain('data-angle="warm"')
+    expect(html).toMatch(/rel="canonical" href="[^"]*\/products\/[^"?/]+"/)
+
+    await page.goto(link)
+    await expect(page.getByTestId("angle-hero")).toBeVisible()
+    await expect(page.getByTestId("product-title")).toBeVisible()
+    // The rewrite is invisible: the shopper keeps the link from the ad.
+    expect(page.url()).toContain("?h=warm")
+    expect(page.url()).toContain("utm_content=warm_v1")
+  })
+
+  test("an unknown or missing angle shows the plain page", async ({ page }) => {
+    const path = await firstProductPath(page)
+
+    await page.goto(`${path}?h=%3Cscript%3E`)
+    await expect(page.getByTestId("product-title")).toBeVisible()
+    await expect(page.getByTestId("angle-hero")).toHaveCount(0)
+
+    await page.goto(path)
+    await expect(page.getByTestId("angle-hero")).toHaveCount(0)
+  })
+})

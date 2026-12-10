@@ -15,12 +15,31 @@ import WhyBamboo from "@modules/home/components/why-bamboo"
 import Faq from "@modules/home/components/faq"
 import { notFound } from "next/navigation"
 import ProductActionsWrapper from "./product-actions-wrapper"
+import AngleHero from "@modules/products/components/angle-hero"
+import { AdAngle } from "@lib/util/ad-angles"
 import { HttpTypes } from "@medusajs/types"
 
 type ProductTemplateProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   countryCode: string
+  // Set when the visitor came in through an ad with ?h=<angle>.
+  angle?: AdAngle
+}
+
+// An angle that sells a feeling leads with a model photo; the packshot then
+// moves to second place. Photos from bamboofirst/model-* in the image library.
+const orderImages = (
+  images: HttpTypes.StoreProductImage[],
+  angle?: AdAngle
+) => {
+  if (angle?.leadImage !== "model") {
+    return images
+  }
+  const lead = images.findIndex((i) => /\/model[^/]*\//.test(i.url ?? ""))
+  return lead > 0
+    ? [images[lead], ...images.filter((_, i) => i !== lead)]
+    : images
 }
 
 /**
@@ -34,20 +53,24 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   product,
   region,
   countryCode,
+  angle,
 }) => {
   if (!product || !product.id) {
     return notFound()
   }
 
+  const highlights = <ProductHighlights angle={angle} />
+
   return (
     <>
+      {angle && <AngleHero angle={angle} />}
       <div
         className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 large:gap-x-16 gap-y-6 pt-0 small:pt-8 pb-12"
         data-testid="product-container"
       >
         <div className="w-full small:col-start-1 small:row-start-1">
           <ImageGallery
-            images={product?.images || []}
+            images={orderImages(product?.images || [], angle)}
             productTitle={product?.title}
           />
         </div>
@@ -63,14 +86,16 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
                   disabled={true}
                   product={product}
                   region={region}
-                  highlights={<ProductHighlights />}
+                  highlights={highlights}
+                  preferredPack={angle?.pack}
                 />
               }
             >
               <ProductActionsWrapper
                 id={product.id}
                 region={region}
-                highlights={<ProductHighlights />}
+                highlights={highlights}
+                preferredPack={angle?.pack}
                 modelSwitcher={
                   <Suspense fallback={null}>
                     <ModelSwitcher product={product} countryCode={countryCode} />
