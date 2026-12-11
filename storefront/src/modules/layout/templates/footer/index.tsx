@@ -2,6 +2,7 @@ import Image from "next/image"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { getStoreName } from "@lib/util/env"
+import { SOCIAL_PROFILES } from "@lib/util/social"
 import CookieSettingsLink from "@modules/common/components/cookie-banner/settings-link"
 
 // The UCP checkout links an AI agent to the same four policy pages, see
@@ -53,6 +54,21 @@ export default async function Footer() {
             de winter, koel in de zomer. Stof gecertificeerd volgens OEKO-TEX®
             STANDARD 100.
           </p>
+          <ul className="flex items-center gap-x-3" aria-label="Volg ons">
+            {SOCIAL_PROFILES.map((profile) => (
+              <li key={profile.network}>
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  aria-label={`${getStoreName()} op ${profile.label}`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 hover:text-brand-300"
+                >
+                  <SocialIcon network={profile.network} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <FooterColumn title="Shop" links={SHOP_LINKS} />
@@ -128,3 +144,34 @@ const FooterColumn = ({
     </ul>
   </div>
 )
+
+// Simple outline glyphs, drawn here rather than taken from a brand kit, so
+// the footer needs no extra icon package.
+const SocialIcon = ({ network }: { network: "instagram" | "facebook" }) =>
+  network === "instagram" ? (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z" />
+    </svg>
+  )

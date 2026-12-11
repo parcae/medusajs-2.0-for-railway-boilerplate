@@ -1,6 +1,7 @@
 import { COMPANY } from "@modules/policies/templates"
 import { getBaseURL, getStoreName } from "./env"
 import { FREE_SHIPPING_FROM, HANDLING_DAYS, SHIPPING_TO } from "./packs"
+import { SOCIAL_PROFILES } from "./social"
 
 /**
  * schema.org data about the shop itself rather than one product: who sells,
@@ -79,11 +80,6 @@ export const buildShippingDetails = ({
       }
     })
 
-// The shop's public profiles, as full URLs. Assistants use `sameAs` to tie
-// the site to its social accounts. Left empty until the URLs are confirmed
-// rather than guessed.
-const SOCIAL_PROFILES: string[] = []
-
 /**
  * The shop as an OnlineStore (a kind of Organization), for the homepage. The
  * legal details are the ones the footer and the policy pages already show
@@ -114,7 +110,7 @@ export const buildOrganizationStructuredData = () => {
       addressCountry: "NL",
     },
     areaServed: countries,
-    ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
+    sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
     hasMerchantReturnPolicy: {
       ...MERCHANT_RETURN_POLICY,
       merchantReturnLink: `${base}/nl/returns`,
