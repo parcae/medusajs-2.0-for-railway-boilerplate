@@ -30,10 +30,19 @@ export const FREE_SHIPPING_FROM = 50
 // checkout asks for an address. These mirror the shipping options in the admin
 // (the same amounts sit in the FAQ, the product tabs and llms.txt), so change
 // them together. A country not listed here shows no shipping line.
-export const SHIPPING_TO: Record<string, { name: string; price: number }> = {
-  nl: { name: "Nederland", price: 4.95 },
-  be: { name: "België", price: 6.95 },
+//
+// `transitDays` is the delivery time after dispatch that /shipping promises,
+// and the product JSON-LD repeats it for Google. Change the page with it.
+export const SHIPPING_TO: Record<
+  string,
+  { name: string; price: number; transitDays: [number, number] }
+> = {
+  nl: { name: "Nederland", price: 4.95, transitDays: [1, 2] },
+  be: { name: "België", price: 6.95, transitDays: [2, 3] },
 }
+
+// In-stock orders leave within this many working days (/shipping).
+export const HANDLING_DAYS: [number, number] = [0, 1]
 
 export const isPackOption = (title?: string | null) =>
   (title ?? "").toLowerCase() === PACK_OPTION.toLowerCase()

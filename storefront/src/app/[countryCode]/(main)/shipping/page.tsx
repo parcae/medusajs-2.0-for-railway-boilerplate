@@ -43,6 +43,9 @@ export default function ShippingPage() {
         </p>
       </PolicySection>
 
+      {/* These times are also in SHIPPING_TO and HANDLING_DAYS
+          (lib/util/packs.ts), which the product JSON-LD reads. Change them
+          together. */}
       <PolicySection title="Wanneer je je bestelling krijgt">
         <p>
           Bestellingen die op voorraad zijn, versturen we binnen 1 werkdag

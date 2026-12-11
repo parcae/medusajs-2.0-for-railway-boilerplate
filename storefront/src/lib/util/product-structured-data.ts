@@ -2,17 +2,20 @@ import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { REVIEWS, REVIEW_SUMMARY } from "@lib/reviews"
 import { getStoreName } from "./env"
+import {
+  MERCHANT_RETURN_POLICY,
+  buildShippingDetails,
+} from "./store-structured-data"
 
 /**
  * schema.org Product data for a product page, as JSON-LD. Search engines and
  * AI assistants read price, stock and variants from it instead of guessing
- * from the rendered HTML. Taken from upstream's dtc-starter, with two things
- * left out:
+ * from the rendered HTML. Taken from upstream's dtc-starter.
  *
- * - `shippingDetails` and `hasMerchantReturnPolicy`. Upstream reads them from
- *   region metadata that its backend seeds. This template seeds no such
- *   values, and publishing a return window or a shipping rate the store owner
- *   never set would be a promise made in their name.
+ * Upstream reads `shippingDetails` and `hasMerchantReturnPolicy` from region
+ * metadata that its backend seeds. Here they come from the same constants the
+ * shipping and returns pages use (lib/util/store-structured-data.ts), so the
+ * markup never promises a rate or a return window the site does not state.
  */
 
 // The store sells its own shirts, so the brand is its own name, as in the
@@ -82,17 +85,31 @@ export const buildProductStructuredData = ({
     (product.options ?? []).map((option) => [option.id, option.title])
   )
 
-  const buildOffer = (variant: HttpTypes.StoreProductVariant, url: string) => ({
-    "@type": "Offer",
-    url,
-    sku: variant.sku || undefined,
-    price: variant.calculated_price!.calculated_amount!.toFixed(2),
-    priceCurrency: currency,
-    availability: isVariantInStock(variant)
-      ? SCHEMA_IN_STOCK
-      : SCHEMA_OUT_OF_STOCK,
-    itemCondition: "https://schema.org/NewCondition",
-  })
+  const regionCountries = (region.countries ?? [])
+    .map((country) => country.iso_2)
+    .filter((code): code is string => Boolean(code))
+
+  const buildOffer = (variant: HttpTypes.StoreProductVariant, url: string) => {
+    const price = variant.calculated_price!.calculated_amount!
+    const shippingDetails = buildShippingDetails({
+      price,
+      currency,
+      regionCountries,
+    })
+    return {
+      "@type": "Offer",
+      url,
+      sku: variant.sku || undefined,
+      price: price.toFixed(2),
+      priceCurrency: currency,
+      availability: isVariantInStock(variant)
+        ? SCHEMA_IN_STOCK
+        : SCHEMA_OUT_OF_STOCK,
+      itemCondition: "https://schema.org/NewCondition",
+      shippingDetails: shippingDetails.length ? shippingDetails : undefined,
+      hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+    }
+  }
 
   const variants = getPricedVariants(product)
 

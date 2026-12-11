@@ -12,6 +12,8 @@ import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { getStoreName } from "@lib/util/env"
+import { buildOrganizationStructuredData } from "@lib/util/store-structured-data"
+import { toJsonLd } from "@lib/util/product-structured-data"
 
 export const metadata: Metadata = {
   title: `${getStoreName()} | Bamboe T-shirts voor heren`,
@@ -54,6 +56,14 @@ export default async function Home({
 
   return (
     <>
+      {/* Who sells here, with the return policy, for search engines and AI
+          assistants. See lib/util/store-structured-data.ts. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLd(buildOrganizationStructuredData()),
+        }}
+      />
       <BrandHero
         image={products[0]?.thumbnail}
         fromPrice={cheapest?.calculated_price}
