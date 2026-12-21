@@ -1,5 +1,6 @@
 "use client"
 
+import { paymentMethodsText } from "@lib/util/payment-methods"
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -576,7 +577,7 @@ export default function OnePageCheckout({
               <div className="rounded-lg border border-brand-700 bg-brand-50/70 p-4 flex flex-col gap-y-3">
                 <span className="flex items-center gap-x-3 font-medium">
                   <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                  iDEAL, Bancontact en meer
+                  {paymentMethodsText(shipping.country_code)} en meer
                 </span>
                 <p className="text-sm text-brand-800/80">
                   Na het klikken op Nu betalen kies je je bank of betaalmethode

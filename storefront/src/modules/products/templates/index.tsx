@@ -125,7 +125,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         </Suspense>
       </div>
 
-      <Faq />
+      <Faq countryCode={countryCode} />
     </>
   )
 }

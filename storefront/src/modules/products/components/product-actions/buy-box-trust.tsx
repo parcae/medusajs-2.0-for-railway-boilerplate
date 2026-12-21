@@ -1,4 +1,5 @@
 import { Icon } from "@modules/home/components/why-bamboo/icons"
+import { PaymentMethodBadges } from "@modules/common/components/payment-methods"
 
 /**
  * The reassurance right under the add to cart button, where the doubt is.
@@ -22,14 +23,7 @@ export default function BuyBoxTrust() {
         </TrustItem>
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        {["iDEAL", "Bancontact"].map((m) => (
-          <span
-            key={m}
-            className="rounded-md border border-brand-200 bg-white px-2.5 py-1 text-xs font-semibold text-brand-800"
-          >
-            {m}
-          </span>
-        ))}
+        <PaymentMethodBadges className="rounded-md border border-brand-200 bg-white px-2.5 py-1 text-xs font-semibold text-brand-800" />
       </div>
     </div>
   )

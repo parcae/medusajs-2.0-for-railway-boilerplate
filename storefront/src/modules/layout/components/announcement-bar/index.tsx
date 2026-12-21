@@ -1,4 +1,5 @@
 import { seasonalCopy } from "@lib/util/season"
+import { PaymentMethodsText } from "@modules/common/components/payment-methods"
 
 /**
  * The thin bar above the header. Only facts the store can stand behind go
@@ -9,7 +10,9 @@ import { seasonalCopy } from "@lib/util/season"
 export default function AnnouncementBar() {
   const MESSAGES = [
     "Gratis verzending vanaf € 50 · voordeelpacks van 2 en 4 shirts",
-    "Veilig betalen met iDEAL en Bancontact",
+    <>
+      Veilig betalen met <PaymentMethodsText />
+    </>,
     seasonalCopy().announcement,
   ]
   return (
@@ -17,7 +20,7 @@ export default function AnnouncementBar() {
       <div className="content-container flex items-center justify-center small:justify-between h-8 gap-x-6">
         {MESSAGES.map((message, i) => (
           <span
-            key={message}
+            key={i}
             className={i === 0 ? "font-medium" : "hidden small:inline"}
           >
             {message}
