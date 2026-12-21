@@ -250,7 +250,7 @@ test.describe("Password reset", () => {
   test("a reset link with no token explains itself", async ({ page }) => {
     await page.goto(url("reset-password"))
 
-    await expect(page.getByText(/this link is incomplete/i)).toBeVisible()
+    await expect(page.getByText(/deze link is onvolledig/i)).toBeVisible()
     await expect(page.getByTestId("reset-password-page")).toHaveCount(0)
   })
 
@@ -269,7 +269,7 @@ test.describe("Password reset", () => {
 
     await expect(
       page.getByTestId("reset-password-error-message")
-    ).toContainText(/no longer valid/i)
+    ).toContainText(/niet meer geldig/i)
   })
 
   test("mismatched passwords are refused before anything is sent", async ({
@@ -285,6 +285,6 @@ test.describe("Password reset", () => {
 
     await expect(
       page.getByTestId("reset-password-error-message")
-    ).toContainText(/do not match/i)
+    ).toContainText(/komen niet overeen/i)
   })
 })

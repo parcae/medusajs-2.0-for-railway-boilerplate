@@ -42,6 +42,27 @@ export const updateCustomer = cache(async function (
   return updateRes
 })
 
+/**
+ * Puts Medusa's two everyday auth errors into Dutch.
+ *
+ * Medusa answers in English, and a shopper who mistypes a password would
+ * otherwise read "Error: Invalid email or password" on a Dutch page. Anything
+ * else is passed through as is, so an unexpected failure stays diagnosable.
+ */
+function authErrorMessage(error: any): string {
+  const message = String(error?.message ?? error)
+
+  if (/invalid email or password/i.test(message)) {
+    return "Onjuist e-mailadres of wachtwoord."
+  }
+
+  if (/already exists/i.test(message)) {
+    return "Er bestaat al een account met dit e-mailadres. Log in of vraag een nieuw wachtwoord aan."
+  }
+
+  return error.toString()
+}
+
 export async function signup(_currentState: unknown, formData: FormData) {
   const password = formData.get("password") as string
   const customerForm = {
@@ -74,7 +95,7 @@ export async function signup(_currentState: unknown, formData: FormData) {
       // emailpass always returns a token string. The other shapes in the union
       // are OAuth redirect, MFA challenge and pending email verification, none
       // of which this storefront implements.
-      return "Account created, but automatic sign-in is not available. Please sign in."
+      return "Je account is aangemaakt, maar automatisch inloggen lukte niet. Log in met je nieuwe wachtwoord."
     }
 
     await setAuthToken(loginToken)
@@ -85,7 +106,7 @@ export async function signup(_currentState: unknown, formData: FormData) {
 
     return createdCustomer
   } catch (error: any) {
-    return error.toString()
+    return authErrorMessage(error)
   }
 }
 
@@ -101,13 +122,13 @@ export async function login(_currentState: unknown, formData: FormData) {
 
     if (typeof token !== "string") {
       // See the note in signup: only the string form is supported here.
-      return "This account requires a sign-in step that is not supported here."
+      return "Dit account vraagt een inlogstap die hier niet wordt ondersteund."
     }
 
     await setAuthToken(token)
     await revalidateCacheTag("customers")
   } catch (error: any) {
-    return error.toString()
+    return authErrorMessage(error)
   }
 
   try {
@@ -153,7 +174,7 @@ export async function requestPasswordReset(
   const email = (formData.get("email") as string)?.trim()
 
   if (!email) {
-    return { success: false, error: "Enter the email address on your account." }
+    return { success: false, error: "Vul het e-mailadres van je account in." }
   }
 
   try {
@@ -185,16 +206,16 @@ export async function resetPassword(
   if (!token) {
     return {
       success: false,
-      error: "This reset link is missing its token. Request a new one.",
+      error: "Deze link is onvolledig. Vraag een nieuwe aan.",
     }
   }
 
   if (!password || password.length < 8) {
-    return { success: false, error: "Use a password of at least 8 characters." }
+    return { success: false, error: "Kies een wachtwoord van minstens 8 tekens." }
   }
 
   if (password !== confirmPassword) {
-    return { success: false, error: "The two passwords do not match." }
+    return { success: false, error: "De twee wachtwoorden komen niet overeen." }
   }
 
   try {
@@ -211,7 +232,7 @@ export async function resetPassword(
     return {
       success: false,
       error:
-        "This reset link is no longer valid. It can only be used once and expires after 15 minutes. Request a new one below.",
+        "Deze link is niet meer geldig. Hij werkt één keer en verloopt na 15 minuten. Vraag hieronder een nieuwe aan.",
     }
   }
 }

@@ -5,7 +5,7 @@ import { getStoreName } from "@lib/util/env"
 
 export const metadata: Metadata = {
   title: "Inloggen",
-  description: `Sign in to your ${getStoreName()} account.`,
+  description: `Log in op je ${getStoreName()} account.`,
 }
 
 export default function Login() {
