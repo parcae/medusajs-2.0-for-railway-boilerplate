@@ -13,8 +13,8 @@ import { getStoreName } from "@lib/util/env"
  * in their own region rather than one the backend guessed.
  */
 export const metadata: Metadata = {
-  title: `Reset password | ${getStoreName()}`,
-  description: "Set a new password for your account.",
+  title: `Wachtwoord herstellen | ${getStoreName()}`,
+  description: "Stel een nieuw wachtwoord in voor je account.",
   // A reset link is single use and personal. Nothing here should be indexed,
   // and robots.txt cannot express this since the path carries a query string.
   robots: { index: false, follow: false },
@@ -42,15 +42,15 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
       <div className="w-full flex justify-start px-8 py-8">
         <div className="max-w-sm w-full flex flex-col items-center">
           <h1 className="text-large-semi uppercase mb-6">
-            This link is incomplete
+            Deze link is onvolledig
           </h1>
           <p className="text-center text-base-regular text-ui-fg-base mb-8">
-            The reset link is missing its token, which usually means the address
-            was copied by hand and part of it was left behind. Ask for a new
-            link and open it directly from the email.
+            Er ontbreekt een deel van de link. Meestal komt dat doordat het adres
+            met de hand is gekopieerd. Vraag een nieuwe link aan en open die
+            direct vanuit de e-mail.
           </p>
           <LocalizedClientLink href="/account" className="underline">
-            Back to sign in
+            Terug naar inloggen
           </LocalizedClientLink>
         </div>
       </div>

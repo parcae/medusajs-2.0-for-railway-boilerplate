@@ -20,23 +20,23 @@ const Login = ({ setCurrentView }: Props) => {
       className="max-w-sm w-full flex flex-col items-center"
       data-testid="login-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
+      <h1 className="text-large-semi uppercase mb-6">Welkom terug</h1>
       <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        Sign in to access an enhanced shopping experience.
+        Log in om je bestellingen, adressen en gegevens te bekijken.
       </p>
       <form className="w-full" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input
-            label="Email"
+            label="E-mailadres"
             name="email"
             type="email"
-            title="Enter a valid email address."
+            title="Vul een geldig e-mailadres in."
             autoComplete="email"
             required
             data-testid="email-input"
           />
           <Input
-            label="Password"
+            label="Wachtwoord"
             name="password"
             type="password"
             autoComplete="current-password"
@@ -46,7 +46,7 @@ const Login = ({ setCurrentView }: Props) => {
         </div>
         <ErrorMessage error={message} data-testid="login-error-message" />
         <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
-          Sign in
+          Inloggen
         </SubmitButton>
       </form>
       <button
@@ -54,16 +54,16 @@ const Login = ({ setCurrentView }: Props) => {
         className="underline text-small-regular mt-4"
         data-testid="forgot-password-button"
       >
-        Forgot your password?
+        Wachtwoord vergeten?
       </button>
       <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Not a member?{" "}
+        Nog geen account?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
           className="underline"
           data-testid="register-button"
         >
-          Join us
+          Maak er een aan
         </button>
         .
       </span>
