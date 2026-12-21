@@ -85,7 +85,7 @@ export const mollieSessionData = (
 // The methods each country's shoppers look for first, in that order. The rest
 // follow in the order Mollie gives them.
 const PREFERRED_METHODS: Record<string, string[]> = {
-  be: ["bancontact", "paypal", "kbc", "belfius"],
+  be: ["bancontact", "paypal", "creditcard", "kbc", "belfius"],
   nl: ["ideal", "paypal", "creditcard"],
 }
 
