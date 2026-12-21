@@ -85,14 +85,16 @@ export const mollieSessionData = (
 // The methods each country's shoppers look for first, in that order. The rest
 // follow in the order Mollie gives them.
 const PREFERRED_METHODS: Record<string, string[]> = {
-  be: ["bancontact", "paypal", "kbc", "belfius", "ideal"],
+  be: ["bancontact", "paypal", "kbc", "belfius"],
   nl: ["ideal", "paypal", "creditcard"],
 }
 
 // Methods that only work with a bank account in one country. Mollie lists
 // them for every billing country (Bancontact came up in Dutch checkouts), so
-// they are offered only when the delivery country is theirs.
+// they are offered only when the delivery country is theirs. iDEAL (Wero in
+// Mollie) needs a Dutch bank account, so it is NL only.
 const COUNTRY_ONLY_METHODS: Record<string, string> = {
+  ideal: "nl",
   bancontact: "be",
   kbc: "be",
   belfius: "be",
