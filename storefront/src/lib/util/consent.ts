@@ -33,10 +33,16 @@ export const trackersConfigured = () =>
 
 export function readConsent(): Consent | null {
   if (typeof document === "undefined") return null
-  const raw = document.cookie
-    .split("; ")
-    .find((c) => c.startsWith(`${CONSENT_COOKIE}=`))
-    ?.slice(CONSENT_COOKIE.length + 1)
+  return parseConsent(
+    document.cookie
+      .split("; ")
+      .find((c) => c.startsWith(`${CONSENT_COOKIE}=`))
+      ?.slice(CONSENT_COOKIE.length + 1)
+  )
+}
+
+/** The cookie's value as the browser or the server (lib/data/meta.ts) has it. */
+export function parseConsent(raw?: string | null): Consent | null {
   if (!raw) return null
   try {
     const parsed = JSON.parse(decodeURIComponent(raw))
