@@ -20,6 +20,8 @@ export const AD_ANGLES = [
   "zacht",
   "cadeau",
   "duurzaam",
+  "oekotex",
+  "4-pack",
 ] as const
 
 export type AdAngleKey = (typeof AD_ANGLES)[number]
@@ -106,6 +108,28 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Bamboe groeit snel en heeft weinig water nodig. Gemengd met biologisch katoen, in een shirt dat lang meegaat.",
     highlight: { icon: "leaf", text: "Bamboe groeit snel met weinig water" },
     leadImage: "packshot",
+  },
+  oekotex: {
+    key: "oekotex",
+    kicker: "Getest en gecertificeerd",
+    headline: "Getest volgens dezelfde strenge klasse als babykleding",
+    sub: "OEKO-TEX STANDARD 100, productklasse I (certificaat 26.HCN.64427). Je weet precies wat er in je shirt zit: 67% bamboeviscose, 28% biologisch katoen, 5% elastaan.",
+    highlight: {
+      icon: "skin",
+      text: "OEKO-TEX klasse I: de strengste klasse, die voor babyartikelen",
+    },
+    leadImage: "model",
+  },
+  // For ads that sell the stack of shirts for every day, so the buy box opens
+  // on the pack the ad named instead of the shop default.
+  "4-pack": {
+    key: "4-pack",
+    kicker: "Eén keer goed kopen",
+    headline: "Vier shirts. Klaar.",
+    sub: "Elke ochtend hetzelfde shirt, en elke ochtend voelt het goed. € 19,49 per shirt, gratis verzonden.",
+    highlight: { icon: "feather", text: "Zacht, valt mooi en blijft fris" },
+    leadImage: "packshot",
+    pack: "4-pack",
   },
 }
 
