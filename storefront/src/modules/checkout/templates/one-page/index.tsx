@@ -143,8 +143,15 @@ export default function OnePageCheckout({
         ),
     [cart.region]
   )
+  // The cart keeps the country of the last checkout it was opened in, even
+  // with no address filled in yet (the sync below writes it). One cart serves
+  // /nl and /be, so a shopper who opened the checkout on /nl and then on /be
+  // still got NL, with NL delivery and payment methods. Only an address the
+  // shopper actually entered beats the country in the url.
+  const enteredAddress =
+    cart.shipping_address?.address_1 || cart.shipping_address?.first_name
   const defaultCountry =
-    cart.shipping_address?.country_code ??
+    (enteredAddress ? cart.shipping_address?.country_code : null) ??
     (countries.includes(countryCode) ? countryCode : countries[0] ?? "nl")
 
   const [email, setEmail] = useState(cart.email ?? customer?.email ?? "")
