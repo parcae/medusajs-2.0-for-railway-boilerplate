@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { url } from "./helpers"
+import { qaEnv, url } from "./helpers"
 
 /**
  * Canonical links (src/modules/layout/components/seo-links): every page a
@@ -45,5 +45,27 @@ test.describe("canonical links", () => {
   test("a page for one visitor has none", async ({ request }) => {
     const html = await (await request.get(url("cart"))).text()
     expect(canonicals(html)).toEqual([])
+  })
+
+  test("www answers with a permanent redirect to the plain host", async ({
+    request,
+  }) => {
+    const base = new URL(qaEnv.baseURL)
+    test.skip(base.hostname.startsWith("www."), "the shop itself is on www")
+
+    // Plain http locally, where www.localhost need not resolve, so the name
+    // goes in the Host header. A deployed store is asked at its real www.
+    const local = base.hostname === "localhost"
+    const origin = local ? base.origin : `${base.protocol}//www.${base.host}`
+    const headers = local ? { host: `www.${base.host}` } : undefined
+
+    for (const path of [url("store?sortBy=price_asc&utm_source=qa"), "/sitemap.xml"]) {
+      const response = await request.get(`${origin}${path}`, {
+        headers,
+        maxRedirects: 0,
+      })
+      expect(response.status(), path).toBe(308)
+      expect(response.headers()["location"], path).toBe(`${base.origin}${path}`)
+    }
   })
 })

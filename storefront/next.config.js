@@ -37,10 +37,49 @@ const remotePattern = (value) => {
 }
 
 /**
+ * Sends www.{shop} to {shop}, with the same path and query string.
+ *
+ * Railway serves both names when both are added as custom domains, so without
+ * this the whole shop exists twice, and a cart started on one name is empty on
+ * the other because cookies belong to a host. It is here rather than in
+ * src/middleware.ts because that skips /sitemap.xml, /feeds/ and the like.
+ *
+ * Read from NEXT_PUBLIC_BASE_URL at build time. No redirect without it, or for
+ * a shop whose own address starts with www.
+ */
+const wwwRedirects = () => {
+  let base
+  try {
+    base = new URL(process.env.NEXT_PUBLIC_BASE_URL)
+  } catch {
+    return []
+  }
+  if (base.hostname.startsWith("www.")) return []
+
+  return [
+    {
+      source: "/:path*",
+      // The value is a regular expression, hence the escaped dots.
+      has: [
+        {
+          type: "host",
+          value: `www.${base.hostname}`.replace(/\./g, "\\."),
+        },
+      ],
+      destination: `${base.origin}/:path*`,
+      permanent: true,
+    },
+  ]
+}
+
+/**
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return wwwRedirects()
+  },
   async headers() {
     return [
       // Tells an AI agent that lands on any page where the store's UCP profile
