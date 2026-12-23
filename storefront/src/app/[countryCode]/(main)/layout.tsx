@@ -5,7 +5,7 @@ import Nav from "@modules/layout/templates/nav"
 import { getBaseURL } from "@lib/util/env"
 import { defaultCountryCode } from "@lib/data/catalogue"
 import { listRegions } from "@lib/data/regions"
-import HreflangLinks from "@modules/layout/components/hreflang-links"
+import SeoLinks from "@modules/layout/components/seo-links"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -33,7 +33,7 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
   return (
     <>
       {defaultCountry && (
-        <HreflangLinks
+        <SeoLinks
           countries={countries}
           defaultCountry={defaultCountry}
           baseUrl={getBaseURL().replace(/\/+$/, "")}
