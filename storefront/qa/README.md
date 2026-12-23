@@ -143,7 +143,7 @@ pnpm build:next && npx next start -p 8000
 | `18-shipping-profiles` | a store with a second shipping profile: Medusa's per-profile rule, a mixed cart checked out with one delivery choice per profile; creates a profile, an option and a product, and removes them |
 | `19-ucp` | the shopper side of AI commerce: the `/.well-known/ucp` profile, the `/ucp/mcp` server's tools, a checkout built through it whose `continue_url` opens the cart (also when clicked on another site, which is what the cart cookie's `SameSite=lax` is for), a guest order paid on the store and then reported to the agent, `/buy` permalinks, product JSON-LD and Markdown, the placeholder policy pages |
 | `20-feeds` | the product feeds: the Google Merchant Center XML and the OpenAI CSV against the fields each spec requires, one row per variant in one currency, a feed link opening its variant at the feed's price, 404 for a country no region covers, and robots.txt leaving product pages and feeds to Google's and OpenAI's crawlers; read-only |
-| `22-canonical` | the canonical link: one page of each kind in the sitemap per country names itself, the query string is left out, and the cart has none; read-only |
+| `22-canonical` | the canonical link: one page of each kind in the sitemap per country names itself, the query string is left out, the cart has none, and www redirects to the plain host with path and query kept; read-only |
 
 The last four reach outside the storefront on purpose. An email, a charge or an
 object in a bucket cannot be observed from the browser, and that blind spot is
