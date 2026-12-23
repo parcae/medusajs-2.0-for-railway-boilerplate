@@ -4,6 +4,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { getStoreName } from "@lib/util/env"
 import { SOCIAL_PROFILES } from "@lib/util/social"
 import CookieSettingsLink from "@modules/common/components/cookie-banner/settings-link"
+import { PaymentMethodBadges } from "@modules/common/components/payment-methods"
 
 // The UCP checkout links an AI agent to the same four policy pages, see
 // src/modules/policies. Keep their paths.
@@ -106,12 +107,7 @@ export default async function Footer() {
           </span>
           <span className="flex items-center gap-x-2">
             Veilig betalen met
-            <span className="rounded bg-white/10 px-2 py-0.5 text-white/80">
-              iDEAL
-            </span>
-            <span className="rounded bg-white/10 px-2 py-0.5 text-white/80">
-              Bancontact
-            </span>
+            <PaymentMethodBadges className="rounded bg-white/10 px-2 py-0.5 text-white/80" />
           </span>
         </div>
       </div>

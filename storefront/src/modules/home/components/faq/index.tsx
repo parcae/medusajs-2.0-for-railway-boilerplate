@@ -1,9 +1,10 @@
 import { COMPOSITION, OEKO_TEX } from "@lib/util/origin"
+import { paymentMethodsText } from "@lib/util/payment-methods"
 
 // Questions shoppers (and AI assistants answering for them) ask before buying.
 // Every answer here is a fact the store stands behind; keep it that way, and
 // keep the JSON-LD below in sync, since it is built from the same list.
-const FAQ = [
+const faqFor = (countryCode?: string) => [
   {
     q: "Wat is het verschil tussen slim fit en regular fit?",
     a: "Slim fit is getailleerd en valt dicht bij het lichaam. Regular fit valt losser, met meer ruimte in de schouders en romp. Beide shirts vallen normaal: kies je gebruikelijke maat.",
@@ -42,7 +43,9 @@ const FAQ = [
   },
   {
     q: "Hoe kan ik betalen?",
-    a: "Je betaalt veilig via Mollie, onder andere met iDEAL en Bancontact.",
+    a: `Je betaalt veilig via Mollie, onder andere met ${paymentMethodsText(
+      countryCode
+    )}.`,
   },
   {
     q: "Kan ik mijn bestelling retourneren?",
@@ -50,7 +53,9 @@ const FAQ = [
   },
 ]
 
-export default function Faq() {
+// The payment answer names the methods for the country of the page.
+export default function Faq({ countryCode }: { countryCode?: string }) {
+  const FAQ = faqFor(countryCode)
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

@@ -99,7 +99,7 @@ export default async function Home({
       )}
 
       <WhyBamboo />
-      <Faq />
+      <Faq countryCode={countryCode} />
     </>
   )
 }

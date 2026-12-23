@@ -23,7 +23,7 @@ const ForgotPassword = ({ setCurrentView }: Props) => {
       className="max-w-sm w-full flex flex-col items-center"
       data-testid="forgot-password-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">Reset your password</h1>
+      <h1 className="text-large-semi uppercase mb-6">Wachtwoord vergeten</h1>
 
       {state.success ? (
         <>
@@ -37,29 +37,30 @@ const ForgotPassword = ({ setCurrentView }: Props) => {
             className="text-center text-base-regular text-ui-fg-base mb-8"
             data-testid="forgot-password-sent"
           >
-            If an account exists for that address, a link to set a new password
-            is on its way. It can be used once and expires in 15 minutes.
+            Als er een account bij dit e-mailadres hoort, sturen we je een link
+            om een nieuw wachtwoord in te stellen. De link werkt één keer en
+            verloopt na 15 minuten.
           </p>
           <button
             onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
             className="underline text-small-regular"
             data-testid="back-to-sign-in-button"
           >
-            Back to sign in
+            Terug naar inloggen
           </button>
         </>
       ) : (
         <>
           <p className="text-center text-base-regular text-ui-fg-base mb-8">
-            Enter the email address on your account and we will send you a link
-            to set a new password.
+            Vul het e-mailadres van je account in. We sturen je een link om een
+            nieuw wachtwoord in te stellen.
           </p>
           <form className="w-full" action={formAction}>
             <Input
-              label="Email"
+              label="E-mailadres"
               name="email"
               type="email"
-              title="Enter a valid email address."
+              title="Vul een geldig e-mailadres in."
               autoComplete="email"
               required
               data-testid="forgot-password-email-input"
@@ -72,17 +73,17 @@ const ForgotPassword = ({ setCurrentView }: Props) => {
               data-testid="send-reset-link-button"
               className="w-full mt-6"
             >
-              Send reset link
+              Verstuur link
             </SubmitButton>
           </form>
           <span className="text-center text-ui-fg-base text-small-regular mt-6">
-            Remembered it?{" "}
+            Weet je het weer?{" "}
             <button
               onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
               className="underline"
               data-testid="back-to-sign-in-button"
             >
-              Sign in
+              Log in
             </button>
             .
           </span>

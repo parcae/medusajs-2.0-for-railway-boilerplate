@@ -85,8 +85,19 @@ export const mollieSessionData = (
 // The methods each country's shoppers look for first, in that order. The rest
 // follow in the order Mollie gives them.
 const PREFERRED_METHODS: Record<string, string[]> = {
-  be: ["bancontact", "kbc", "belfius", "ideal"],
-  nl: ["ideal"],
+  be: ["bancontact", "paypal", "creditcard", "kbc", "belfius"],
+  nl: ["ideal", "paypal", "creditcard"],
+}
+
+// Methods that only work with a bank account in one country. Mollie lists
+// them for every billing country (Bancontact came up in Dutch checkouts), so
+// they are offered only when the delivery country is theirs. iDEAL (Wero in
+// Mollie) needs a Dutch bank account, so it is NL only.
+const COUNTRY_ONLY_METHODS: Record<string, string> = {
+  ideal: "nl",
+  bancontact: "be",
+  kbc: "be",
+  belfius: "be",
 }
 
 // Mollie's own names where they read oddly in a Dutch checkout: Mollie calls
@@ -95,19 +106,24 @@ const METHOD_LABELS: Record<string, string> = {
   creditcard: "Creditcard",
 }
 
-/** Mollie's methods with the ones a country's shoppers expect first. */
+/**
+ * Mollie's methods for the delivery country: other countries' local methods
+ * left out, and the ones that country's shoppers expect first.
+ */
 export const orderMollieMethods = <
   T extends { id: string; description: string }
 >(
   methods: T[],
   countryCode?: string | null
 ): T[] => {
-  const preferred = PREFERRED_METHODS[countryCode?.toLowerCase() ?? ""] ?? []
+  const country = countryCode?.toLowerCase() ?? ""
+  const preferred = PREFERRED_METHODS[country] ?? []
   const rank = (id: string) => {
     const i = preferred.indexOf(id)
     return i === -1 ? preferred.length : i
   }
   return methods
+    .filter((m) => (COUNTRY_ONLY_METHODS[m.id] ?? country) === country)
     .map((m, i) => ({ m, i }))
     .sort((a, b) => rank(a.m.id) - rank(b.m.id) || a.i - b.i)
     .map(({ m }) => ({ ...m, description: METHOD_LABELS[m.id] ?? m.description }))

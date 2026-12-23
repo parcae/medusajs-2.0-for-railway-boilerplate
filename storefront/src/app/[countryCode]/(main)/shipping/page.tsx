@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import { getStoreName } from "@lib/util/env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { FREE_SHIPPING_FROM, SHIPPING_TO, money } from "@lib/util/packs"
+import { paymentMethodsText } from "@lib/util/payment-methods"
 import {
   COMPANY,
   CompanyDetails,
@@ -19,7 +20,10 @@ export const metadata: Metadata = {
 // Amounts come from lib/util/packs.ts, which mirrors the shipping options in
 // the admin, so this page cannot drift from the checkout. The dispatch and
 // delivery times are the shop's own promise; change them here.
-export default function ShippingPage() {
+export default async function ShippingPage(props: {
+  params: Promise<{ countryCode: string }>
+}) {
+  const { countryCode } = await props.params
   return (
     <PolicyPage title="Verzending">
       <PolicySection title="Waar we naartoe verzenden">
@@ -64,8 +68,9 @@ export default function ShippingPage() {
 
       <PolicySection title="Betalen">
         <p>
-          Je betaalt veilig via Mollie, onder andere met iDEAL en Bancontact. De
-          betaalmethoden voor jouw land zie je in de checkout.
+          Je betaalt veilig via Mollie, onder andere met{" "}
+          {paymentMethodsText(countryCode)}. De betaalmethoden voor jouw land
+          zie je in de checkout.
         </p>
       </PolicySection>
 

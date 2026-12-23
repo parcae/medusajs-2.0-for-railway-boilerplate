@@ -4,6 +4,7 @@ import { Button } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { currentSeason, seasonalCopy } from "@lib/util/season"
 import { FREE_SHIPPING_FROM, PackPrice, money } from "@lib/util/packs"
+import { PaymentMethodsText } from "@modules/common/components/payment-methods"
 
 // Hero photo: the brand model in the white round-neck shirt, on the same warm
 // grey as the packshots. Hosted on Cloudinary (folder bamboofirst/model-v2);
@@ -75,7 +76,9 @@ export default function BrandHero({
             )}
             <li>Gratis verzending vanaf {money(FREE_SHIPPING_FROM)}</li>
             <li>Maten S t/m XXL</li>
-            <li>Betalen met iDEAL of Bancontact</li>
+            <li>
+              Betalen met <PaymentMethodsText joiner="of" />
+            </li>
           </ul>
         </div>
         <div className="order-1 small:order-2 small:col-span-5 relative aspect-[4/3] small:aspect-square w-full max-w-md mx-auto small:max-w-[520px] small:max-h-[520px] rounded-3xl overflow-hidden bg-brand-100">

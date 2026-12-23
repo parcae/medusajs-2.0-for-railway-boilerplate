@@ -1,5 +1,6 @@
 "use client"
 
+import { paymentMethodsText } from "@lib/util/payment-methods"
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -143,8 +144,15 @@ export default function OnePageCheckout({
         ),
     [cart.region]
   )
+  // The cart keeps the country of the last checkout it was opened in, even
+  // with no address filled in yet (the sync below writes it). One cart serves
+  // /nl and /be, so a shopper who opened the checkout on /nl and then on /be
+  // still got NL, with NL delivery and payment methods. Only an address the
+  // shopper actually entered beats the country in the url.
+  const enteredAddress =
+    cart.shipping_address?.address_1 || cart.shipping_address?.first_name
   const defaultCountry =
-    cart.shipping_address?.country_code ??
+    (enteredAddress ? cart.shipping_address?.country_code : null) ??
     (countries.includes(countryCode) ? countryCode : countries[0] ?? "nl")
 
   const [email, setEmail] = useState(cart.email ?? customer?.email ?? "")
@@ -586,7 +594,7 @@ export default function OnePageCheckout({
               <div className="rounded-lg border border-brand-700 bg-brand-50/70 p-4 flex flex-col gap-y-3">
                 <span className="flex items-center gap-x-3 font-medium">
                   <span className="w-4 h-4 rounded-full border-[5px] border-brand-700 bg-white" />
-                  iDEAL, Bancontact en meer
+                  {paymentMethodsText(shipping.country_code)} en meer
                 </span>
                 <p className="text-sm text-brand-800/80">
                   Na het klikken op Nu betalen kies je je bank of betaalmethode
