@@ -51,10 +51,10 @@ export async function productMetadata(
     // The same product as Markdown, see products/[handle]/markdown.
     alternates: {
       types: { "text/markdown": `${productUrl(countryCode, handle)}.md` },
-      // An angle variant is the same product page with another headline, so
-      // search engines index only the plain one.
-      ...(angle && { canonical: productUrl(countryCode, handle) }),
     },
+    // An angle variant is the same product page with another headline, so
+    // search engines index only the plain one. Its canonical, like that of
+    // every page, comes from modules/layout/components/seo-links.
     ...(angle && { robots: { index: false, follow: true } }),
   }
 }
