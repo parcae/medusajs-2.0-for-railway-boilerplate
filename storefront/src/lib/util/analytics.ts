@@ -64,14 +64,23 @@ export function trackEvent(
   let tries = 0
   const attempt = () => {
     const ready = (!wantGa || !!window.gtag) && (!wantPixel || !!window.fbq)
-    if (ready || tries++ >= 20) send(name, data)
+    if (ready || tries++ >= 20) send(name, data, wantPixel)
     else setTimeout(attempt, 250)
   }
   attempt()
 }
 
-function send(name: EventName, data: Parameters<typeof trackEvent>[1]) {
+function send(
+  name: EventName,
+  data: Parameters<typeof trackEvent>[1],
+  wantPixel: boolean
+) {
   const currency = data.currency.toUpperCase()
+  // One ID for the Pixel and the Conversions API, so Meta keeps one of the
+  // two copies. A purchase uses its order number, which the backend knows too.
+  const eventId = data.transactionId
+    ? `order-${data.transactionId}`
+    : `${name}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
   try {
     window.gtag?.("event", name, {
@@ -107,10 +116,33 @@ function send(name: EventName, data: Parameters<typeof trackEvent>[1]) {
         num_items: data.items.reduce((sum, item) => sum + item.quantity, 0),
       },
       // An event ID lets Meta drop a repeat, for example a reload of the
-      // order page, and match a server-side event later on.
-      data.transactionId ? { eventID: `order-${data.transactionId}` } : undefined
+      // order page, and match the server-side copy of the event.
+      { eventID: eventId }
     )
   } catch {}
+
+  // The server-side copy (src/app/api/meta-event), also when a blocker kept
+  // the Pixel from loading. The purchase is sent by the backend instead.
+  // keepalive lets it finish when the shopper leaves the page right away.
+  if (wantPixel && name !== "purchase") {
+    fetch("/api/meta-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        event_name: META_EVENT[name],
+        event_id: eventId,
+        url: window.location.href,
+        currency,
+        value: data.value,
+        items: data.items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+      }),
+    }).catch(() => {})
+  }
 }
 
 /** Cart and order lines in the shape trackEvent takes. The id is the variant

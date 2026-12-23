@@ -15,6 +15,7 @@ import {
 } from "@lib/data/cart"
 import { login } from "@lib/data/customer"
 import { checkoutEmailEntered, checkoutPaymentStarted } from "@lib/data/klaviyo"
+import { metaAttribution } from "@lib/data/meta"
 import { lineItemsForTracking, trackEvent } from "@lib/util/analytics"
 import {
   isManual,
@@ -322,12 +323,21 @@ export default function OnePageCheckout({
     setSubmitting(true)
     try {
       const shippingAddress = toMedusa(shipping)
+      // The Pixel cookies, IP and browser for the server-side Purchase event
+      // (backend/src/subscribers/order-placed-meta.ts), only with marketing
+      // consent. null clears what an earlier attempt saved, should the
+      // shopper have withdrawn consent since.
+      const metaCapi = await metaAttribution().catch(() => null)
       await updateCart({
         email: email.trim(),
         shipping_address: shippingAddress,
         billing_address: billingSame ? shippingAddress : toMedusa(billing),
         // Medusa copies the cart's metadata onto the order it creates.
-        metadata: { ...(cart.metadata ?? {}), marketing_opt_in: marketingOptIn },
+        metadata: {
+          ...(cart.metadata ?? {}),
+          marketing_opt_in: marketingOptIn,
+          meta_capi: metaCapi,
+        },
       })
 
       // Medusa may drop a delivery method when the address changes; put back
