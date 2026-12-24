@@ -63,6 +63,31 @@ test.describe("ad angles", () => {
     ).toBeChecked()
   })
 
+  test("the angles for under a shirt and for him open on their pack", async ({
+    page,
+  }) => {
+    const path = await firstProductPath(page)
+    for (const [angle, shirts] of [
+      ["overhemd", 2],
+      ["voor-hem", 4],
+    ] as const) {
+      await page.goto(`${path}?h=${angle}`)
+      await expect(page.getByTestId("angle-hero")).toHaveAttribute(
+        "data-angle",
+        angle
+      )
+      if ((await page.getByTestId("angle-pack").count()) === 0) {
+        continue
+      }
+      await expect(page.getByTestId("angle-pack")).toContainText(
+        `${shirts} shirts voor`
+      )
+      await expect(
+        page.getByRole("radio", { name: new RegExp(`${shirts} shirts`) }).first()
+      ).toBeChecked()
+    }
+  })
+
   test("switching neckline or fit keeps the angle and the chosen pack", async ({
     page,
   }) => {

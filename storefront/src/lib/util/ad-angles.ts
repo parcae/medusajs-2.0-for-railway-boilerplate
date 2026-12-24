@@ -21,6 +21,8 @@ export const AD_ANGLES = [
   "cadeau",
   "duurzaam",
   "4-pack",
+  "overhemd",
+  "voor-hem",
 ] as const
 
 export type AdAngleKey = (typeof AD_ANGLES)[number]
@@ -126,6 +128,32 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Elke ochtend hetzelfde shirt. Elke ochtend lekker.",
     highlight: { icon: "feather", text: "Zijdezacht: gladder dan katoen" },
     leadImage: "packshot",
+    pack: "4-pack",
+  },
+  // For the ad that puts the V-neck next to the round neck. The angle stays on
+  // when the visitor switches cut, so nothing here may say "this shirt" is a
+  // V-neck: the text has to hold on the round neck page too.
+  overhemd: {
+    key: "overhemd",
+    kicker: "Voor onder je overhemd",
+    headline: "Je ondershirt hoort niemand te zien.",
+    sub: "Een ronde hals piept bij een open boord vaak boven je overhemd uit. Een V-hals blijft uit beeld.",
+    highlight: {
+      icon: "feather",
+      text: "Zacht op je huid, de hele dag onder je overhemd",
+    },
+    leadImage: "packshot",
+    pack: "2-pack",
+  },
+  // For the partner who buys for him: not sure of his size, so the return
+  // period comes up front.
+  "voor-hem": {
+    key: "voor-hem",
+    kicker: "Voor hem",
+    headline: "Nieuwe shirts koopt hij zelf toch niet.",
+    sub: "Leg vier zachte witte bamboe shirts in zijn kast. Maat niet zeker? Kijk in een shirt dat hem goed past. Je hebt 14 dagen bedenktijd.",
+    highlight: { icon: "feather", text: "Zachter en gladder dan katoen" },
+    leadImage: "model",
     pack: "4-pack",
   },
 }
