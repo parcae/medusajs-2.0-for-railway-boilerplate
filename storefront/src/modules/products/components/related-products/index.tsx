@@ -1,16 +1,19 @@
 import Product from "../product-preview"
 import { getRegion } from "@lib/data/regions"
 import { getProductsList } from "@lib/data/products"
+import { AdAngle } from "@lib/util/ad-angles"
 import { HttpTypes } from "@medusajs/types"
 
 type RelatedProductsProps = {
   product: HttpTypes.StoreProduct
   countryCode: string
+  angle?: AdAngle
 }
 
 export default async function RelatedProducts({
   product,
   countryCode,
+  angle,
 }: RelatedProductsProps) {
   const region = await getRegion(countryCode)
 
@@ -58,7 +61,7 @@ export default async function RelatedProducts({
       <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-4 small:gap-x-6 gap-y-10">
         {products.map((product) => (
           <li key={product.id}>
-            {region && <Product region={region} product={product} />}
+            {region && <Product region={region} product={product} angle={angle} />}
           </li>
         ))}
       </ul>

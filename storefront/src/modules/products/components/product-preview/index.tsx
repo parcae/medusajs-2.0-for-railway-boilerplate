@@ -3,6 +3,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
 import { getProductsById } from "@lib/data/products"
+import { AdAngle, productPath } from "@lib/util/ad-angles"
 import { HttpTypes } from "@medusajs/types"
 import { isSizeOption, sortSizes } from "@lib/util/sizes"
 import { money, packPrices } from "@lib/util/packs"
@@ -11,10 +12,12 @@ export default async function ProductPreview({
   product,
   isFeatured,
   region,
+  angle,
 }: {
   product: HttpTypes.StoreProduct
   isFeatured?: boolean
   region: HttpTypes.StoreRegion
+  angle?: AdAngle
 }) {
   const [pricedProduct] = await getProductsById({
     ids: [product.id!],
@@ -42,7 +45,7 @@ export default async function ProductPreview({
 
   return (
     <LocalizedClientLink
-      href={`/products/${product.handle}`}
+      href={productPath(product.handle!, angle)}
       className="group block"
     >
       <div data-testid="product-wrapper" className="flex flex-col gap-y-3">
