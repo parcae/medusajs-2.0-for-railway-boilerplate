@@ -150,8 +150,8 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
   "voor-hem": {
     key: "voor-hem",
     kicker: "Voor hem",
-    headline: "Zijn witte shirts zijn echt op.",
-    sub: "Vervang ze in één keer door vier zachte bamboe shirts. Maat niet zeker? Kijk in een shirt dat hem goed past. Je hebt 14 dagen bedenktijd.",
+    headline: "Nieuwe shirts koopt hij zelf toch niet.",
+    sub: "Leg vier zachte witte bamboe shirts in zijn kast. Maat niet zeker? Kijk in een shirt dat hem goed past. Je hebt 14 dagen bedenktijd.",
     highlight: { icon: "feather", text: "Zachter en gladder dan katoen" },
     leadImage: "model",
     pack: "4-pack",
