@@ -41,6 +41,28 @@ test.describe("ad angles", () => {
     expect(page.url()).toContain("utm_content=warm_v1")
   })
 
+  test("?h=4-pack opens on the 4-pack, also in the server HTML", async ({
+    page,
+    request,
+  }) => {
+    const path = await firstProductPath(page)
+    const link = `${path}?h=4-pack`
+
+    const html = await (await request.get(link)).text()
+    test.skip(
+      !html.includes('data-testid="angle-pack"'),
+      "the first product has no 4-pack"
+    )
+    expect(html).toContain('data-angle="4-pack"')
+    expect(html).not.toContain(">Vanaf</span>")
+
+    await page.goto(link)
+    await expect(page.getByTestId("angle-pack")).toContainText("4 shirts voor")
+    await expect(
+      page.getByRole("radio", { name: /4 shirts/ }).first()
+    ).toBeChecked()
+  })
+
   test("an unknown or missing angle shows the plain page", async ({ page }) => {
     const path = await firstProductPath(page)
 

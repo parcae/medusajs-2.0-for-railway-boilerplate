@@ -128,7 +128,17 @@ export default function ProductActions({
   modelSwitcher,
   preferredPack,
 }: ProductActionsProps) {
-  const [options, setOptions] = useState<Record<string, string | undefined>>({})
+  // An ad that names a pack gets it selected in the server HTML too, so the
+  // price never opens on "Vanaf" the single shirt and then jumps. Only what
+  // the server can know: the effect below still applies ?v_id= and the size.
+  const [options, setOptions] = useState<Record<string, string | undefined>>(
+    () =>
+      preferredPack
+        ? optionsAsKeymap(
+            defaultVariant(product.variants ?? [], null, preferredPack)?.options
+          ) ?? {}
+        : {}
+  )
   const [isAdding, setIsAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const showBar = useBarVisibility()

@@ -20,6 +20,7 @@ export const AD_ANGLES = [
   "zacht",
   "cadeau",
   "duurzaam",
+  "4-pack",
 ] as const
 
 export type AdAngleKey = (typeof AD_ANGLES)[number]
@@ -39,7 +40,8 @@ export type AdAngle = {
   highlight: { icon: AngleIcon; text: string }
   // Which photo leads: the model for a feeling, the packshot for the product.
   leadImage: "model" | "packshot"
-  // Pack preselected in the buy box; without it the shop default (2-pack).
+  // Pack preselected in the buy box, with its price repeated under the
+  // headline; without it the shop default (2-pack) and no price line.
   pack?: string
   // A line under the headline that disappears by itself after `until`.
   deadline?: { until: string; text: string }
@@ -68,13 +70,21 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     },
     leadImage: "model",
   },
+  // For the ad that opens on the shirt the visitor has now: yellowed armpits
+  // and greyed white after ten washes. The page names that problem in the ad's
+  // words, but does not promise that this shirt stays white: there is no wash
+  // test to back that up. What it does claim is about moisture and feel.
   fris: {
     key: "fris",
-    kicker: "Ook na een lange dag",
-    headline: "Fris van ochtend tot avond",
-    sub: "Bamboe neemt vocht snel op en laat het weer verdampen, en remt geurvormende bacteriën.",
-    highlight: { icon: "drop", text: "Neemt vocht snel op en remt geurtjes" },
+    kicker: "Herken je dit?",
+    headline: "Je witte shirt na 10 wasbeurten? Gele oksels. Grauw wit.",
+    sub: "En klam na een lange werkdag. Tijd voor een nieuw wit shirt, nu van bamboe: gladder dan katoen en frisser na een lange dag.",
+    highlight: {
+      icon: "drop",
+      text: "Neemt vocht snel op: minder klam na een lange dag",
+    },
     leadImage: "model",
+    pack: "2-pack",
   },
   zacht: {
     key: "zacht",
@@ -106,6 +116,17 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     sub: "Bamboe groeit snel en heeft weinig water nodig. Gemengd met biologisch katoen, in een shirt dat lang meegaat.",
     highlight: { icon: "leaf", text: "Bamboe groeit snel met weinig water" },
     leadImage: "packshot",
+  },
+  // For ads that sell the stack of shirts for every day, so the buy box opens
+  // on the pack the ad named instead of the shop default.
+  "4-pack": {
+    key: "4-pack",
+    kicker: "Eén keer goed kopen",
+    headline: "Vier shirts. Klaar.",
+    sub: "Elke ochtend hetzelfde shirt. Elke ochtend lekker.",
+    highlight: { icon: "feather", text: "Zijdezacht: gladder dan katoen" },
+    leadImage: "packshot",
+    pack: "4-pack",
   },
 }
 
