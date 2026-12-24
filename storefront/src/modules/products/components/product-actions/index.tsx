@@ -120,6 +120,23 @@ const rememberSize = (value: string) => {
   } catch {}
 }
 
+// The chosen pack is kept the same way, so switching cut does not put a
+// shopper who picked 4 shirts back on 2. Kept per pack the ad named, so a
+// pick made earlier never overrules the pack a newly clicked ad promises.
+const packKey = (preferredPack?: string) => `bf:pack:${preferredPack ?? ""}`
+const readPack = (preferredPack?: string) => {
+  try {
+    return window.sessionStorage.getItem(packKey(preferredPack))
+  } catch {
+    return null
+  }
+}
+const rememberPack = (value: string, preferredPack?: string) => {
+  try {
+    window.sessionStorage.setItem(packKey(preferredPack), value)
+  } catch {}
+}
+
 export default function ProductActions({
   product,
   region,
@@ -157,7 +174,11 @@ export default function ProductActions({
     const variantId = new URLSearchParams(window.location.search).get("v_id")
     const variant =
       variants.find((v) => v.id === variantId) ??
-      defaultVariant(variants, readSize(), preferredPack)
+      defaultVariant(
+        variants,
+        readSize(),
+        readPack(preferredPack) ?? preferredPack
+      )
     setOptions(optionsAsKeymap(variant?.options) ?? {})
   }, [product.variants, preferredPack])
 
@@ -176,6 +197,9 @@ export default function ProductActions({
   const setOptionValue = (title: string, value: string) => {
     if (isSizeOption(title)) {
       rememberSize(value)
+    }
+    if (isPackOption(title)) {
+      rememberPack(value, preferredPack)
     }
     setOptions((prev) => ({
       ...prev,

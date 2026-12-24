@@ -136,6 +136,11 @@ export const isAdAngle = (value?: string | null): value is AdAngleKey =>
 export const adAngle = (value?: string | null): AdAngle | undefined =>
   isAdAngle(value) ? ANGLES[value] : undefined
 
+// Links from one cut of the shirt to another keep the angle, or the visitor
+// loses the ad's headline and pack by switching neckline or fit.
+export const productPath = (handle: string, angle?: AdAngle) =>
+  `/products/${handle}${angle ? `?h=${angle.key}` : ""}`
+
 export const activeDeadline = (angle?: AdAngle, now = new Date()) =>
   angle?.deadline && now < new Date(angle.deadline.until)
     ? angle.deadline.text

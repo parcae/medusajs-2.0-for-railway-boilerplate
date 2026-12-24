@@ -35,7 +35,7 @@ test.describe("ad angles", () => {
 
     await page.goto(link)
     await expect(page.getByTestId("angle-hero")).toBeVisible()
-    await expect(page.getByTestId("product-title")).toBeVisible()
+    await expect(page.locator("h1[data-testid=product-title]")).toBeVisible()
     // The rewrite is invisible: the shopper keeps the link from the ad.
     expect(page.url()).toContain("?h=warm")
     expect(page.url()).toContain("utm_content=warm_v1")
@@ -63,11 +63,39 @@ test.describe("ad angles", () => {
     ).toBeChecked()
   })
 
+  test("switching neckline or fit keeps the angle and the chosen pack", async ({
+    page,
+  }) => {
+    const path = await firstProductPath(page)
+    await page.goto(`${path}?h=4-pack`)
+    const other = page.getByTestId("model-switcher").locator("a").first()
+    test.skip(
+      (await page.getByTestId("angle-pack").count()) === 0 ||
+        (await other.count()) === 0,
+      "the first product has no 4-pack or no other cuts"
+    )
+    const pack = (name: RegExp) => page.getByRole("radio", { name }).first()
+
+    await other.click()
+    await page.waitForURL((u) => u.pathname !== path)
+    expect(page.url()).toContain("?h=4-pack")
+    await expect(page.getByTestId("angle-hero")).toBeVisible()
+    await expect(pack(/4 shirts/)).toBeChecked()
+
+    // The shopper's own pick outranks the ad's pack on the next cut.
+    const second = new URL(page.url()).pathname
+    await pack(/2 shirts/).click()
+    await page.getByTestId("model-switcher").locator("a").first().click()
+    await page.waitForURL((u) => u.pathname !== second)
+    await expect(page.getByTestId("angle-hero")).toBeVisible()
+    await expect(pack(/2 shirts/)).toBeChecked()
+  })
+
   test("an unknown or missing angle shows the plain page", async ({ page }) => {
     const path = await firstProductPath(page)
 
     await page.goto(`${path}?h=%3Cscript%3E`)
-    await expect(page.getByTestId("product-title")).toBeVisible()
+    await expect(page.locator("h1[data-testid=product-title]")).toBeVisible()
     await expect(page.getByTestId("angle-hero")).toHaveCount(0)
 
     await page.goto(path)

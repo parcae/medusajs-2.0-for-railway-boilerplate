@@ -1,6 +1,7 @@
 import { clx } from "@medusajs/ui"
 
 import { getProductsList } from "@lib/data/products"
+import { AdAngle, productPath } from "@lib/util/ad-angles"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
@@ -14,9 +15,11 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 export default async function ModelSwitcher({
   product,
   countryCode,
+  angle,
 }: {
   product: HttpTypes.StoreProduct
   countryCode: string
+  angle?: AdAngle
 }) {
   const neck = product.metadata?.halsvorm as string | undefined
   const fit = product.metadata?.pasvorm as string | undefined
@@ -95,7 +98,7 @@ export default async function ModelSwitcher({
               return (
                 <LocalizedClientLink
                   key={choice.value}
-                  href={`/products/${choice.target.handle}`}
+                  href={productPath(choice.target.handle, angle)}
                   className={className}
                   scroll={false}
                 >
