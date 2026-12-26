@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const QUESTIONS = [
   {
     q: "Is een bamboe T-shirt beter dan katoen?",
-    a: "Dat hangt af van wat je belangrijk vindt. De viscose uit bamboe maakt ons shirt zacht en soepel en neemt goed vocht op. Het biologisch katoen geeft stevigheid. Voor ons was dat de combinatie die het prettigst draagt, in de zomer en in de winter.",
+    a: "Dat hangt af van wat je belangrijk vindt. De viscose uit bamboe maakt ons shirt zacht en soepel en voert vocht goed af. Het biologisch katoen geeft stevigheid. Voor ons was dat de combinatie die het prettigst draagt, in de zomer en in de winter.",
   },
   {
     q: "Waar is het shirt van gemaakt?",
@@ -115,10 +115,12 @@ export default function AboutPage() {
               </p>
             </li>
             <li className="rounded-2xl bg-white p-6 shadow-sm">
-              <h3 className="text-lg font-semibold mb-2">Neemt vocht op</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                Ademt en voert vocht af
+              </h3>
               <p className="text-sm leading-relaxed text-brand-800/80">
-                De stof neemt goed vocht op, zodat het shirt ook op een warme
-                dag prettig blijft zitten.
+                In de zomer kan zweet makkelijk verdampen, in de winter kan
+                vocht ook onder je trui weg. Zo blijft het shirt prettig zitten.
               </p>
             </li>
           </ul>
