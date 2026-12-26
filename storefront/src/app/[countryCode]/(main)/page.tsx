@@ -12,6 +12,7 @@ import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { getStoreName } from "@lib/util/env"
+import { SHIRTS_COLLECTION } from "@lib/util/collections"
 import { buildOrganizationStructuredData } from "@lib/util/store-structured-data"
 import { toJsonLd } from "@lib/util/product-structured-data"
 
@@ -20,10 +21,6 @@ export const metadata: Metadata = {
   description:
     "Witte heren T-shirts van bamboevezel: zachter dan katoen, warm in de winter, koel in de zomer, stof getest volgens OEKO-TEX®. Slim fit en regular fit, ronde hals en v-hals, maten S t/m XXL.",
 }
-
-// The shirts live in the collection with this handle. Products outside it
-// (such as leftovers from the demo data) stay off the homepage.
-const SHIRTS_COLLECTION = "t-shirts"
 
 export default async function Home({
   params,
@@ -37,6 +34,8 @@ export default async function Home({
     return null
   }
 
+  // Products outside this collection (such as leftovers from the demo data)
+  // stay off the homepage.
   const collection = await getCollectionByHandle(SHIRTS_COLLECTION)
   const { response } = await getProductsList({
     countryCode,

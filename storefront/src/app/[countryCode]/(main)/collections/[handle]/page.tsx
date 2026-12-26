@@ -3,7 +3,6 @@ import { notFound } from "next/navigation"
 
 import { getCollectionByHandle } from "@lib/data/collections"
 import CollectionTemplate from "@modules/collections/templates"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { getStoreName } from "@lib/util/env"
 import { collectionMetaDescription } from "@lib/util/apparel"
 
@@ -11,7 +10,6 @@ type Props = {
   params: Promise<{ handle: string; countryCode: string }>
   searchParams: Promise<{
     page?: string
-    sortBy?: SortOptions
   }>
 }
 
@@ -55,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { handle, countryCode } = await params
-  const { sortBy, page } = await searchParams
+  const { page } = await searchParams
 
   const collection = await getCollectionByHandle(handle)
 
@@ -67,7 +65,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     <CollectionTemplate
       collection={collection}
       page={page}
-      sortBy={sortBy}
       countryCode={countryCode}
     />
   )

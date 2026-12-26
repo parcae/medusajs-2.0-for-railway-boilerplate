@@ -1,3 +1,4 @@
+import { SHIRTS_COLLECTION } from "@lib/util/collections"
 import { HttpTypes } from "@medusajs/types"
 
 import { listAllProducts, listingCountryCode } from "@lib/data/catalogue"
@@ -201,7 +202,11 @@ export async function GET() {
   }
 
   const collectionList = (collections ?? [])
-    .filter((collection) => collection.handle)
+    // The shirts collection redirects to /store, which is named above.
+    .filter(
+      (collection) =>
+        collection.handle && collection.handle !== SHIRTS_COLLECTION
+    )
     .map(
       (collection) =>
         `- [${linkText(collection.title)}](${root}/collections/${collection.handle})`
