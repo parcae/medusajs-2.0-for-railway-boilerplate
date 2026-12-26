@@ -25,8 +25,8 @@ export default async function ShirtUnderArticle({
       <h2>V-hals of ronde hals?</h2>
       <p>
         Kijk naar hoe je je overhemd draagt. Met één of twee knoopjes open zie
-        je de rand van een ronde hals meteen zitten. Een V-hals loopt lager
-        door en blijft daardoor verborgen.
+        je de rand van een ronde hals meteen zitten. Een V-hals loopt lager door
+        en blijft daardoor verborgen.
       </p>
       <ul>
         <li>
@@ -52,9 +52,7 @@ export default async function ShirtUnderArticle({
       <p>
         Door een dun wit overhemd vaak wel. Je ziet dan vooral de rand van de
         mouw en de hals, omdat wit afsteekt tegen je huid. Bij een dikkere stof,
-        een lichte kleur of een print valt dat veel minder op. Moet het onder
-        een dun wit overhemd echt onzichtbaar zijn, dan is een huidskleurig
-        shirt de betere keuze. Dat verkopen wij niet.
+        een lichte kleur of een print valt dat veel minder op.
       </p>
       <p>
         Onder een donker overhemd schijnt wit meestal niet door. Je ziet het dan

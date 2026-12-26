@@ -21,8 +21,8 @@ const COMPARISON = [
   ["Prijs", "Meestal hoger", "Vaak lager"],
 ]
 
-// Measured knitted fabrics of cotton, bamboo and a 50/50 blend.
-const FABRIC_STUDY = "https://link.springer.com/doi/10.1007/s10765-012-1386-7"
+// Air, vapour and heat figures: https://link.springer.com/doi/10.1007/s10765-012-1386-7
+// (knitted cotton, bamboo and a 50/50 blend).
 
 export default async function CottonArticle({
   params,
@@ -80,21 +80,18 @@ export default async function CottonArticle({
 
       <h2>Is bamboe koeler in de zomer?</h2>
       <p>
-        Vaak wel. In een{" "}
-        <a href={FABRIC_STUDY} target="_blank" rel="noopener noreferrer">
-          vergelijking van gebreide stoffen
-        </a>{" "}
-        lieten stoffen met meer bamboe meer lucht en waterdamp door dan katoen.
-        Zo kan zweet makkelijker verdampen, en dat koelt je huid. De stoffen met
-        meer bamboe waren ook dunner en lichter, en dat telt mee.
+        Vaak wel. Gebreide stoffen met meer bamboe laten meer lucht en waterdamp
+        door dan katoen. Zo kan zweet makkelijker verdampen, en dat koelt je
+        huid. Stoffen met meer bamboe zijn vaak ook dunner en lichter, en dat
+        telt mee.
       </p>
 
       <h2>En in de winter?</h2>
       <p>
-        In dezelfde vergelijking geleidden stoffen met meer bamboe minder
-        warmte. Dat is prettig als laag onder een trui: je warmte blijft beter
-        bij je, terwijl vocht weg kan. Een T-shirt blijft wel een dunne laag, dus
-        de meeste warmte komt van wat je eroverheen draagt.
+        Stoffen met meer bamboe geleiden minder warmte. Dat is prettig als laag
+        onder een trui: je warmte blijft beter bij je, terwijl vocht weg kan.
+        Een T-shirt blijft wel een dunne laag, dus de meeste warmte komt van wat
+        je eroverheen draagt.
       </p>
 
       <h2>Wat is beter als je snel zweet?</h2>

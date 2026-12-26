@@ -9,9 +9,6 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 export const metadata = articleMetadata(WINTER_ARTICLE)
 
-// The Dutch motoring and touring club on dressing in three layers.
-const ANWB = "https://www.anwb.nl/wandelen/uitrusting/drielagensysteem"
-
 export default async function WinterArticle({
   params,
 }: {
@@ -23,7 +20,7 @@ export default async function WinterArticle({
     <ArticleTemplate
       article={WINTER_ARTICLE}
       countryCode={countryCode}
-      answer="Ja, onder een trui, overhemd of vest is een bamboe T-shirt een fijne onderlaag. Het zit zacht op je huid en laat vocht door, zodat je minder snel klam wordt. De meeste warmte komt van de lagen eroverheen. Ga je lang sporten in de kou, kies dan thermokleding."
+      answer="Ja, onder een trui, overhemd of vest is een bamboe T-shirt een fijne onderlaag. Het zit zacht op je huid en laat vocht door, zodat je minder snel klam wordt. De meeste warmte komt van de lagen eroverheen."
     >
       <h2>Houdt een T-shirt je warm?</h2>
       <p>
@@ -37,8 +34,8 @@ export default async function WinterArticle({
       <p>
         Ook in de winter zweet je: op de fiets, in een volle trein of op een
         warm kantoor. Vocht dat in je kleding blijft zitten, voelt daarna koud
-        aan. Bamboeviscose ademt en laat damp door, zodat het vocht onder je trui
-        weg kan. In{" "}
+        aan. Bamboeviscose ademt en laat damp door, zodat het vocht onder je
+        trui weg kan. In{" "}
         <LocalizedClientLink href={articlePath(COTTON_ARTICLE)}>
           bamboe of katoen
         </LocalizedClientLink>{" "}
@@ -48,8 +45,8 @@ export default async function WinterArticle({
       <h2>Zo draag je het in laagjes</h2>
       <ul>
         <li>
-          <strong>Op kantoor:</strong> T-shirt met daarover een overhemd of dunne
-          trui
+          <strong>Op kantoor:</strong> T-shirt met daarover een overhemd of
+          dunne trui
         </li>
         <li>
           <strong>Buiten:</strong> T-shirt, warme trui en een jas die wind
@@ -66,17 +63,6 @@ export default async function WinterArticle({
           de juiste hals
         </LocalizedClientLink>
         .
-      </p>
-
-      <h2>Wanneer kies je beter iets anders?</h2>
-      <p>
-        Voor een lange winterwandeling, wintersport of hardlopen in de kou is
-        thermokleding geschikter. De{" "}
-        <a href={ANWB} target="_blank" rel="noopener noreferrer">
-          ANWB
-        </a>{" "}
-        noemt daarvoor merinowol, polyester of een mix, omdat die zweet snel
-        afvoeren. Ons T-shirt is gemaakt voor elke dag.
       </p>
 
       <h2>En als het weer warm wordt?</h2>

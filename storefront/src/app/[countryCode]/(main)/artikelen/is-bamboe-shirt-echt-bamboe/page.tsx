@@ -5,9 +5,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 export const metadata = articleMetadata(REAL_BAMBOO_ARTICLE)
 
-// EU regulation 1007/2011. Annex I holds the list of fibre names.
-const TEXTILE_REGULATION = "https://eur-lex.europa.eu/eli/reg/2011/1007/oj"
-
+// The list of fibre names is annex I of EU regulation 1007/2011.
 export default async function RealBambooArticle({
   params,
 }: {
@@ -32,13 +30,10 @@ export default async function RealBambooArticle({
 
       <h2>Waarom heet het dan viscose?</h2>
       <p>
-        Omdat de naam van een vezel vertelt hoe hij is gemaakt. De{" "}
-        <a href={TEXTILE_REGULATION} target="_blank" rel="noopener noreferrer">
-          Europese textielverordening
-        </a>{" "}
-        heeft een vaste lijst met vezelnamen. Viscose staat daarop, bamboe niet.
-        Viscose kan ook van hout worden gemaakt, dus als een merk de grondstof
-        erbij zet, weet je meer: viscose (uit bamboe).
+        Omdat de naam van een vezel vertelt hoe hij is gemaakt. In de Europese
+        textielregels staat een vaste lijst met vezelnamen. Viscose staat
+        daarop, bamboe niet. Viscose kan ook van hout worden gemaakt, dus als
+        een merk de grondstof erbij zet, weet je meer: viscose (uit bamboe).
       </p>
       <p>
         Bamboe kan ook zonder dit proces tot vezel worden verwerkt. Dat geeft
@@ -73,11 +68,8 @@ export default async function RealBambooArticle({
         Ons shirt bestaat uit {COMPOSITION}. De bamboe groeit in Yibin, de stof
         wordt gebreid in Foshan en het shirt wordt genaaid in Chengdu, alle drie
         in China. De stof is gecertificeerd volgens OEKO-TEX® STANDARD 100, dus
-        getest op schadelijke stoffen. Je kunt{" "}
-        <a href={OEKO_TEX.url} target="_blank" rel="noopener noreferrer">
-          certificaat {OEKO_TEX.number}
-        </a>{" "}
-        zelf opzoeken. Meer lees je bij{" "}
+        getest op schadelijke stoffen. Het certificaatnummer is{" "}
+        {OEKO_TEX.number}. Meer lees je bij{" "}
         <LocalizedClientLink href="/herkomst">
           herkomst en materiaal
         </LocalizedClientLink>

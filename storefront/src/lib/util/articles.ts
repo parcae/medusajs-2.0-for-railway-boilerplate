@@ -6,6 +6,8 @@
  * Each article answers one question a shopper types into a search engine or
  * asks an AI assistant. Every fact in it needs a source or our own
  * certificate behind it: no "antibacterieel" or "milieuvriendelijk" here.
+ * The source goes in a code comment, not in the text: articles do not name or
+ * link to other sites, and do not point to other products or fabrics to buy.
  */
 export type Article = {
   slug: string
@@ -26,7 +28,7 @@ export const COTTON_ARTICLE: Article = {
   description:
     "Bamboe voelt gladder en laat lucht en vocht makkelijker door, katoen is steviger en vaak goedkoper. Lees wanneer je welke stof kiest.",
   summaryEn:
-    "bamboo viscose compared with cotton on feel, moisture, warmth and production, with sources (page in Dutch)",
+    "bamboo viscose compared with cotton on feel, moisture, warmth and production (page in Dutch)",
   image: {
     src: "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,ar_4:3,w_1200/f_auto/q_auto/v1796637447/bamboofirst/site/stof-close-up.jpg",
     alt: "Close-up van witte jersey van bamboeviscose en katoen",
@@ -84,9 +86,9 @@ export const WINTER_ARTICLE: Article = {
   slug: "bamboe-t-shirt-winter",
   title: "Een bamboe T-shirt in de winter: warm genoeg als onderlaag?",
   description:
-    "Onder een trui of overhemd werkt een bamboe T-shirt goed als onderlaag. Lees hoe je laagjes draagt en wanneer je beter thermokleding kiest.",
+    "Onder een trui of overhemd werkt een bamboe T-shirt goed als onderlaag. Lees hoe je laagjes draagt en waarom bamboe daarbij prettig zit.",
   summaryEn:
-    "wearing a bamboo T-shirt as a base layer in winter, and when thermal wear is the better choice (page in Dutch)",
+    "wearing a bamboo T-shirt as a base layer in winter (page in Dutch)",
   image: {
     src: "https://res.cloudinary.com/u9t3eaxv/image/upload/c_crop,w_1536,h_1152,x_0,y_384/c_limit,w_1200/f_auto/q_auto/bamboofirst/social/facebook-cover-winter-base-v2.jpg",
     alt: "Man in een wit T-shirt met een warme mok bij een raam met uitzicht op sneeuw",
