@@ -11,7 +11,7 @@ const faqFor = (countryCode?: string) => [
   },
   {
     q: "Welke maten zijn er?",
-    a: "Alle modellen zijn verkrijgbaar in S, M, L, XL en XXL.",
+    a: "Alle modellen zijn verkrijgbaar in S, M, L, XL en XXL. In de maatgids staan alle maten in centimeters.",
   },
   {
     q: "Waar is het shirt van gemaakt?",

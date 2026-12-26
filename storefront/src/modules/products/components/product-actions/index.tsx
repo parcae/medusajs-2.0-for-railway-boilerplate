@@ -13,13 +13,16 @@ import React, {
 
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import PackSelect from "./pack-select"
+import SizeTable from "../size-table"
 
 import ErrorMessage from "@modules/checkout/components/error-message"
 import MobileActions from "./mobile-actions"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
+import { fitOf } from "@lib/util/size-chart"
 import { isSizeOption, sizeRank } from "@lib/util/sizes"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   DEFAULT_PACK,
   isPackOption,
@@ -261,6 +264,8 @@ export default function ProductActions({
 
   const packs = useMemo(() => packPrices(product), [product])
   const packOption = product.options?.find((o) => isPackOption(o.title))
+  const sizeOption = product.options?.find((o) => isSizeOption(o.title))
+  const fit = fitOf(product.handle)
 
   // Low stock is shown as it is; a count above a handful says nothing useful.
   const stockQuantity = selectedVariant?.manage_inventory
@@ -361,6 +366,28 @@ export default function ProductActions({
                     disabled={!!disabled || isAdding}
                   />
                 ))}
+              {fit && sizeOption && (
+                <details className="text-sm" data-testid="size-chart">
+                  <summary className="cursor-pointer underline text-brand-700 hover:text-brand-800">
+                    Bekijk de maten in centimeters
+                  </summary>
+                  <div className="mt-3">
+                    <SizeTable
+                      fit={fit}
+                      current={options[sizeOption.title ?? ""]}
+                    />
+                    <p className="mt-3 text-xs text-brand-800/80">
+                      Gemeten aan het shirt, plat neergelegd.{" "}
+                      <LocalizedClientLink
+                        href="/maatgids"
+                        className="underline text-brand-700 hover:text-brand-800"
+                      >
+                        Hoe meet je dat?
+                      </LocalizedClientLink>
+                    </p>
+                  </div>
+                </details>
+              )}
             </div>
           )}
 
