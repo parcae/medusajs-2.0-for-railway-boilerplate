@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import Image from "next/image"
 
-import { Article, articleDate, articlePath } from "@lib/util/articles"
+import { Article, ARTICLES, articleDate, articlePath } from "@lib/util/articles"
 import { getBaseURL, getStoreName } from "@lib/util/env"
 import { toJsonLd } from "@lib/util/product-structured-data"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -35,6 +35,7 @@ export default function ArticleTemplate({
   answer: string
   children: React.ReactNode
 }) {
+  const others = ARTICLES.filter((other) => other.slug !== article.slug)
   const organization = {
     "@type": "Organization",
     name: getStoreName(),
@@ -96,6 +97,28 @@ export default function ArticleTemplate({
           <div className="max-w-2xl leading-relaxed text-brand-800 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-brand-900 [&_h2]:mt-10 [&_h2]:mb-3 [&>h2:first-child]:mt-0 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_li]:mb-1 [&_p_a]:underline [&_p_a]:text-brand-700">
             {children}
           </div>
+          {others.length > 0 && (
+            <nav
+              aria-labelledby="more-articles"
+              className="max-w-2xl mt-12 pt-8 border-t border-brand-200"
+            >
+              <h2 id="more-articles" className="text-xl font-bold mb-4">
+                Lees ook
+              </h2>
+              <ul className="space-y-3">
+                {others.map((other) => (
+                  <li key={other.slug}>
+                    <LocalizedClientLink
+                      href={articlePath(other)}
+                      className="underline text-brand-700 hover:text-brand-800"
+                    >
+                      {other.title}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </article>
 
