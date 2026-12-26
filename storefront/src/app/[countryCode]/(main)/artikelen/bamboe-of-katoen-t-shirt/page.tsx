@@ -21,11 +21,8 @@ const COMPARISON = [
   ["Prijs", "Meestal hoger", "Vaak lager"],
 ]
 
-// The studies behind the comfort claims. The first measured knitted fabrics
-// (cotton, bamboo and a 50/50 blend); the second found no comfort advantage,
-// and is named so the article does not promise more than is known.
+// Measured knitted fabrics of cotton, bamboo and a 50/50 blend.
 const FABRIC_STUDY = "https://link.springer.com/doi/10.1007/s10765-012-1386-7"
-const COMFORT_STUDY = "https://ajol.info/index.php/jfecs/article/view/61642"
 
 export default async function CottonArticle({
   params,
@@ -105,16 +102,6 @@ export default async function CottonArticle({
         Viscose uit bamboe neemt meer vocht op dan katoen en laat damp
         makkelijker door. Daardoor voelt het shirt minder snel klam. Het houdt
         zweten niet tegen.
-      </p>
-
-      <h2>Voelt bamboe voor iedereen beter?</h2>
-      <p>
-        Nee. Er is ook{" "}
-        <a href={COMFORT_STUDY} target="_blank" rel="noopener noreferrer">
-          onderzoek
-        </a>{" "}
-        dat geen bewijs vond dat bamboe comfortabeler is dan katoen. Hoe een
-        shirt draagt, hangt ook af van de dikte, de pasvorm en je eigen smaak.
       </p>
 
       <h2>Waarom wij mengen</h2>
