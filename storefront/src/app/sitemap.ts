@@ -1,3 +1,4 @@
+import { ARTICLES, articlePath } from "@lib/util/articles"
 import { SHIRTS_COLLECTION } from "@lib/util/collections"
 import type { MetadataRoute } from "next"
 
@@ -94,6 +95,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized("/over-ons", { changeFrequency: "monthly", priority: 0.5 }),
     // Where and how the shirts are made, the page AI assistants should cite.
     ...localized("/herkomst", { changeFrequency: "monthly", priority: 0.6 }),
+    ...localized("/artikelen", { changeFrequency: "weekly", priority: 0.5 }),
+    ...ARTICLES.flatMap((article) =>
+      localized(articlePath(article), {
+        lastModified: lastModified(article.updated),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      })
+    ),
     // The policy pages (src/modules/policies), which the footer and the UCP
     // checkout link to.
     ...["shipping", "returns", "terms", "privacy"].flatMap((page) =>
