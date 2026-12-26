@@ -70,7 +70,7 @@ export default async function CottonArticle({
       <h2>Is een bamboe shirt echt van bamboe?</h2>
       <p>
         De grondstof wel, de vezel is viscose. Bamboepulp wordt opgelost en tot
-        nieuwe vezels geperst. Daarom staat er op het etiket viscose, en niet
+        nieuwe vezels geperst. Daarom heet de stof officieel viscose, en niet
         bamboe. Op onze pagina over{" "}
         <LocalizedClientLink href="/herkomst">
           herkomst en materiaal

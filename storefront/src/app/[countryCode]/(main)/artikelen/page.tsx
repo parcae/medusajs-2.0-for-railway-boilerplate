@@ -8,7 +8,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 export const metadata: Metadata = {
   title: `Artikelen over bamboe T-shirts | ${getStoreName()}`,
   description:
-    "Uitleg over bamboe als stof voor T-shirts: hoe het voelt, hoe het verschilt van katoen en waar je op let als je er een kiest.",
+    "Uitleg over bamboe T-shirts: wat de stof is, hoe je ze draagt onder een overhemd of trui en hoe je ze wit houdt.",
 }
 
 export default function ArticlesPage() {
@@ -18,7 +18,7 @@ export default function ArticlesPage() {
         Artikelen over bamboe T-shirts
       </h1>
       <p className="mt-3 mb-10 max-w-2xl text-brand-800/80">
-        Eerlijke uitleg over de stof, zodat je weet wat je kiest.
+        Eerlijke uitleg over de stof, het dragen en het wassen, zodat je weet wat je kiest.
       </p>
       <ul className="grid grid-cols-1 xsmall:grid-cols-2 small:grid-cols-3 gap-6">
         {ARTICLES.map((article) => (
