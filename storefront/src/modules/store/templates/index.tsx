@@ -1,42 +1,49 @@
 import { Suspense } from "react"
 
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@modules/store/components/refinement-list"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
+import ShirtGuide from "@modules/store/components/shirt-guide"
 
 import PaginatedProducts from "./paginated-products"
 
+// No sort control here or on a collection, at the owner's request: with four
+// shirts at one price there is nothing to sort.
 const StoreTemplate = ({
-  sortBy,
   page,
   countryCode,
 }: {
-  sortBy?: SortOptions
   page?: string
   countryCode: string
 }) => {
   const pageNumber = page ? parseInt(page) : 1
-  const sort = sortBy || "created_at"
 
   return (
-    <div
-      className="flex flex-col small:flex-row small:items-start py-6 content-container"
-      data-testid="category-container"
-    >
-      <RefinementList sortBy={sort} data-testid="sort-by-container" />
-      <div className="w-full">
-        <div className="mb-8 text-2xl-semi">
-          <h1 data-testid="store-page-title">Alle T-shirts</h1>
-        </div>
+    <>
+      <div
+        className="content-container py-10 small:py-14"
+        data-testid="category-container"
+      >
+        <h1
+          className="text-3xl small:text-4xl font-bold leading-tight"
+          data-testid="store-page-title"
+        >
+          Bamboe T-shirts voor heren
+        </h1>
+        <p className="mt-3 mb-10 max-w-2xl text-brand-800/80">
+          Witte basisshirts van zachte viscose uit bamboe, in slim fit en
+          regular fit, met ronde hals of V-hals.
+        </p>
         <Suspense fallback={<SkeletonProductGrid />}>
           <PaginatedProducts
-            sortBy={sort}
             page={pageNumber}
             countryCode={countryCode}
+            fullWidth
           />
         </Suspense>
       </div>
-    </div>
+      <Suspense>
+        <ShirtGuide countryCode={countryCode} />
+      </Suspense>
+    </>
   )
 }
 

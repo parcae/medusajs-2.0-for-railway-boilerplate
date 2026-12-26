@@ -1,3 +1,4 @@
+import { SHIRTS_COLLECTION } from "@lib/util/collections"
 import type { MetadataRoute } from "next"
 
 import { getCollectionsList } from "@lib/data/collections"
@@ -147,7 +148,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const collection of collections ?? []) {
-    if (!collection.handle) continue
+    // Redirects to /store, which is listed above.
+    if (!collection.handle || collection.handle === SHIRTS_COLLECTION) continue
     entries.push(
       ...localized(`/collections/${collection.handle}`, {
         lastModified: lastModified(collection.updated_at),

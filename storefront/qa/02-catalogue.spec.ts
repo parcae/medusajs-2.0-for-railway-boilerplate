@@ -16,12 +16,35 @@ test.describe("Browsing the catalogue", () => {
     await expect(products.first().getByTestId("price")).not.toBeEmpty()
   })
 
-  test("sorting the store page keeps products on screen", async ({ page }) => {
+  test("the store page has a buying guide and no sort control", async ({
+    page,
+  }) => {
     await page.goto(url("store"))
+
+    await expect(page.getByTestId("shirt-guide")).toBeVisible()
+    await expect(page.getByTestId("sort-by-container")).toHaveCount(0)
+  })
+
+  test("the shirts collection redirects to the store page", async ({
+    request,
+  }) => {
+    const response = await request.get(url("collections/t-shirts"), {
+      maxRedirects: 0,
+    })
+
+    expect(response.status()).toBe(308)
+    expect(response.headers()["location"]).toMatch(
+      new RegExp(`/${qaEnv.region}/store$`)
+    )
+  })
+
+  // On a category, because the store page no longer has the sort control.
+  test("sorting a category keeps products on screen", async ({ page }) => {
+    await page.goto(url("categories/shirts"))
     await expect(page.getByTestId("product-wrapper").first()).toBeVisible()
 
     // Only the category template used to pass this testid, so the sort control
-    // was unaddressable on the store, collection and search pages.
+    // was unaddressable on the search page.
     const sort = page.getByTestId("sort-by-container")
     await expect(sort).toBeVisible()
 

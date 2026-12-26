@@ -27,8 +27,11 @@ type SeasonalCopy = {
   highlight: string
   // Hero: one sentence about temperature.
   heroLine: string
-  // "Waarom bamboe" card title.
+  // "Waarom bamboe" cards on temperature and on moisture. Both name both
+  // seasons at the owner's request; only the order follows the season.
   whyTitle: string
+  whyText: string
+  breatheText: string
 }
 
 const COPY: Record<Season, SeasonalCopy> = {
@@ -39,6 +42,10 @@ const COPY: Record<Season, SeasonalCopy> = {
     highlight: "Verkoelend: voert warmte en vocht sneller af dan katoen",
     heroLine: "verkoelend op warme dagen",
     whyTitle: "Koel in de zomer, warm in de winter",
+    whyText:
+      "Op warme dagen ademt de stof en voert ze warmte en vocht af. In de winter houdt diezelfde stof juist een isolerende luchtlaag vast.",
+    breatheText:
+      "In de zomer kan zweet makkelijk verdampen, en dat koelt je huid. In de winter kan vocht ook onder je trui weg, zodat je shirt minder snel klam voelt.",
   },
   cold: {
     announcement: "Warm en zacht: bamboe isoleert op koude dagen",
@@ -47,6 +54,10 @@ const COPY: Record<Season, SeasonalCopy> = {
     highlight: "Isolerend: houdt een warme luchtlaag vast, ideaal onder een trui",
     heroLine: "isolerend op koude dagen",
     whyTitle: "Warm in de winter, koel in de zomer",
+    whyText:
+      "Op koude dagen houdt de stof een isolerende luchtlaag vast, fijn onder een trui. In de zomer ademt diezelfde stof juist en voert ze warmte en vocht af.",
+    breatheText:
+      "In de winter kan vocht ook onder je trui weg, zodat je shirt minder snel klam voelt. In de zomer kan zweet makkelijk verdampen, en dat koelt je huid.",
   },
 }
 

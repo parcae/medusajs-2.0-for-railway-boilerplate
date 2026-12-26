@@ -78,7 +78,16 @@ const wwwRedirects = () => {
 const nextConfig = {
   reactStrictMode: true,
   async redirects() {
-    return wwwRedirects()
+    return [
+      ...wwwRedirects(),
+      // The shirts collection shows the same products as /store. See
+      // src/lib/util/collections.ts.
+      {
+        source: "/:countryCode/collections/t-shirts",
+        destination: "/:countryCode/store",
+        permanent: true,
+      },
+    ]
   },
   async headers() {
     return [

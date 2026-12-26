@@ -17,7 +17,11 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 const FABRIC_IMAGE =
   "https://res.cloudinary.com/u9t3eaxv/image/upload/c_fill,ar_4:3,w_1200/f_auto/q_auto/v1796637447/bamboofirst/site/stof-close-up.jpg"
 
-const BENEFITS: { icon: IconName; title: string; text: string }[] = [
+type Benefit = { icon: IconName; title: string; text: string }
+
+// Built per render, not once at module load, so the season can turn over
+// while the server keeps running.
+const benefits = (season = seasonalCopy()): Benefit[] => [
   {
     icon: "feather",
     title: "Ultiem zacht",
@@ -25,13 +29,13 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "thermo",
-    title: "SEASON",
-    text: "De poreuze vezel voert warmte en vocht sneller af dan katoen, en houdt in de winter juist een isolerende luchtlaag vast.",
+    title: season.whyTitle,
+    text: season.whyText,
   },
   {
     icon: "drop",
-    title: "Neemt vocht goed op",
-    text: "Viscose uit bamboe neemt meer vocht op dan katoen en voert het makkelijk af. Daardoor voelt het shirt minder snel klam aan.",
+    title: "Ademt en voert vocht af",
+    text: season.breatheText,
   },
   {
     icon: "fresh",
@@ -81,14 +85,12 @@ export default function WhyBamboo() {
           </div>
         </div>
         <ul className="grid grid-cols-1 xsmall:grid-cols-2 small:grid-cols-3 gap-6">
-          {BENEFITS.map((b) => (
+          {benefits().map((b) => (
             <li key={b.title} className="rounded-2xl bg-white p-6 shadow-sm">
               <span className="flex items-center justify-center w-11 h-11 rounded-full bg-brand-400 text-brand-900 mb-4">
                 <Icon name={b.icon} />
               </span>
-              <h3 className="text-lg font-semibold mb-2">
-                {b.title === "SEASON" ? seasonalCopy().whyTitle : b.title}
-              </h3>
+              <h3 className="text-lg font-semibold mb-2">{b.title}</h3>
               <p className="text-sm leading-relaxed text-brand-800/80">
                 {b.text}
               </p>

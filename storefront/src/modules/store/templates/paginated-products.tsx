@@ -21,6 +21,7 @@ export default async function PaginatedProducts({
   categoryId,
   productsIds,
   countryCode,
+  fullWidth = false,
 }: {
   sortBy?: SortOptions
   page: number
@@ -28,6 +29,9 @@ export default async function PaginatedProducts({
   categoryId?: string
   productsIds?: string[]
   countryCode: string
+  // No sort column beside the grid, so four cards fit from 1024px and the four
+  // shirts stay on one row.
+  fullWidth?: boolean
 }) {
   const queryParams: PaginatedProductsParams = {
     limit: 12,
@@ -69,7 +73,9 @@ export default async function PaginatedProducts({
   return (
     <>
       <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+        className={`grid grid-cols-2 w-full ${
+          fullWidth ? "small:grid-cols-4" : "small:grid-cols-3 medium:grid-cols-4"
+        } gap-x-6 gap-y-8`}
         data-testid="products-list"
       >
         {products.map((p) => {
