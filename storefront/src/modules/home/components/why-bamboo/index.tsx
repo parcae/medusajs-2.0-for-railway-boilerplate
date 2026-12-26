@@ -2,6 +2,7 @@ import Image from "next/image"
 
 import { Icon, type IconName } from "./icons"
 import { seasonalCopy } from "@lib/util/season"
+import { COTTON_ARTICLE, articlePath } from "@lib/util/articles"
 import { COMPOSITION } from "@lib/util/origin"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
@@ -104,6 +105,13 @@ export default function WhyBamboo() {
             className="underline text-brand-700 hover:text-brand-800"
           >
             Lees meer over herkomst en materiaal
+          </LocalizedClientLink>{" "}
+          of{" "}
+          <LocalizedClientLink
+            href={articlePath(COTTON_ARTICLE)}
+            className="underline text-brand-700 hover:text-brand-800"
+          >
+            vergelijk bamboe met katoen
           </LocalizedClientLink>
         </p>
       </div>

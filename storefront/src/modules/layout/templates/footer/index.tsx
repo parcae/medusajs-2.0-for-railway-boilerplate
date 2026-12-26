@@ -20,6 +20,7 @@ const SHOP_LINKS = [
   { href: "/#waarom-bamboe", label: "Waarom bamboe" },
   { href: "/over-ons", label: "Over ons" },
   { href: "/herkomst", label: "Herkomst & materiaal" },
+  { href: "/artikelen", label: "Artikelen" },
   { href: "/#veelgestelde-vragen", label: "Veelgestelde vragen" },
   { href: "/account", label: "Mijn account" },
 ]
