@@ -228,6 +228,10 @@ export async function GET() {
 
   lines.push(
     "",
+    "## Sizes",
+    "",
+    `- [Maatgids](${root}/maatgids): garment measurements in centimetres for S to XXL, slim fit and regular fit (page in Dutch).`,
+    "",
     "## Articles",
     "",
     ...ARTICLES.map(

@@ -72,6 +72,13 @@ export default async function ShirtGuide({
             className="underline text-brand-700 hover:text-brand-800"
           >
             Lees meer over herkomst en materiaal
+          </LocalizedClientLink>{" "}
+          of bekijk{" "}
+          <LocalizedClientLink
+            href="/maatgids"
+            className="underline text-brand-700 hover:text-brand-800"
+          >
+            alle maten in de maatgids
           </LocalizedClientLink>
         </p>
       </div>

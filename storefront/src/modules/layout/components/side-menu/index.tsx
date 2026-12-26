@@ -20,6 +20,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 const ITEMS: [string, string][] = [
   ["Home", "/"],
   ["Alle T-shirts", "/store"],
+  ["Maatgids", "/maatgids"],
   ["Waarom bamboe", "/#waarom-bamboe"],
   ["Over ons", "/over-ons"],
   ["Herkomst & materiaal", "/herkomst"],

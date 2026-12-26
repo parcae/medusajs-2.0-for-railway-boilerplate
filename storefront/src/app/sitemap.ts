@@ -92,6 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: Entry[] = [
     ...localized("", { changeFrequency: "daily", priority: 1 }),
     ...localized("/store", { changeFrequency: "daily", priority: 0.9 }),
+    ...localized("/maatgids", { changeFrequency: "monthly", priority: 0.6 }),
     ...localized("/over-ons", { changeFrequency: "monthly", priority: 0.5 }),
     // Where and how the shirts are made, the page AI assistants should cite.
     ...localized("/herkomst", { changeFrequency: "monthly", priority: 0.6 }),

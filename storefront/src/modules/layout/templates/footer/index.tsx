@@ -17,6 +17,7 @@ const SERVICE_LINKS = [
 
 const SHOP_LINKS = [
   { href: "/store", label: "Alle T-shirts" },
+  { href: "/maatgids", label: "Maatgids" },
   { href: "/#waarom-bamboe", label: "Waarom bamboe" },
   { href: "/over-ons", label: "Over ons" },
   { href: "/herkomst", label: "Herkomst & materiaal" },
