@@ -6,6 +6,7 @@ import { getRegion } from "@lib/data/regions"
 import { getProductByHandle } from "@lib/data/products"
 import { getBaseURL, getStoreName } from "@lib/util/env"
 import { AdAngle } from "@lib/util/ad-angles"
+import { productMetaDescription } from "@lib/util/apparel"
 import {
   buildProductStructuredData,
   toJsonLd,
@@ -40,12 +41,14 @@ export async function productMetadata(
     notFound()
   }
 
+  const description = productMetaDescription(product)
+
   return {
     title: `${product.title} | ${getStoreName()}`,
-    description: `${product.title}`,
+    description,
     openGraph: {
       title: `${product.title} | ${getStoreName()}`,
-      description: `${product.title}`,
+      description,
       images: product.thumbnail ? [product.thumbnail] : [],
     },
     // The same product as Markdown, see products/[handle]/markdown.

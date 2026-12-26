@@ -2,6 +2,8 @@ import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { REVIEWS, REVIEW_SUMMARY } from "@lib/reviews"
 import { getStoreName } from "./env"
+import { APPAREL, isColorOption } from "./apparel"
+import { variantGtin } from "./gtin"
 import {
   MERCHANT_RETURN_POLICY,
   buildShippingDetails,
@@ -30,6 +32,19 @@ const brandOf = (product: HttpTypes.StoreProduct) => {
       : ""
   return { "@type": "Brand", name: own || getStoreName() }
 }
+
+/** GTIN, colour and material, the same values the product feeds send. */
+const variantFacts = (
+  variant: HttpTypes.StoreProductVariant | undefined,
+  optionTitles: Map<string, string>
+) => ({
+  gtin: variant && variantGtin(variant),
+  color:
+    variant?.options?.find((value) =>
+      isColorOption(optionTitles.get(value.option_id ?? ""))
+    )?.value ?? APPAREL.color,
+  material: APPAREL.material,
+})
 
 const SCHEMA_IN_STOCK = "https://schema.org/InStock"
 const SCHEMA_OUT_OF_STOCK = "https://schema.org/OutOfStock"
@@ -122,6 +137,7 @@ export const buildProductStructuredData = ({
       description,
       image: images,
       sku: variants[0]?.sku || undefined,
+      ...variantFacts(variants[0], optionTitles),
       url: productUrl,
       offers: variants[0] ? buildOffer(variants[0], productUrl) : undefined,
       ...reviewData(),
@@ -147,6 +163,7 @@ export const buildProductStructuredData = ({
         "@type": "Product",
         name: `${product.title} - ${variant.title}`,
         sku: variant.sku || undefined,
+        ...variantFacts(variant, optionTitles),
         image: images[0],
         additionalProperty: (variant.options ?? []).map((value) => ({
           "@type": "PropertyValue",

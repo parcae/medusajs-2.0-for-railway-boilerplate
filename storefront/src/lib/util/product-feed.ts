@@ -1,6 +1,8 @@
 import { HttpTypes } from "@medusajs/types"
 import { getPricedVariants } from "./product-structured-data"
 import { isPackOption, packCount } from "./packs"
+import { APPAREL, isColorOption } from "./apparel"
+import { variantGtin } from "./gtin"
 
 /**
  * Product feeds: the catalogue as one file that a shopping program reads on a
@@ -74,27 +76,6 @@ const money = (amount: number, currency: string) =>
 
 const clip = (text: string, length: number) =>
   text.length <= length ? text : `${text.slice(0, length - 3).trimEnd()}...`
-
-/**
- * A GTIN only if it is one: 8, 12, 13 or 14 digits with a valid check digit.
- * Both programs reject an item whose GTIN fails the check, and a missing one
- * merely costs ranking, so an invalid value in the admin is left out rather
- * than passed on.
- */
-export const validGtin = (value?: string | null): string | undefined => {
-  const digits = (value ?? "").replace(/[\s-]/g, "")
-  if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits) || /^0+$/.test(digits)) {
-    return undefined
-  }
-  const sum = digits
-    .slice(0, -1)
-    .split("")
-    .reverse()
-    .reduce((acc, digit, i) => acc + Number(digit) * (i % 2 === 0 ? 3 : 1), 0)
-  return (10 - (sum % 10)) % 10 === Number(digits[digits.length - 1])
-    ? digits
-    : undefined
-}
 
 const availabilityOf = (
   variant: HttpTypes.StoreProductVariant
@@ -190,7 +171,7 @@ export const buildFeedItems = (
         price: money(onSale ? regular : shown, currency),
         salePrice: onSale ? money(shown, currency) : undefined,
         brand,
-        gtin: validGtin(variant.ean) ?? validGtin(variant.upc) ?? validGtin(variant.barcode),
+        gtin: variantGtin(variant),
         // The SKU is the part number only when the store makes the product
         // itself. For another brand's goods it is the store's own code, and
         // both programs treat an invented MPN as a wrong one.
@@ -221,11 +202,17 @@ const xml = (text: string) =>
 const optionValue = (options: Record<string, string>, pattern: RegExp) =>
   Object.entries(options).find(([title]) => pattern.test(title))?.[1]
 
+const colorOf = (item: FeedItem) =>
+  Object.entries(item.options).find(([title]) => isColorOption(title))?.[1] ??
+  APPAREL.color
+
+const SIZE_OPTION = /^(size|maat)$/i
+
 /**
  * Google's RSS 2.0 format with the g: namespace, as Merchant Center reads it
- * from a scheduled fetch. Colour and size go out as their own attributes,
- * which Google requires for clothing in several countries. Gender and age
- * group it requires there too, but Medusa has no field for them.
+ * from a scheduled fetch. Colour, size, gender and age group go out as their
+ * own attributes, which Google requires for clothing. What Medusa has no field
+ * for comes from ./apparel.
  */
 export const toGoogleFeed = (items: FeedItem[], store: FeedStore): string => {
   const tag = (name: string, value?: string) =>
@@ -251,8 +238,11 @@ export const toGoogleFeed = (items: FeedItem[], store: FeedStore): string => {
       // "no" tells Google the product has no manufacturer code to match on,
       // instead of leaving it to mark the item as missing one.
       !item.gtin && !item.mpn ? tag("identifier_exists", "no") : null,
-      tag("color", optionValue(item.options, /^colou?r$/i)),
-      tag("size", optionValue(item.options, /^(size|maat)$/i)),
+      tag("color", colorOf(item)),
+      tag("size", optionValue(item.options, SIZE_OPTION)),
+      tag("gender", APPAREL.gender),
+      tag("age_group", APPAREL.ageGroup),
+      tag("material", APPAREL.feedMaterial),
       // A pack is one row per size with the pack price; Google compares the
       // price per item only when it knows the count.
       tag("multipack", item.multipack),
@@ -293,6 +283,11 @@ export const OPENAI_FEED_COLUMNS = [
   "group_id",
   "listing_has_variations",
   "variant_dict",
+  "color",
+  "size",
+  "gender",
+  "age_group",
+  "material",
   "gtin",
   "mpn",
   "seller_url",
@@ -342,6 +337,11 @@ export const toOpenAiFeed = (items: FeedItem[], store: FeedStore): string => {
       group_id: item.hasVariations ? item.groupId : undefined,
       listing_has_variations: item.hasVariations ? "true" : "false",
       variant_dict: item.hasVariations ? JSON.stringify(item.options) : undefined,
+      color: colorOf(item),
+      size: optionValue(item.options, SIZE_OPTION),
+      gender: APPAREL.gender,
+      age_group: APPAREL.ageGroup,
+      material: APPAREL.feedMaterial,
       gtin: item.gtin,
       mpn: item.mpn,
       seller_url: root,

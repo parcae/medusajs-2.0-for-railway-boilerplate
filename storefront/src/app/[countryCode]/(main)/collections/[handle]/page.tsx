@@ -5,6 +5,7 @@ import { getCollectionByHandle } from "@lib/data/collections"
 import CollectionTemplate from "@modules/collections/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { getStoreName } from "@lib/util/env"
+import { collectionMetaDescription } from "@lib/util/apparel"
 
 type Props = {
   params: Promise<{ handle: string; countryCode: string }>
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const metadata = {
     title: `${collection.title} | ${getStoreName()}`,
-    description: `${collection.title} collection`,
+    description: collectionMetaDescription(collection.title),
   } as Metadata
 
   return metadata

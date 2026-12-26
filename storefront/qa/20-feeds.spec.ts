@@ -24,6 +24,10 @@ const GOOGLE_REQUIRED = [
   "price",
   "brand",
   "condition",
+  // Required for clothing.
+  "color",
+  "gender",
+  "age_group",
 ]
 const OPENAI_REQUIRED = [
   "item_id",
