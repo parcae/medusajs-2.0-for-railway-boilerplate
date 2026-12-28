@@ -66,7 +66,7 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     key: "fris",
     kicker: "Herken je dit?",
     headline: "Je witte shirt na 10 wasbeurten? Gele oksels. Grauw wit.",
-    sub: "En klam na een lange werkdag. Tijd voor een nieuw wit shirt, nu van bamboe: gladder dan katoen en frisser na een lange dag.",
+    sub: "En klam na een lange werkdag. Tijd voor een nieuw wit shirt, nu van bamboe: zachter dan katoen en frisser na een lange dag.",
     leadImage: "model",
     pack: "2-pack",
   },
