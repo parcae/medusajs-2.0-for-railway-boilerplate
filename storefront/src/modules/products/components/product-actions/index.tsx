@@ -335,18 +335,22 @@ export default function ProductActions({
           and what it costs, why it is good, which cut, which size, is it
           there, buy. The choices and the button sit in a narrower column so
           they read as one block. */}
-      <div className="flex flex-col gap-y-6">
+      <div className="flex flex-col gap-y-10 small:gap-y-7">
         <ProductPrice
           product={product}
           variant={selectedVariant}
           count={
-            selectedVariant ? packCount(packOf(selectedVariant)) : undefined
+            selectedVariant && packOption
+              ? packCount(packOf(selectedVariant))
+              : undefined
           }
         />
 
-        {highlights}
+        {/* The line height of the price adds a few pixels of its own above the
+            benefits; without this the space above and below them differs. */}
+        <div className="-mt-2.5">{highlights}</div>
 
-        <div className="flex flex-col gap-y-5 small:max-w-[440px] pt-6 border-t border-brand-100">
+        <div className="flex flex-col gap-y-5 small:max-w-[440px]">
           {modelSwitcher}
 
           {(product.variants?.length ?? 0) > 1 && (
@@ -365,67 +369,76 @@ export default function ProductActions({
               {(product.options || [])
                 .filter((option) => option.id !== packOption?.id)
                 .map((option) => (
-                  <OptionSelect
-                    key={option.id}
-                    option={option}
-                    current={options[option.title ?? ""]}
-                    updateOption={setOptionValue}
-                    title={option.title ?? ""}
-                    isAvailable={isAvailable(option.title ?? "")}
-                    data-testid="product-options"
-                    disabled={!!disabled || isAdding}
-                  />
-                ))}
-              {fit && sizeOption && (
-                <details className="text-sm" data-testid="size-chart">
-                  <summary className="cursor-pointer underline text-brand-700 hover:text-brand-800">
-                    Bekijk de maten in centimeters
-                  </summary>
-                  <div className="mt-3">
-                    <SizeTable
-                      fit={fit}
-                      current={options[sizeOption.title ?? ""]}
+                  <div key={option.id} className="relative">
+                    <OptionSelect
+                      option={option}
+                      current={options[option.title ?? ""]}
+                      updateOption={setOptionValue}
+                      title={option.title ?? ""}
+                      isAvailable={isAvailable(option.title ?? "")}
+                      data-testid="product-options"
+                      disabled={!!disabled || isAdding}
+                      hideHint={!!fit}
                     />
-                    <p className="mt-3 text-xs text-brand-800/80">
-                      Gemeten aan het shirt, plat neergelegd.{" "}
-                      <LocalizedClientLink
-                        href="/maatgids"
-                        className="underline text-brand-700 hover:text-brand-800"
-                      >
-                        Hoe meet je dat?
-                      </LocalizedClientLink>
-                    </p>
+                    {/* The link sits on the label's row, at the right, and
+                        the table opens under the sizes. */}
+                    {fit && option.id === sizeOption?.id && (
+                      <details className="text-sm" data-testid="size-chart">
+                        <summary className="absolute -top-2 right-0 py-2 list-none [&::-webkit-details-marker]:hidden cursor-pointer underline text-brand-700 hover:text-brand-800">
+                          Maattabel
+                        </summary>
+                        <div className="mt-4">
+                          <p className="mb-3">
+                            Valt normaal: kies je gebruikelijke maat.
+                          </p>
+                          <SizeTable
+                            fit={fit}
+                            current={options[sizeOption?.title ?? ""]}
+                          />
+                          <p className="mt-3 text-xs text-brand-800/80">
+                            Gemeten aan het shirt, plat neergelegd.{" "}
+                            <LocalizedClientLink
+                              href="/maatgids"
+                              className="underline text-brand-700 hover:text-brand-800"
+                            >
+                              Hoe meet je dat?
+                            </LocalizedClientLink>
+                          </p>
+                        </div>
+                      </details>
+                    )}
                   </div>
-                </details>
-              )}
+                ))}
             </div>
           )}
 
-          <StockLine
-            variantSelected={!!selectedVariant}
-            inStock={inStock}
-            quantity={stockQuantity}
-          />
+          <div className="flex flex-col gap-y-2.5 pt-2">
+            <StockLine
+              variantSelected={!!selectedVariant}
+              inStock={inStock}
+              quantity={stockQuantity}
+            />
 
-          <Button
-            ref={showBar.buttonRef}
-            onClick={handleAddToCart}
-            disabled={!inStock || !selectedVariant || !!disabled || isAdding}
-            variant="primary"
-            size="large"
-            className="w-full h-12 text-base"
-            isLoading={isAdding}
-            data-testid="add-product-button"
-          >
-            {!selectedVariant
-              ? "Kies je maat"
-              : !inStock
-              ? "Uitverkocht"
-              : "In winkelmand"}
-          </Button>
-          <ErrorMessage error={error} data-testid="add-product-error-message" />
+            <Button
+              ref={showBar.buttonRef}
+              onClick={handleAddToCart}
+              disabled={!inStock || !selectedVariant || !!disabled || isAdding}
+              variant="primary"
+              size="large"
+              className="w-full h-12 text-base"
+              isLoading={isAdding}
+              data-testid="add-product-button"
+            >
+              {!selectedVariant
+                ? "Kies je maat"
+                : !inStock
+                ? "Uitverkocht"
+                : "In winkelmand"}
+            </Button>
+            <ErrorMessage error={error} data-testid="add-product-error-message" />
+          </div>
 
-          <BuyBoxTrust />
+          <BuyBoxTrust variant={selectedVariant} />
         </div>
 
         <MobileActions

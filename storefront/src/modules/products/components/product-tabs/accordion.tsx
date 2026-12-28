@@ -75,7 +75,9 @@ const Item: React.FC<AccordionItemProps> = ({
       <AccordionPrimitive.Content
         forceMount={forceMountContent}
         className={clx(
-          "radix-state-closed:animate-accordion-close radix-state-open:animate-accordion-open radix-state-closed:pointer-events-none px-1"
+          "radix-state-closed:animate-accordion-close radix-state-open:animate-accordion-open radix-state-closed:pointer-events-none px-1",
+          // Kept in the page while closed, so it has to be hidden by hand.
+          forceMountContent && "radix-state-closed:hidden"
         )}
       >
         <div className="inter-base-regular group-radix-state-closed:animate-accordion-close">

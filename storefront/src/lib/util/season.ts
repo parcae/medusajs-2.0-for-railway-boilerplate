@@ -23,11 +23,10 @@ type SeasonalCopy = {
   // Short benefit for the benefit bar: title and one line.
   benefitTitle: string
   benefitText: string
-  // Product page highlight next to the icon.
-  highlight: string
   // Hero: one sentence about temperature.
   heroLine: string
-  // "Waarom bamboe" cards on temperature and on moisture. Both name both
+  // "Waarom bamboe" cards on temperature and on moisture; the title is also
+  // the temperature line under the price on the product page. Both name both
   // seasons at the owner's request; only the order follows the season.
   whyTitle: string
   whyText: string
@@ -39,7 +38,6 @@ const COPY: Record<Season, SeasonalCopy> = {
     announcement: "Verkoelend op warme dagen: bamboe voert warmte af",
     benefitTitle: "Verkoelend",
     benefitText: "Voert warmte en vocht af",
-    highlight: "Verkoelend: voert warmte en vocht sneller af dan katoen",
     heroLine: "verkoelend op warme dagen",
     whyTitle: "Koel in de zomer, warm in de winter",
     whyText:
@@ -51,7 +49,6 @@ const COPY: Record<Season, SeasonalCopy> = {
     announcement: "Warm en zacht: bamboe isoleert op koude dagen",
     benefitTitle: "Isolerend",
     benefitText: "Houdt warmte vast",
-    highlight: "Isolerend: houdt een warme luchtlaag vast, ideaal onder een trui",
     heroLine: "isolerend op koude dagen",
     whyTitle: "Warm in de winter, koel in de zomer",
     whyText:

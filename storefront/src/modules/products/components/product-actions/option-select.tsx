@@ -13,6 +13,8 @@ type OptionSelectProps = {
   // A value with no stock in any variant stays clickable (the button then
   // says sold out) but is shown struck through, so it is never a surprise.
   isAvailable?: (value: string) => boolean
+  // The buy box has its size table link in the place of the size advice.
+  hideHint?: boolean
   "data-testid"?: string
 }
 
@@ -22,6 +24,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   updateOption,
   title,
   isAvailable,
+  hideHint,
   "data-testid": dataTestId,
   disabled,
 }) => {
@@ -36,7 +39,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
           <span className="font-semibold">{label}:</span>{" "}
           <span data-testid="selected-option-value">{current ?? "kies"}</span>
         </span>
-        {isSizeOption(title) && (
+        {isSizeOption(title) && !hideHint && (
           <span className="text-xs text-brand-800/70">
             Valt normaal: kies je gebruikelijke maat
           </span>
