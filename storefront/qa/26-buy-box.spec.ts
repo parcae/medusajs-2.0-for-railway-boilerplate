@@ -112,4 +112,16 @@ test.describe("buy box", () => {
     await expect(page.getByTestId("product-description")).toBeVisible()
     await expect(page.getByTestId("related-products-container")).toBeVisible()
   })
+
+  // A 13 inch MacBook with the Dock and a bookmarks bar leaves about 700
+  // pixels for the page.
+  test("a 13 inch laptop shows the button without scrolling", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 700 })
+    await openProduct(page)
+    await expect(page.getByTestId("add-product-button").first()).toBeInViewport({
+      ratio: 1,
+    })
+  })
 })

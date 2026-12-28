@@ -30,25 +30,31 @@ const AngleHero = ({
     : undefined
   return (
     <div
-      className="content-container pt-4 small:pt-8 pb-2 small:pb-0"
+      className="content-container pt-4 small:pt-5 pb-2 small:pb-0"
       data-testid="angle-hero"
       data-angle={angle.key}
     >
       <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
         {angle.kicker}
       </p>
-      <p className="mt-1 text-2xl small:text-4xl font-bold leading-tight max-w-3xl">
+      <p className="mt-1 text-2xl small:text-3xl font-bold leading-tight max-w-3xl">
         {angle.headline}
       </p>
-      <p className="mt-2 text-base text-brand-800/80 max-w-2xl">{angle.sub}</p>
-      {pack && (
-        <p className="mt-2 text-base font-semibold" data-testid="angle-pack">
-          {packLabel(pack.count)} voor {money(pack.amount, pack.currency)}
-          {" · "}
-          {money(pack.perShirt, pack.currency)} per shirt
-          {pack.amount >= FREE_SHIPPING_FROM && " · gratis verzonden"}
+      {/* The sub line and the price share a line on a desktop, to keep the
+          button in the buy box below as high as possible. */}
+      <div className="small:flex small:flex-wrap small:gap-x-4">
+        <p className="mt-2 text-base text-brand-800/80 max-w-2xl">
+          {angle.sub}
         </p>
-      )}
+        {pack && (
+          <p className="mt-2 text-base font-semibold" data-testid="angle-pack">
+            {packLabel(pack.count)} voor {money(pack.amount, pack.currency)}
+            {" · "}
+            {money(pack.perShirt, pack.currency)} per shirt
+            {pack.amount >= FREE_SHIPPING_FROM && " · gratis verzonden"}
+          </p>
+        )}
+      </div>
       {deadline && (
         <p
           className="mt-3 inline-block rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-800"

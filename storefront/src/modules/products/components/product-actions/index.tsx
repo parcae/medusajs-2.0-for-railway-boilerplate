@@ -1,5 +1,6 @@
 "use client"
 
+import { ShoppingBag } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { isEqual } from "lodash"
 import { useParams, useRouter } from "next/navigation"
@@ -19,6 +20,8 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import MobileActions from "./mobile-actions"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
+import { announceAdding } from "@lib/util/cart-adding"
+import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import { fitOf } from "@lib/util/size-chart"
 import { isSizeOption, sizeRank } from "@lib/util/sizes"
@@ -289,6 +292,17 @@ export default function ProductActions({
 
     setIsAdding(true)
     setError(null)
+    announceAdding({
+      status: "adding",
+      item: {
+        variantId: selectedVariant.id,
+        title: product.title,
+        options: Object.values(options).filter(Boolean).join(" · "),
+        price: getProductPrice({ product, variantId: selectedVariant.id })
+          .variantPrice?.calculated_price,
+        thumbnail: product.thumbnail,
+      },
+    })
 
     try {
       const result = await addToCart({
@@ -298,6 +312,7 @@ export default function ProductActions({
       })
       if (result?.error) {
         setError(result.error)
+        announceAdding({ status: "failed" })
         return
       }
 
@@ -325,6 +340,7 @@ export default function ProductActions({
         e?.message ??
           "Toevoegen aan je winkelmand is mislukt. Probeer het opnieuw."
       )
+      announceAdding({ status: "failed" })
     } finally {
       setIsAdding(false)
     }
@@ -335,8 +351,10 @@ export default function ProductActions({
       {/* The buy box builds up in the order a shopper decides: what it is
           and what it costs, why it is good, which cut, which size, is it
           there, buy. The choices and the button sit in a narrower column so
-          they read as one block. */}
-      <div className="flex flex-col gap-y-10 small:gap-y-7">
+          they read as one block. On a desktop everything is packed closer, or
+          a 13 inch laptop shows the button only after scrolling past the
+          photos: keep its lower edge within some 700 pixels of the top. */}
+      <div className="flex flex-col gap-y-10 small:gap-y-5">
         <ProductPrice
           product={product}
           variant={selectedVariant}
@@ -349,13 +367,13 @@ export default function ProductActions({
 
         {/* The line height of the price adds a few pixels of its own above the
             benefits; without this the space above and below them differs. */}
-        <div className="-mt-2">{highlights}</div>
+        <div className="-mt-2 small:-mt-1">{highlights}</div>
 
-        <div className="flex flex-col gap-y-5 small:max-w-[440px]">
+        <div className="flex flex-col gap-y-5 small:gap-y-3.5 small:max-w-[440px]">
           {modelSwitcher}
 
           {(product.variants?.length ?? 0) > 1 && (
-            <div className="flex flex-col gap-y-4">
+            <div className="flex flex-col gap-y-4 small:gap-y-3.5">
               {packOption && packs.length > 1 && (
                 <PackSelect
                   packs={packs}
@@ -385,7 +403,7 @@ export default function ProductActions({
                         the table opens under the sizes. */}
                     {fit && option.id === sizeOption?.id && (
                       <details className="text-sm" data-testid="size-chart">
-                        <summary className="absolute -top-2 right-0 py-2 list-none [&::-webkit-details-marker]:hidden cursor-pointer underline text-brand-700 hover:text-brand-800">
+                        <summary className="absolute -top-2 small:top-0.5 right-0 py-2 list-none [&::-webkit-details-marker]:hidden cursor-pointer underline text-brand-700 hover:text-brand-800">
                           Maattabel
                         </summary>
                         <div className="mt-4">
@@ -413,7 +431,7 @@ export default function ProductActions({
             </div>
           )}
 
-          <div className="flex flex-col gap-y-2.5 pt-2">
+          <div className="flex flex-col gap-y-2.5 small:gap-y-2 pt-2 small:pt-0.5">
             <StockLine
               variantSelected={!!selectedVariant}
               inStock={inStock}
@@ -431,11 +449,16 @@ export default function ProductActions({
               isLoading={isAdding}
               data-testid="add-product-button"
             >
-              {!selectedVariant
-                ? "Kies je maat"
-                : !inStock
-                ? "Uitverkocht"
-                : "In winkelmand"}
+              {!selectedVariant ? (
+                "Kies je maat"
+              ) : !inStock ? (
+                "Uitverkocht"
+              ) : (
+                <>
+                  <ShoppingBag className="shrink-0" />
+                  In winkelmand
+                </>
+              )}
             </Button>
             <ErrorMessage error={error} data-testid="add-product-error-message" />
           </div>

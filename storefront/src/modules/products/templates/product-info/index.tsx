@@ -71,16 +71,18 @@ export const ProductHighlights = () => {
   ]
   return (
     <ul
-      className="flex flex-col gap-y-3"
+      className="flex flex-col gap-y-3 small:gap-y-1"
       data-testid="product-highlights"
     >
       {highlights.map((h) => (
         <li key={h.title} className="flex items-center gap-x-3">
-          <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-100 text-brand-700 shrink-0">
-            <Icon name={h.icon} className="w-5 h-5" />
+          <span className="flex items-center justify-center w-9 h-9 small:w-6 small:h-6 rounded-full bg-brand-100 text-brand-700 shrink-0">
+            <Icon name={h.icon} className="w-5 h-5 small:w-3.5 small:h-3.5" />
           </span>
-          <span className="flex flex-col leading-snug">
-            <span className="text-base leading-snug font-semibold">
+          {/* On one line on a desktop: with two lines each, the add to cart
+              button fell just below the edge of a 13 inch laptop. */}
+          <span className="flex flex-col small:flex-row small:items-baseline small:gap-x-2 leading-snug">
+            <span className="text-base small:text-sm leading-snug font-semibold">
               {h.title}
             </span>
             <span className="text-[13px] min-[380px]:text-sm leading-snug text-brand-800">

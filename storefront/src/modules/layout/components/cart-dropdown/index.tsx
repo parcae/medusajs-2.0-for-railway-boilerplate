@@ -7,12 +7,17 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react"
-import { Button } from "@medusajs/ui"
-import { Minus, Plus, ShoppingBag, XMark } from "@medusajs/icons"
+import { Button, clx } from "@medusajs/ui"
+import { Minus, Plus, ShoppingBag, Spinner, XMark } from "@medusajs/icons"
 import { usePathname, useRouter } from "next/navigation"
 import { Fragment, useEffect, useRef, useState, useTransition } from "react"
 
 import { updateLineItem } from "@lib/data/cart"
+import {
+  AddingItem,
+  AddingState,
+  CART_ADDING_EVENT,
+} from "@lib/util/cart-adding"
 import { convertToLocale } from "@lib/util/money"
 import { FREE_SHIPPING_FROM, SHIPPING_TO } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
@@ -26,9 +31,11 @@ import FreeShipping from "@modules/cart/components/free-shipping"
 
 /**
  * The cart as a drawer that slides in from the right. It opens when the
- * shopper clicks the bag and by itself whenever the number of items goes up,
- * so "added to cart" is confirmed where the next step (checkout) is one click
- * away. It does not open on the cart and checkout pages.
+ * shopper clicks the bag, by itself as soon as an add to cart starts (with the
+ * new item marked as on its way until the server has it), and whenever the
+ * number of items goes up some other way, so "added to cart" is confirmed
+ * where the next step (checkout) is one click away. It does not open by itself
+ * on the cart and checkout pages.
  */
 const CartDropdown = ({
   cart: cartState,
@@ -42,14 +49,53 @@ const CartDropdown = ({
     cartState?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0
   const previousTotal = useRef<number>(totalItems)
 
+  // The item on its way, and how many items there were when it set off. Once
+  // the count is higher the cart has it, in the same render, so it never shows
+  // twice.
+  const [started, setStarted] = useState<{
+    item: AddingItem
+    before: number
+  } | null>(null)
+  const adding =
+    started && totalItems <= started.before ? started.item : undefined
+
   useEffect(() => {
     const onCartOrCheckout =
       pathname.includes("/cart") || pathname.includes("/checkout")
-    if (totalItems > previousTotal.current && !onCartOrCheckout) {
+    // An add that announced itself has already opened the drawer. A shopper
+    // who closed it in the meantime does not get it back.
+    if (totalItems > previousTotal.current && !onCartOrCheckout && !started) {
       setOpen(true)
     }
+    if (totalItems !== previousTotal.current) {
+      setStarted(null)
+    }
     previousTotal.current = totalItems
-  }, [totalItems, pathname])
+  }, [totalItems, pathname, started])
+
+  useEffect(() => {
+    const onAdding = (event: Event) => {
+      const state = (event as CustomEvent<AddingState>).detail
+      if (state.status === "adding") {
+        setStarted({ item: state.item, before: previousTotal.current })
+        setOpen(true)
+      } else {
+        // The error shows at the button, which the drawer would cover.
+        setStarted(null)
+        setOpen(false)
+      }
+    }
+    window.addEventListener(CART_ADDING_EVENT, onAdding)
+    return () => window.removeEventListener(CART_ADDING_EVENT, onAdding)
+  }, [])
+
+  // Never leave the drawer waiting: should the new count not come through, it
+  // falls back to the cart as it is known here.
+  useEffect(() => {
+    if (!started) return
+    const timer = setTimeout(() => setStarted(null), 10000)
+    return () => clearTimeout(timer)
+  }, [started])
 
   // Close on navigation, e.g. after clicking a product in the drawer.
   useEffect(() => {
@@ -72,6 +118,10 @@ const CartDropdown = ({
   const items = [...(cartState?.items ?? [])].sort((a, b) =>
     (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
   )
+
+  const addingToLine =
+    adding && items.some((item) => item.variant_id === adding.variantId)
+  const shownTotal = totalItems + (adding ? 1 : 0)
 
   return (
     <>
@@ -122,7 +172,7 @@ const CartDropdown = ({
               >
                 <div className="flex items-center justify-between px-6 h-16 border-b border-brand-100">
                   <DialogTitle className="font-display text-lg font-semibold">
-                    Winkelmand {totalItems > 0 && `(${totalItems})`}
+                    Winkelmand {shownTotal > 0 && `(${shownTotal})`}
                   </DialogTitle>
                   <button
                     type="button"
@@ -134,12 +184,17 @@ const CartDropdown = ({
                   </button>
                 </div>
 
-                {items.length ? (
+                {items.length || adding ? (
                   <>
                     <ul className="flex-1 overflow-y-auto px-6 divide-y divide-brand-100">
+                      {adding && !addingToLine && <AddingLine item={adding} />}
                       {items.map((item) => (
                         <li
-                          className="grid grid-cols-[88px_1fr] gap-x-4 py-5"
+                          className={clx(
+                            "grid grid-cols-[88px_1fr] gap-x-4 py-5",
+                            item.variant_id === adding?.variantId &&
+                              "animate-pulse"
+                          )}
                           key={item.id}
                           data-testid="cart-item"
                         >
@@ -191,10 +246,13 @@ const CartDropdown = ({
                     {/* Kept to a few short rows so the item list keeps the
                         room, and an upsell or bundle offer can go at the end
                         of that list without pushing the button out of view. */}
+                    {/* Not before the first item is really in the cart: there
+                        is nothing to total or check out yet. */}
+                    {cartState && items.length > 0 && (
                     <div className="border-t border-brand-100 px-6 pt-3 pb-4 flex flex-col gap-y-2.5 bg-cream">
                       <FreeShipping
                         itemTotal={itemsTotal}
-                        currencyCode={cartState!.currency_code}
+                        currencyCode={cartState.currency_code}
                       />
                       <div className="flex items-baseline justify-between">
                         <span className="text-sm font-semibold">
@@ -210,7 +268,7 @@ const CartDropdown = ({
                         >
                           {convertToLocale({
                             amount: itemsTotal,
-                            currency_code: cartState!.currency_code,
+                            currency_code: cartState.currency_code,
                           })}
                         </span>
                       </div>
@@ -231,7 +289,7 @@ const CartDropdown = ({
                                 ? "Gratis"
                                 : convertToLocale({
                                     amount: shippingCost,
-                                    currency_code: cartState!.currency_code,
+                                    currency_code: cartState.currency_code,
                                   })}
                             </span>
                           </div>
@@ -243,7 +301,7 @@ const CartDropdown = ({
                             >
                               {convertToLocale({
                                 amount: itemsTotal + shippingCost,
-                                currency_code: cartState!.currency_code,
+                                currency_code: cartState.currency_code,
                               })}
                             </span>
                           </div>
@@ -260,6 +318,7 @@ const CartDropdown = ({
                       </LocalizedClientLink>
                       <CartTrust />
                     </div>
+                    )}
                   </>
                 ) : (
                   <div className="flex-1 flex flex-col gap-y-4 items-center justify-center px-6 text-center">
@@ -306,6 +365,33 @@ const CartTrust = () => (
       </li>
     ))}
   </ul>
+)
+
+/**
+ * The item that is being added, until the server's version of the line takes
+ * its place. No quantity or remove buttons: there is no line yet to act on.
+ */
+const AddingLine = ({ item }: { item: AddingItem }) => (
+  <li
+    className="grid grid-cols-[88px_1fr] gap-x-4 py-5"
+    data-testid="cart-item-adding"
+  >
+    <Thumbnail thumbnail={item.thumbnail} size="square" alt={item.title} />
+    <div className="flex flex-col gap-y-1 min-w-0">
+      <div className="flex items-start justify-between gap-x-3">
+        <span className="text-sm font-medium leading-snug">{item.title}</span>
+        {item.price && <span>{item.price}</span>}
+      </div>
+      <span className="text-xs text-brand-800/70">{item.options}</span>
+      <span
+        className="mt-2 flex items-center gap-x-2 text-sm text-brand-700"
+        role="status"
+      >
+        <Spinner className="animate-spin" />
+        Wordt toegevoegd
+      </span>
+    </div>
+  </li>
 )
 
 const QuantityStepper = ({

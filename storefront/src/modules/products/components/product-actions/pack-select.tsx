@@ -31,17 +31,21 @@ const PackSelect: React.FC<PackSelectProps> = ({
   const cheapestPerShirt = Math.min(...packs.map((p) => p.perShirt))
 
   return (
-    <div className="flex flex-col gap-y-2">
-      <span className="text-sm">
-        <span className="font-semibold">Aantal:</span>{" "}
-        <span data-testid="selected-pack">
+    // On a desktop the label sits next to the tiles, in line with the rows for
+    // the cut above it; the ringed tile says which one is chosen.
+    <div className="flex flex-col gap-y-2 small:flex-row small:items-center small:gap-x-3">
+      <span className="text-sm small:w-[68px] small:shrink-0">
+        <span className="font-semibold">
+          Aantal<span className="small:hidden">:</span>
+        </span>{" "}
+        <span className="small:hidden" data-testid="selected-pack">
           {current
             ? packLabel(packs.find((p) => p.value === current)?.count ?? 1)
             : "kies"}
         </span>
       </span>
       <div
-        className="grid grid-cols-3 gap-2"
+        className="grid grid-cols-3 gap-2 small:flex-1"
         role="radiogroup"
         aria-label="Aantal shirts"
         data-testid="pack-options"
@@ -62,7 +66,7 @@ const PackSelect: React.FC<PackSelectProps> = ({
               disabled={disabled}
               data-testid="pack-button"
               className={clx(
-                "relative flex flex-col items-center text-center rounded-xl border px-0.5 pt-3.5 pb-2.5 transition-colors cursor-pointer",
+                "relative flex flex-col items-center text-center rounded-xl border px-0.5 pt-3.5 pb-2.5 small:pt-2.5 small:pb-1.5 transition-colors cursor-pointer",
                 selected
                   ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50"
                   : "border-brand-300 bg-white shadow-sm hover:border-brand-600 hover:bg-brand-50/60",
