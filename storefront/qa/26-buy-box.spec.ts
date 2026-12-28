@@ -42,6 +42,16 @@ test.describe("buy box", () => {
     await expect(count).toHaveText("voor 1 shirt")
   })
 
+  test("the stock line names the delivery time", async ({ page }) => {
+    await openProduct(page)
+    const line = page.getByTestId("stock-line")
+    test.skip(
+      !/voorraad/.test((await line.textContent()) ?? ""),
+      "the preselected size is sold out"
+    )
+    await expect(line).toContainText(/levering in \d-\d werkdagen/)
+  })
+
   test("the size table opens from the link next to the size", async ({
     page,
   }) => {
@@ -69,6 +79,31 @@ test.describe("buy box", () => {
 
     await page.getByRole("button", { name: "Beschrijving" }).click()
     await expect(description).toBeVisible()
+  })
+
+  test("the bar's buttons keep their width whatever the size", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 760 })
+    await openProduct(page)
+    const sizes = page
+      .getByTestId("product-container")
+      .getByTestId("option-button")
+      .filter({ hasText: /^(S|M|L|XL|XXL)$/ })
+    await expect(sizes.first()).toBeVisible()
+    const widths = new Set<number>()
+    for (const pack of [/1 shirt/, /4 shirts/]) {
+      await page.getByRole("radio", { name: pack }).first().click()
+      for (const size of await sizes.all()) {
+        await size.click()
+        await expect(page.getByTestId("mobile-actions-button")).toContainText(
+          `${await size.innerText()} ·`
+        )
+        const box = await page.getByTestId("mobile-cart-button").boundingBox()
+        widths.add(Math.round(box!.width))
+      }
+    }
+    expect([...widths]).toHaveLength(1)
   })
 
   test("a desktop opens the description by itself", async ({ page }) => {

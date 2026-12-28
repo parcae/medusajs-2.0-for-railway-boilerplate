@@ -47,9 +47,8 @@ export default async function ShippingPage(props: {
         </p>
       </PolicySection>
 
-      {/* These times are also in SHIPPING_TO and HANDLING_DAYS
-          (lib/util/packs.ts), which the product JSON-LD reads. Change them
-          together. */}
+      {/* The 1 working day is also HANDLING_DAYS (lib/util/packs.ts), which the
+          product JSON-LD reads. Change them together. */}
       <PolicySection title="Wanneer je je bestelling krijgt">
         <p>
           Bestellingen die op voorraad zijn, versturen we binnen 1 werkdag
@@ -57,8 +56,12 @@ export default async function ShippingPage(props: {
           trace-code zodra je pakket onderweg is.
         </p>
         <ul>
-          <li>Nederland: meestal 1 tot 2 werkdagen na verzending</li>
-          <li>België: meestal 2 tot 3 werkdagen na verzending</li>
+          {Object.values(SHIPPING_TO).map((country) => (
+            <li key={country.name}>
+              {country.name}: meestal {country.deliveryDays[0]} tot{" "}
+              {country.deliveryDays[1]} werkdagen na je bestelling
+            </li>
+          ))}
         </ul>
         <p>
           We verzenden met PostNL of DHL. Een of twee shirts passen door de

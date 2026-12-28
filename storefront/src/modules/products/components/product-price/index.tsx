@@ -26,14 +26,14 @@ export default function ProductPrice({
   }
 
   return (
-    <div className="flex items-baseline flex-wrap gap-x-3 gap-y-1">
+    <div className="flex items-baseline flex-wrap gap-x-2 gap-y-1">
       <span
-        className={clx("text-3xl font-bold font-display", {
+        className={clx("text-xl font-semibold font-display", {
           "text-red-700": selectedPrice.price_type === "sale",
         })}
       >
         {!variant && (
-          <span className="text-base font-semibold mr-1">Vanaf</span>
+          <span className="text-base font-medium mr-1">Vanaf</span>
         )}
         <span
           data-testid="product-price"
@@ -60,7 +60,7 @@ export default function ProductPrice({
           shirt. The price per shirt is in the pack tiles and the shipping
           costs are under the button, so neither is repeated here. */}
       {variant && !!count && (
-        <span className="text-lg font-semibold" data-testid="price-count">
+        <span className="text-base text-brand-800" data-testid="price-count">
           voor {packLabel(count)}
         </span>
       )}

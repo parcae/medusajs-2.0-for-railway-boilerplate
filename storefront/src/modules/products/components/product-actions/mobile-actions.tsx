@@ -206,7 +206,13 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                       <button
                         type="button"
                         onClick={open}
-                        className="flex items-center justify-between gap-x-2 h-12 px-4 rounded-lg border border-brand-200 text-sm font-semibold min-w-[96px]"
+                        // A fixed width that fits the longest choice, "XXL · 4
+                        // shirts". Sized by its text, the button grew and
+                        // shrank with every size, and the cart button with it.
+                        className={clx(
+                          "flex items-center justify-between gap-x-2 h-12 px-3.5 rounded-lg border border-brand-200 text-sm font-semibold whitespace-nowrap shrink-0 lg:w-24",
+                          showPacks ? "w-[152px]" : "w-24"
+                        )}
                         data-testid="mobile-actions-button"
                         aria-label="Maat of aantal wijzigen"
                       >
@@ -247,7 +253,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                     <Button
                       onClick={handleAddToCart}
                       disabled={!inStock || !variant}
-                      className="flex-1 h-12 text-base"
+                      className="flex-1 min-w-0 px-2 h-12 text-base whitespace-nowrap"
                       isLoading={isAdding}
                       data-testid="mobile-cart-button"
                     >
