@@ -27,10 +27,6 @@ export const AD_ANGLES = [
 
 export type AdAngleKey = (typeof AD_ANGLES)[number]
 
-// Mirrors IconName in modules/home/components/why-bamboo/icons, repeated here
-// so the middleware does not pull a React module into the Edge bundle.
-type AngleIcon = "thermo" | "fresh" | "feather" | "leaf" | "skin" | "drop"
-
 export type AdAngle = {
   key: AdAngleKey
   // Small line above the headline.
@@ -38,8 +34,6 @@ export type AdAngle = {
   // The ad's promise, in the ad's own words.
   headline: string
   sub: string
-  // Shown first among the three benefits in the buy box.
-  highlight: { icon: AngleIcon; text: string }
   // Which photo leads: the model for a feeling, the packshot for the product.
   leadImage: "model" | "packshot"
   // Pack preselected in the buy box, with its price repeated under the
@@ -55,10 +49,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Voor koude dagen",
     headline: "Het shirt dat warm houdt zonder klam te worden",
     sub: "Bamboevezel houdt een warme luchtlaag vast en voert vocht af. Ideaal onder je trui of overhemd.",
-    highlight: {
-      icon: "thermo",
-      text: "Isolerend: houdt een warme luchtlaag vast, ideaal onder een trui",
-    },
     leadImage: "model",
   },
   koel: {
@@ -66,10 +56,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Voor warme dagen",
     headline: "Het shirt dat koel blijft als het warm is",
     sub: "Bamboe voert warmte en vocht sneller af dan katoen. Nooit meer een plakkerig shirt.",
-    highlight: {
-      icon: "thermo",
-      text: "Verkoelend: voert warmte en vocht sneller af dan katoen",
-    },
     leadImage: "model",
   },
   // For the ad that opens on the shirt the visitor has now: yellowed armpits
@@ -81,10 +67,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Herken je dit?",
     headline: "Je witte shirt na 10 wasbeurten? Gele oksels. Grauw wit.",
     sub: "En klam na een lange werkdag. Tijd voor een nieuw wit shirt, nu van bamboe: gladder dan katoen en frisser na een lange dag.",
-    highlight: {
-      icon: "drop",
-      text: "Neemt vocht snel op: minder klam na een lange dag",
-    },
     leadImage: "model",
     pack: "2-pack",
   },
@@ -93,7 +75,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Voel het verschil",
     headline: "Zachter dan elk katoenen shirt dat je hebt",
     sub: "De gladde, ronde bamboevezel voelt zijdezacht op je huid. Eén keer dragen en je wilt niet meer terug.",
-    highlight: { icon: "feather", text: "Zijdezacht: gladder dan katoen" },
     leadImage: "model",
   },
   cadeau: {
@@ -101,7 +82,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Cadeautip voor hem",
     headline: "Een cadeau dat hij écht elke dag draagt",
     sub: "Zijdezacht, fris en warm in de winter. Het witte shirt waar hij niet meer zonder wil.",
-    highlight: { icon: "skin", text: "Een cadeau dat hij elke dag gebruikt" },
     leadImage: "packshot",
     pack: "2-pack",
     // Last order day for delivery before Christmas. Check against the carrier
@@ -116,7 +96,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Bewust basics kopen",
     headline: "Een witte basic met een kleinere voetafdruk",
     sub: "Bamboe groeit snel en heeft weinig water nodig. Gemengd met biologisch katoen, in een shirt dat lang meegaat.",
-    highlight: { icon: "leaf", text: "Bamboe groeit snel met weinig water" },
     leadImage: "packshot",
   },
   // For ads that sell the stack of shirts for every day, so the buy box opens
@@ -126,7 +105,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Eén keer goed kopen",
     headline: "Vier shirts. Klaar.",
     sub: "Elke ochtend hetzelfde shirt. Elke ochtend lekker.",
-    highlight: { icon: "feather", text: "Zijdezacht: gladder dan katoen" },
     leadImage: "packshot",
     pack: "4-pack",
   },
@@ -138,10 +116,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Voor onder je overhemd",
     headline: "Je ondershirt hoort niemand te zien.",
     sub: "Een ronde hals piept bij een open boord vaak boven je overhemd uit. Een V-hals blijft uit beeld.",
-    highlight: {
-      icon: "feather",
-      text: "Zacht op je huid, de hele dag onder je overhemd",
-    },
     leadImage: "packshot",
     pack: "2-pack",
   },
@@ -152,7 +126,6 @@ const ANGLES: Record<AdAngleKey, AdAngle> = {
     kicker: "Voor hem",
     headline: "Nieuwe shirts koopt hij zelf toch niet.",
     sub: "Leg vier zachte witte bamboe shirts in zijn kast. Maat niet zeker? Kijk in een shirt dat hem goed past. Je hebt 14 dagen bedenktijd.",
-    highlight: { icon: "feather", text: "Zachter en gladder dan katoen" },
     leadImage: "model",
     pack: "4-pack",
   },

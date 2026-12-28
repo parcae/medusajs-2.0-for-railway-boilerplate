@@ -1,7 +1,7 @@
 import { clx } from "@medusajs/ui"
 
 import { getProductPrice } from "@lib/util/get-product-price"
-import { FREE_SHIPPING_FROM, money } from "@lib/util/packs"
+import { packLabel } from "@lib/util/packs"
 import { HttpTypes } from "@medusajs/types"
 
 export default function ProductPrice({
@@ -11,7 +11,7 @@ export default function ProductPrice({
 }: {
   product: HttpTypes.StoreProduct
   variant?: HttpTypes.StoreProductVariant
-  // Shirts in the chosen pack, to show the price per shirt.
+  // Shirts in the chosen pack.
   count?: number
 }) {
   const { cheapestPrice, variantPrice } = getProductPrice({
@@ -56,24 +56,14 @@ export default function ProductPrice({
           </span>
         </>
       )}
-      <span className="text-xs text-brand-800/70">incl. btw</span>
-      {variant && (count ?? 1) > 1 && (
-        <span className="text-sm font-semibold text-brand-700">
-          {money(
-            Math.round((selectedPrice.calculated_price_number / count!) * 100) /
-              100,
-            selectedPrice.currency_code
-          )}{" "}
-          per shirt
+      {/* The count next to the price, or € 77,95 reads as the price of one
+          shirt. The price per shirt is in the pack tiles and the shipping
+          costs are under the button, so neither is repeated here. */}
+      {variant && !!count && (
+        <span className="text-lg font-semibold" data-testid="price-count">
+          voor {packLabel(count)}
         </span>
       )}
-      {/* Shipping said up front, so the checkout holds no surprise: the
-          threshold is the price rule on the shipping options. */}
-      <span className="basis-full text-sm text-brand-800/80">
-        {variant && selectedPrice.calculated_price_number >= FREE_SHIPPING_FROM
-          ? "Gratis verzending"
-          : `+ verzending, gratis vanaf ${money(FREE_SHIPPING_FROM)}`}
-      </span>
     </div>
   )
 }

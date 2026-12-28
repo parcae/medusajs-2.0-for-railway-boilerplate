@@ -45,9 +45,12 @@ const orderImages = (
 /**
  * Photos left, buy box right and sticky on desktop; on a phone the photos come
  * first and the buy box straight after, with the sticky add to cart bar once
- * it scrolls away. The buy box holds only what a decision needs: title, three
- * benefits, price, cut, size, stock, button and reassurance. Everything else
+ * it scrolls away. The buy box holds only what a decision needs: title, price,
+ * three benefits, cut, size, stock, button and reassurance. Everything else
  * (details, why bamboo, questions, the other cuts) follows below.
+ *
+ * A phone leaves out the benefit bar and the other cuts: "Waarom bamboe" comes
+ * straight after and says the same, and the cuts are choices in the buy box.
  */
 const ProductTemplate: React.FC<ProductTemplateProps> = ({
   product,
@@ -59,7 +62,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
     return notFound()
   }
 
-  const highlights = <ProductHighlights angle={angle} />
+  const highlights = <ProductHighlights />
 
   return (
     <>
@@ -78,7 +81,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         {/* On desktop the buy box spans both rows and sticks while the photos
             and details scroll past; it is short enough to fit any screen. */}
         <div className="small:row-span-2 small:col-start-2 small:row-start-1">
-          <div className="flex flex-col gap-y-5 small:sticky small:top-32">
+          <div className="flex flex-col gap-y-1.5 small:sticky small:top-32">
             <ProductInfo product={product} />
             <Suspense
               fallback={
@@ -115,13 +118,15 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         </div>
       </div>
 
-      <UspBar />
+      <div className="hidden small:block">
+        <UspBar />
+      </div>
       <WhyBamboo />
 
       <ProductReviews />
 
       <div
-        className="content-container py-16 small:py-24"
+        className="content-container hidden small:block small:py-24"
         data-testid="related-products-container"
       >
         <Suspense fallback={<SkeletonRelatedProducts />}>

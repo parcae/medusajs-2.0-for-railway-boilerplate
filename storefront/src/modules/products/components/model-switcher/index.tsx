@@ -61,22 +61,24 @@ export default async function ModelSwitcher({
   ].filter((row) => row.choices.length > 1)
 
   // Same small chips and label style as the size picker below it, so the
-  // cut and the size read as one set of choices rather than two widgets.
+  // cut and the size read as one set of choices rather than two widgets. The
+  // label sits next to its chips, and all chips are equally wide, so the two
+  // rows line up as a small table and take half the height.
   return (
     <div
-      className="flex flex-wrap gap-x-8 gap-y-4"
+      className="flex flex-col gap-y-2"
       data-testid="model-switcher"
     >
       {rows.map((row) => (
-        <div key={row.label} className="flex flex-col gap-y-2">
-          <span className="text-sm">
-            <span className="font-semibold">{row.label}:</span> {row.current}
+        <div key={row.label} className="flex items-center gap-x-3">
+          <span className="w-[68px] shrink-0 text-sm font-semibold">
+            {row.label}
           </span>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid flex-1 grid-cols-2 gap-2">
             {row.choices.map((choice) => {
               const selected = choice.value === row.current
               const className = clx(
-                "flex items-center justify-center h-10 px-4 rounded-lg border text-sm whitespace-nowrap transition-colors",
+                "flex items-center justify-center h-10 px-2 rounded-lg border text-sm whitespace-nowrap transition-colors",
                 selected
                   ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50 text-brand-900 font-semibold"
                   : "border-brand-200 bg-white text-brand-900 hover:border-brand-500"

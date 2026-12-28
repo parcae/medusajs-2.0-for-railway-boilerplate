@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+
 import Back from "@modules/common/icons/back"
 import FastDelivery from "@modules/common/icons/fast-delivery"
 import Refresh from "@modules/common/icons/refresh"
@@ -31,15 +33,27 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
     },
   ]
 
+  // The description opens by itself on a desktop, next to the buy box. On a
+  // phone it stays closed: it is long and says what "Waarom bamboe" right below
+  // says too. Its text is in the page either way, for search engines.
+  const [open, setOpen] = useState<string[]>([])
+  const first = tabs[0].label
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setOpen([first])
+    }
+  }, [first])
+
   return (
     <div className="w-full">
-      <Accordion type="multiple" defaultValue={[tabs[0]?.label]}>
+      <Accordion type="multiple" value={open} onValueChange={setOpen}>
         {tabs.map((tab, i) => (
           <Accordion.Item
             key={i}
             title={tab.label}
             headingSize="medium"
             value={tab.label}
+            forceMountContent={i === 0 ? true : undefined}
           >
             {tab.component}
           </Accordion.Item>
