@@ -1,7 +1,7 @@
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 import { cache } from "react"
-import { getCacheDirectives } from "./cookies"
+import { CATALOGUE_REVALIDATE, getCacheDirectives } from "./cookies"
 
 // See the note in regions.ts for why these are client.fetch calls rather than
 // the sdk.store.* helpers.
@@ -17,7 +17,7 @@ export const listCategories = cache(async function () {
       {
         method: "GET",
         query: { fields: "+category_children" },
-        ...(await getCacheDirectives("categories")),
+        ...(await getCacheDirectives("categories", CATALOGUE_REVALIDATE)),
       }
     )
     .then(({ product_categories }) => product_categories)
@@ -32,7 +32,7 @@ export const getCategoriesList = cache(async function (
     {
       method: "GET",
       query: { limit, offset },
-      ...(await getCacheDirectives("categories")),
+      ...(await getCacheDirectives("categories", CATALOGUE_REVALIDATE)),
     }
   )
 })
@@ -45,7 +45,7 @@ export const getCategoryByHandle = cache(async function (
     {
       method: "GET",
       query: { handle: categoryHandle },
-      ...(await getCacheDirectives("categories")),
+      ...(await getCacheDirectives("categories", CATALOGUE_REVALIDATE)),
     }
   )
 })

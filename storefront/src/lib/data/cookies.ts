@@ -34,6 +34,12 @@ export const getCacheTag = async (tag: string): Promise<string> => {
 }
 
 /**
+ * Lifetime in seconds of catalogue data (products, collections, categories).
+ * The same minute as the `revalidate` in app/[countryCode]/(main)/layout.tsx.
+ */
+export const CATALOGUE_REVALIDATE = 60
+
+/**
  * Fetch directives for a cacheable read.
  *
  * Deliberately never force-cache without a tag. An untagged force-cache entry
@@ -47,17 +53,34 @@ export const getCacheTag = async (tag: string): Promise<string> => {
  * every route that reads data through this at build time was kicked out of
  * static rendering with DYNAMIC_SERVER_USAGE. Saying nothing gets the same
  * safety without opting the whole storefront out of prerendering.
+ *
+ * Pass `revalidate` for anything an admin edits. The cache key holds the URL
+ * but not the tag, so every visitor shares one entry, and force-cache without
+ * a lifetime keeps it until the next deploy: the layout's `revalidate` does
+ * not reach a fetch that names its own cache mode. A description changed in
+ * the admin stayed old on the product pages that way, and price and stock
+ * come from the same read.
  */
 export const getCacheDirectives = async (
-  tag: string
-): Promise<{} | { cache: "force-cache"; next: { tags: string[] } }> => {
+  tag: string,
+  revalidate?: number
+): Promise<
+  | {}
+  | { cache: "force-cache"; next: { tags: string[]; revalidate?: number } }
+> => {
   const cacheTag = await getCacheTag(tag)
 
   if (!cacheTag) {
     return {}
   }
 
-  return { cache: "force-cache", next: { tags: [cacheTag] } }
+  return {
+    cache: "force-cache",
+    next: {
+      tags: [cacheTag],
+      ...(revalidate === undefined ? {} : { revalidate }),
+    },
+  }
 }
 
 /**
