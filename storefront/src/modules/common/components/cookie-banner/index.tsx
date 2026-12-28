@@ -26,8 +26,12 @@ import {
  * was the first thing every visitor from an ad saw.
  *
  * On a larger screen it may stand out instead: wider, with a light shade over
- * the page that does not block it. Only the banner is made more visible, never
- * one button over the other, so refusing stays as easy as accepting.
+ * the page that does not block it.
+ *
+ * "Alleen noodzakelijk" is outlined, at Martijn's request (2026-12-28), so that
+ * it stands out less than accepting. It keeps the same size, place and colour
+ * of text and border. The AP says a refuse button must not be less prominent
+ * than the accept button, so this is a known risk, not an oversight.
  */
 export default function CookieBanner() {
   const [open, setOpen] = useState(false)
@@ -136,7 +140,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={() => save({ analytics: false, marketing: false })}
-              className="flex-1 whitespace-nowrap rounded-md bg-brand-700 px-2 small:px-4 py-2.5 text-[13px] small:text-sm font-semibold text-white hover:bg-brand-800"
+              className="flex-1 whitespace-nowrap rounded-md border-2 border-brand-700 bg-white px-2 small:px-4 py-2 text-[13px] small:text-sm font-semibold text-brand-700 hover:bg-brand-50"
               data-testid="cookie-reject"
             >
               Alleen noodzakelijk
