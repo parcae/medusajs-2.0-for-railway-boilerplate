@@ -24,6 +24,10 @@ import {
  * On a phone it is kept short and sits above the add to cart bar (globals.css).
  * It used to cover more than half the screen, price and button included, which
  * was the first thing every visitor from an ad saw.
+ *
+ * On a larger screen it may stand out instead: wider, with a light shade over
+ * the page that does not block it. Only the banner is made more visible, never
+ * one button over the other, so refusing stays as easy as accepting.
  */
 export default function CookieBanner() {
   const [open, setOpen] = useState(false)
@@ -63,14 +67,19 @@ export default function CookieBanner() {
       className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-2 small:p-6 pointer-events-none"
       data-testid="cookie-banner"
     >
-      <div className="pointer-events-auto mx-auto max-w-2xl rounded-xl border border-brand-100 bg-white p-3 small:p-5 shadow-lg text-brand-900">
-        <h2 id="cookie-banner-title" className="sr-only small:not-sr-only font-display small:text-base small:font-semibold">
-          Cookies op bamboofirst.com
+      <div
+        aria-hidden="true"
+        className="hidden small:block fixed inset-0 -z-10 bg-brand-900/20"
+      />
+      <div className="pointer-events-auto mx-auto max-w-2xl small:max-w-3xl rounded-xl border border-brand-100 small:border-2 small:border-brand-700 bg-white p-3 small:p-7 shadow-lg small:shadow-2xl text-brand-900">
+        <h2 id="cookie-banner-title" className="sr-only small:not-sr-only font-display small:text-xl small:font-semibold">
+          Mag BambooFirst cookies gebruiken?
         </h2>
-        <p className="text-[13px] leading-snug small:mt-2 small:text-sm small:leading-relaxed text-brand-900/80">
-          Met jouw toestemming meten we met cookies hoe de site gebruikt wordt
-          (Google Analytics) en tonen we relevantere advertenties (Meta).
-          Aanpassen kan altijd via Cookie-instellingen onderaan de pagina.{" "}
+        <p className="text-[13px] leading-snug small:mt-3 small:text-base small:leading-relaxed text-brand-900/80">
+          We gebruiken cookies om je ervaring te verbeteren, het verkeer te
+          analyseren en advertenties af te stemmen. Sommige zijn noodzakelijk,
+          andere helpen ons begrijpen hoe je de site gebruikt. Je kunt je
+          voorkeuren altijd aanpassen.{" "}
           <a href={`/${country}/privacy`} className="underline underline-offset-2 text-brand-700">
             Privacybeleid
           </a>
