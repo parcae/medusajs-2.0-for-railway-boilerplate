@@ -31,17 +31,19 @@ export const FREE_SHIPPING_FROM = 50
 // (the same amounts sit in the FAQ, the product tabs and llms.txt), so change
 // them together. A country not listed here shows no shipping line.
 //
-// `transitDays` is the delivery time after dispatch that /shipping promises,
-// and the product JSON-LD repeats it for Google. Change the page with it.
+// `deliveryDays` is the time in working days from the order to the doormat, for
+// items in stock. /shipping, the stock line on the product page and the product
+// JSON-LD all read it from here.
 export const SHIPPING_TO: Record<
   string,
-  { name: string; price: number; transitDays: [number, number] }
+  { name: string; price: number; deliveryDays: [number, number] }
 > = {
-  nl: { name: "Nederland", price: 4.95, transitDays: [1, 2] },
-  be: { name: "België", price: 6.95, transitDays: [2, 3] },
+  nl: { name: "Nederland", price: 4.95, deliveryDays: [1, 2] },
+  be: { name: "België", price: 6.95, deliveryDays: [2, 3] },
 }
 
-// In-stock orders leave within this many working days (/shipping).
+// In-stock orders leave within this many working days (/shipping). Part of
+// `deliveryDays`, not on top of it.
 export const HANDLING_DAYS: [number, number] = [0, 1]
 
 export const isPackOption = (title?: string | null) =>

@@ -75,7 +75,12 @@ export const buildShippingDetails = ({
         deliveryTime: {
           "@type": "ShippingDeliveryTime",
           handlingTime: days(HANDLING_DAYS),
-          transitTime: days(country.transitDays),
+          // Google adds handling and transit up, so the transit is what is
+          // left of the promised delivery time.
+          transitTime: days([
+            country.deliveryDays[0] - HANDLING_DAYS[0],
+            country.deliveryDays[1] - HANDLING_DAYS[1],
+          ]),
         },
       }
     })
