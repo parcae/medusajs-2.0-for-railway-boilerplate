@@ -19,7 +19,7 @@ import { AdAngle, AdAngleKey } from "./ad-angles"
 const CLOUDINARY =
   "https://res.cloudinary.com/u9t3eaxv/image/upload/f_auto/q_auto"
 
-type Cut = `${"ronde-hals" | "v-hals"}-${"regular-fit" | "slim-fit"}`
+export type Cut = `${"ronde-hals" | "v-hals"}-${"regular-fit" | "slim-fit"}`
 
 type LeadPhoto = { path: string; alt: string }
 
@@ -59,7 +59,7 @@ const LEAD_PHOTOS: Partial<
 }
 
 // "V-Hals" + "Regular Fit" in the admin becomes "v-hals-regular-fit".
-const cutOf = (product: HttpTypes.StoreProduct) =>
+export const cutOf = (product: HttpTypes.StoreProduct) =>
   [product.metadata?.halsvorm, product.metadata?.pasvorm]
     .map((v) => String(v ?? "").trim().toLowerCase().replace(/\s+/g, "-"))
     .join("-") as Cut
