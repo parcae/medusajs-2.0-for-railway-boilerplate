@@ -20,6 +20,14 @@ import {
  * pre-ticked in the settings: what the Autoriteit Persoonsgegevens checks for.
  * Shown after mount only, because the choice lives in a cookie the static
  * pages cannot know about at build.
+ *
+ * On a phone it is kept short and sits above the add to cart bar (globals.css).
+ * It used to cover more than half the screen, price and button included, which
+ * was the first thing every visitor from an ad saw.
+ *
+ * On a larger screen it may stand out instead: wider, with a light shade over
+ * the page that does not block it. Only the banner is made more visible, never
+ * one button over the other, so refusing stays as easy as accepting.
  */
 export default function CookieBanner() {
   const [open, setOpen] = useState(false)
@@ -56,21 +64,38 @@ export default function CookieBanner() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-0 bottom-0 z-[60] p-3 small:p-6 pointer-events-none"
+      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-2 small:p-6 pointer-events-none"
       data-testid="cookie-banner"
     >
-      <div className="pointer-events-auto mx-auto max-w-2xl rounded-xl border border-brand-100 bg-white p-5 shadow-lg text-brand-900">
-        <h2 id="cookie-banner-title" className="font-display text-base font-semibold">
-          Cookies op bamboofirst.com
+      <div
+        aria-hidden="true"
+        className="hidden small:block fixed inset-0 -z-10 bg-brand-900/20"
+      />
+      <div className="pointer-events-auto mx-auto max-w-2xl small:max-w-3xl rounded-xl border border-brand-100 small:border-2 small:border-brand-700 bg-white p-3 small:p-7 shadow-lg small:shadow-2xl text-brand-900">
+        <h2 id="cookie-banner-title" className="sr-only small:not-sr-only font-display small:text-xl small:font-semibold">
+          Mag BambooFirst cookies gebruiken?
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-brand-900/80">
-          We gebruiken functionele cookies om de webshop te laten werken. Met
-          jouw toestemming meten we ook hoe de site gebruikt wordt (Google
-          Analytics) en tonen we relevantere advertenties (Meta). Je kunt je
-          keuze altijd aanpassen via Cookie-instellingen onderaan de pagina.{" "}
+        <p className="text-[13px] leading-snug small:mt-3 small:text-base small:leading-relaxed text-brand-900/80">
+          We gebruiken cookies om je ervaring te verbeteren, het verkeer te
+          analyseren en advertenties af te stemmen. Sommige zijn noodzakelijk,
+          andere helpen ons begrijpen hoe je de site gebruikt. Je kunt je
+          voorkeuren altijd aanpassen.{" "}
           <a href={`/${country}/privacy`} className="underline underline-offset-2 text-brand-700">
             Privacybeleid
           </a>
+          {!details && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={() => setDetails(true)}
+                className="underline underline-offset-2 text-brand-700"
+                data-testid="cookie-settings"
+              >
+                Instellingen
+              </button>
+            </>
+          )}
         </p>
 
         {details && (
@@ -96,8 +121,8 @@ export default function CookieBanner() {
           </div>
         )}
 
-        <div className="mt-4 flex flex-col-reverse gap-2 small:flex-row small:items-center">
-          {details ? (
+        <div className="mt-2.5 small:mt-4 flex flex-col-reverse gap-2 small:flex-row small:items-center">
+          {details && (
             <button
               type="button"
               onClick={() => save(choice)}
@@ -106,21 +131,12 @@ export default function CookieBanner() {
             >
               Keuze opslaan
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setDetails(true)}
-              className="px-2 py-2.5 text-sm text-brand-700 underline underline-offset-2 small:mr-auto"
-              data-testid="cookie-settings"
-            >
-              Instellingen
-            </button>
           )}
           <div className="flex gap-2 small:ml-auto">
             <button
               type="button"
               onClick={() => save({ analytics: false, marketing: false })}
-              className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              className="flex-1 whitespace-nowrap rounded-md bg-brand-700 px-2 small:px-4 py-2.5 text-[13px] small:text-sm font-semibold text-white hover:bg-brand-800"
               data-testid="cookie-reject"
             >
               Alleen noodzakelijk
@@ -128,7 +144,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={() => save({ analytics: true, marketing: true })}
-              className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              className="flex-1 whitespace-nowrap rounded-md bg-brand-700 px-2 small:px-4 py-2.5 text-[13px] small:text-sm font-semibold text-white hover:bg-brand-800"
               data-testid="cookie-accept"
             >
               Alles accepteren

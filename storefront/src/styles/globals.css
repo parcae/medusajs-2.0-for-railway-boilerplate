@@ -145,3 +145,9 @@
     padding-bottom: 5rem;
   }
 }
+
+/* The cookie banner stands on top of the add to cart bar instead of over it,
+   so a visitor who has not chosen yet can still see the price and buy. */
+body:has([data-testid="mobile-actions"]) [data-testid="cookie-banner"] {
+  bottom: calc(5.75rem + max(0.75rem, env(safe-area-inset-bottom)));
+}
