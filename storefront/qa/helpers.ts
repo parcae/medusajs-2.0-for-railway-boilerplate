@@ -165,8 +165,9 @@ export const expectAfterCartWrite = async <T>(
 /** Reads the item count out of the nav cart link, e.g. "Cart (2)" -> 2. */
 export const cartCount = async (page: Page): Promise<number> => {
   const text = await page.getByTestId("nav-cart-link").first().textContent()
-  const match = text?.match(/\((\d+)\)/)
-  return match ? Number(match[1]) : 0
+  // The badge on the bag holds the bare number, and is absent on an empty cart.
+  const match = text?.match(/\d+/)
+  return match ? Number(match[0]) : 0
 }
 
 /** Reads a money string like "£19.50" into 19.5 so totals can be compared. */

@@ -129,17 +129,34 @@ export async function addToCart({
     throw new Error("Missing variant ID when adding to cart")
   }
 
-  const cart = await getOrSetCart(countryCode)
-  if (!cart) {
-    throw new Error("Error retrieving or creating cart")
-  }
-
   // A refused add (most often: the last ones in stock are already in the
   // cart) is returned, not thrown. Next replaces the message of an error
   // thrown from a server action with a generic English one in production,
   // so a thrown error reached the shopper as "An error occurred in the
   // Server Components render".
   try {
+    // The first add creates the cart with the item already in it. Creating it
+    // empty and adding to it were two writes in a row, 0.3 to 0.4 seconds of
+    // extra waiting on exactly the add that matters most.
+    if (!(await getCartId())) {
+      const region = await getRegion(countryCode)
+      if (!region) {
+        throw new Error(`Region not found for country code: ${countryCode}`)
+      }
+      const { cart } = await sdk.store.cart.create(
+        {
+          region_id: region.id,
+          items: [{ variant_id: variantId, quantity }],
+        },
+        {},
+        await getAuthHeaders()
+      )
+      await setCartId(cart.id)
+      await revalidateCacheTag("carts")
+      return
+    }
+
+    const cart = await getOrSetCart(countryCode)
     await sdk.store.cart.createLineItem(
       cart.id,
       {

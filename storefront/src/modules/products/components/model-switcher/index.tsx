@@ -7,6 +7,8 @@ import { cutPhoto } from "@lib/util/cut-photos"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+import Pending from "./pending"
+
 /**
  * The four shirts are separate products (each has its own page, title and
  * EANs, as on bol.com), but to a shopper they are one shirt in four cuts. This
@@ -18,6 +20,9 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
  * a shopper gets here the gallery has scrolled out of view, and "slim fit" says
  * little without a picture. On a desktop the large photo stands next to the
  * choice and changes with it, so more photos there would only distract.
+ *
+ * The links load the whole page of the other cuts ahead, so switching is
+ * instant for most shoppers.
  */
 export default async function ModelSwitcher({
   product,
@@ -80,7 +85,10 @@ export default async function ModelSwitcher({
   return (
     <div data-testid="model-switcher">
       <div
-        className={clx("flex-col gap-y-2", photos ? "hidden small:flex" : "flex")}
+        className={clx(
+          "flex-col gap-y-2",
+          photos ? "hidden small:flex" : "flex"
+        )}
       >
         {rows.map((row) => (
           <div key={row.label} className="flex items-center gap-x-3">
@@ -91,7 +99,7 @@ export default async function ModelSwitcher({
               {row.choices.map((choice) => {
                 const selected = choice.value === row.current
                 const className = clx(
-                  "flex items-center justify-center h-10 px-2 rounded-lg border text-sm whitespace-nowrap transition-colors",
+                  "relative flex items-center justify-center h-10 px-2 rounded-lg border text-sm whitespace-nowrap transition-colors",
                   selected
                     ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50 text-brand-900 font-semibold"
                     : "border-brand-200 bg-white text-brand-900 hover:border-brand-500"
@@ -116,8 +124,10 @@ export default async function ModelSwitcher({
                     href={productPath(choice.target.handle, angle)}
                     className={className}
                     scroll={false}
+                    prefetch
                   >
                     {choice.value}
+                    <Pending />
                   </LocalizedClientLink>
                 )
               })}
@@ -128,14 +138,14 @@ export default async function ModelSwitcher({
       {photos && (
         <div className="small:hidden" data-testid="model-photos">
           <p className="mb-2 text-sm">
-            <span className="font-semibold">Model:</span>{" "}
-            {neck.toLowerCase()}, {fit.toLowerCase()}
+            <span className="font-semibold">Model:</span> {neck.toLowerCase()},{" "}
+            {fit.toLowerCase()}
           </p>
           <div className="grid grid-cols-4 gap-2 max-w-[440px]">
             {cuts.map((cut) => {
               const selected = cut.id === product.id
               const className = clx(
-                "flex flex-col overflow-hidden rounded-lg border text-center text-[11px] min-[380px]:text-xs leading-snug",
+                "relative flex flex-col overflow-hidden rounded-lg border text-center text-[11px] min-[380px]:text-xs leading-snug",
                 selected
                   ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50 text-brand-900 font-semibold"
                   : "border-brand-200 bg-white text-brand-900"
@@ -169,8 +179,10 @@ export default async function ModelSwitcher({
                   href={productPath(cut.handle, angle)}
                   className={className}
                   scroll={false}
+                  prefetch
                 >
                   {content}
+                  <Pending />
                 </LocalizedClientLink>
               )
             })}

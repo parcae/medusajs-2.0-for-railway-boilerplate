@@ -7,6 +7,7 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react"
+import { ShoppingBag } from "@medusajs/icons"
 import { Button, clx } from "@medusajs/ui"
 import React, { Fragment, useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
@@ -253,15 +254,20 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                     <Button
                       onClick={handleAddToCart}
                       disabled={!inStock || !variant}
-                      className="flex-1 min-w-0 px-2 h-12 text-base whitespace-nowrap"
+                      className="flex-1 min-w-0 px-1 min-[360px]:px-2 h-12 text-sm min-[360px]:text-base whitespace-nowrap"
                       isLoading={isAdding}
                       data-testid="mobile-cart-button"
                     >
-                      {!variant
-                        ? "Kies je maat"
-                        : !inStock
-                        ? "Uitverkocht"
-                        : "In winkelmand"}
+                      {!variant ? (
+                        "Kies je maat"
+                      ) : !inStock ? (
+                        "Uitverkocht"
+                      ) : (
+                        <>
+                          <ShoppingBag className="shrink-0" />
+                          In winkelmand
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>

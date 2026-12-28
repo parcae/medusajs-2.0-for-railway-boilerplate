@@ -33,19 +33,28 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   const label = isSizeOption(title) ? "Maat" : title
 
   return (
-    <div className="flex flex-col gap-y-2">
-      <div className="flex items-center justify-between text-sm">
+    // On a desktop the label sits next to the values, like the other choices.
+    <div className="flex flex-col gap-y-2 small:flex-row small:items-center small:gap-x-3">
+      <div className="flex items-center justify-between text-sm small:w-[68px] small:shrink-0">
         <span>
-          <span className="font-semibold">{label}:</span>{" "}
-          <span data-testid="selected-option-value">{current ?? "kies"}</span>
+          <span className="font-semibold">
+            {label}
+            <span className="small:hidden">:</span>
+          </span>{" "}
+          <span className="small:hidden" data-testid="selected-option-value">
+            {current ?? "kies"}
+          </span>
         </span>
         {isSizeOption(title) && !hideHint && (
-          <span className="text-xs text-brand-800/70">
+          <span className="text-xs text-brand-800/70 small:hidden">
             Valt normaal: kies je gebruikelijke maat
           </span>
         )}
       </div>
-      <div className="flex flex-wrap gap-2" data-testid={dataTestId}>
+      <div
+        className="flex flex-wrap gap-2 small:gap-1.5"
+        data-testid={dataTestId}
+      >
         {ordered.map((v) => {
           const selected = v === current
           const available = isAvailable ? isAvailable(v ?? "") : true
@@ -59,7 +68,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
                 available ? `${label} ${v}` : `${label} ${v}, uitverkocht`
               }
               className={clx(
-                "h-10 min-w-[3.25rem] px-3 rounded-lg border text-sm transition-colors",
+                "h-10 min-w-[3.25rem] small:min-w-[3rem] px-3 rounded-lg border text-sm transition-colors",
                 selected
                   ? "border-brand-700 ring-1 ring-brand-700 bg-brand-50 text-brand-900 font-semibold"
                   : "border-brand-200 bg-white text-brand-900 hover:border-brand-500",

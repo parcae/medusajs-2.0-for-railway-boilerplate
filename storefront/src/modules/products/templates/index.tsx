@@ -14,7 +14,6 @@ import UspBar from "@modules/home/components/usp-bar"
 import WhyBamboo from "@modules/home/components/why-bamboo"
 import Faq from "@modules/home/components/faq"
 import { notFound } from "next/navigation"
-import ProductActionsWrapper from "./product-actions-wrapper"
 import AngleHero from "@modules/products/components/angle-hero"
 import { AdAngle } from "@lib/util/ad-angles"
 import { angleImages } from "@lib/util/angle-images"
@@ -54,7 +53,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
     <>
       {angle && <AngleHero angle={angle} product={product} />}
       <div
-        className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 large:gap-x-16 gap-y-6 pt-0 small:pt-8 pb-12"
+        className="content-container grid grid-cols-1 small:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 large:gap-x-16 gap-y-6 pt-0 small:pt-5 pb-12"
         data-testid="product-container"
       >
         <div className="w-full small:col-start-1 small:row-start-1">
@@ -69,33 +68,25 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         <div className="small:row-span-2 small:col-start-2 small:row-start-1">
           <div className="flex flex-col gap-y-1.5 small:sticky small:top-32">
             <ProductInfo product={product} />
-            <Suspense
-              fallback={
-                <ProductActions
-                  disabled={true}
+            {/* No Suspense here, on purpose. Its fallback was this block
+                without the choice of cut, so whenever the data was not in the
+                cache a phone showed the packs in that place first and then
+                pushed them down by 190 pixels. The product is the one the page
+                has just fetched: fetching it again, as upstream does, gives
+                the same prices from the same cache. */}
+            <ProductActions
+              product={product}
+              region={region}
+              highlights={highlights}
+              preferredPack={angle?.pack}
+              modelSwitcher={
+                <ModelSwitcher
                   product={product}
-                  region={region}
-                  highlights={highlights}
-                  preferredPack={angle?.pack}
+                  countryCode={countryCode}
+                  angle={angle}
                 />
               }
-            >
-              <ProductActionsWrapper
-                id={product.id}
-                region={region}
-                highlights={highlights}
-                preferredPack={angle?.pack}
-                modelSwitcher={
-                  <Suspense fallback={null}>
-                    <ModelSwitcher
-                      product={product}
-                      countryCode={countryCode}
-                      angle={angle}
-                    />
-                  </Suspense>
-                }
-              />
-            </Suspense>
+            />
           </div>
         </div>
 

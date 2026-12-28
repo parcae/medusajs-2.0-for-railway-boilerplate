@@ -11,18 +11,14 @@ test.describe("Cart", () => {
   test("the cart dropdown shows what was added", async ({ page }) => {
     await addProductToCart(page, "t-shirt")
 
-    // Opened by hover rather than by the auto-open, which is racy: it fires
-    // only when totalItems differs from a useRef captured at mount, so a
-    // remount with the new count already present never triggers it.
-    await page.getByTestId("nav-cart-link").hover()
-
+    // The add opens the drawer by itself.
     const dropdown = page.getByTestId("nav-cart-dropdown")
     await expect(dropdown).toBeVisible()
     await expect(dropdown.getByTestId("cart-item")).toHaveCount(1)
     await expect(dropdown.getByTestId("cart-item-quantity")).toContainText("1")
     await expect(dropdown.getByTestId("cart-subtotal")).not.toBeEmpty()
 
-    await expect(page.getByTestId("nav-cart-link")).toContainText("(1)")
+    await expect(page.getByTestId("nav-cart-link")).toContainText("1")
   })
 
   test("the cart page shows the line item and its totals", async ({ page }) => {
@@ -166,6 +162,47 @@ test.describe("Cart", () => {
     await expect(addButton).toBeEnabled()
     await addButton.click()
 
-    await expect(page.getByTestId("nav-cart-link")).toContainText("(1)")
+    await expect(page.getByTestId("nav-cart-link")).toContainText("1")
+  })
+
+  test("an add shows in the drawer before the server has answered", async ({
+    page,
+  }) => {
+    await page.goto(url("products/t-shirt"))
+    await selectFirstVariant(page)
+
+    // Hold the server action back, as a slow connection would.
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route("**/products/**", async (route) => {
+      if (route.request().method() === "POST") {
+        await held
+      }
+      await route.continue()
+    })
+
+    await page.getByTestId("add-product-button").first().click()
+    const dropdown = page.getByTestId("nav-cart-dropdown")
+    await expect(dropdown.getByTestId("cart-item-adding")).toBeVisible()
+    await expect(dropdown.getByTestId("cart-item")).toHaveCount(0)
+
+    release()
+    await expect(dropdown.getByTestId("cart-item")).toHaveCount(1)
+    await expect(dropdown.getByTestId("cart-item-adding")).toHaveCount(0)
+    await expect(dropdown.getByTestId("go-to-checkout-button")).toBeVisible()
+  })
+
+  test("a failed add closes the drawer and shows the error", async ({
+    page,
+  }) => {
+    await page.goto(url("products/t-shirt"))
+    await selectFirstVariant(page)
+    await page.route("**/products/**", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue()
+    )
+
+    await page.getByTestId("add-product-button").first().click()
+    await expect(page.getByTestId("add-product-error-message")).toBeVisible()
+    await expect(page.getByTestId("nav-cart-dropdown")).toBeHidden()
   })
 })
