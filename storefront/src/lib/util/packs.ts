@@ -39,7 +39,7 @@ export const SHIPPING_TO: Record<
   { name: string; price: number; deliveryDays: [number, number] }
 > = {
   nl: { name: "Nederland", price: 4.95, deliveryDays: [1, 2] },
-  be: { name: "België", price: 6.95, deliveryDays: [2, 3] },
+  be: { name: "België", price: 6.95, deliveryDays: [1, 2] },
 }
 
 // In-stock orders leave within this many working days (/shipping). Part of

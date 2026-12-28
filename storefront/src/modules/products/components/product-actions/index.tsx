@@ -553,7 +553,7 @@ const StockLine = ({
       </p>
     )
   }
-  // The same days /shipping names for this country; Belgium takes longer.
+  // The same days /shipping names for this country.
   const days = SHIPPING_TO[countryCode?.toLowerCase()]?.deliveryDays
   return (
     <p
