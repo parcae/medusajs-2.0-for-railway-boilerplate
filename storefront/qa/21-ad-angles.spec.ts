@@ -116,6 +116,35 @@ test.describe("ad angles", () => {
     await expect(pack(/2 shirts/)).toBeChecked()
   })
 
+  test("the ad's own photo leads, and only for that ad", async ({ page }) => {
+    const path = await firstProductPath(page)
+    const lead = page.locator('[data-testid="product-container"] img').first()
+
+    await page.goto(`${path}?h=4-pack`)
+    const alt = (await lead.getAttribute("alt")) ?? ""
+    test.skip(
+      !/^Vier witte/.test(alt),
+      "the first product has no neckline and fit this ad has a photo for"
+    )
+    await expect
+      .poll(() => lead.evaluate((i: HTMLImageElement) => i.naturalWidth))
+      .toBeGreaterThan(0)
+
+    // The comparison calls the round neck the wrong pick, so it may lead on
+    // the V-neck page only.
+    await page.goto(`${path}?h=overhemd`)
+    await expect(page.getByTestId("angle-hero")).toBeVisible()
+    const comparison = /^Ronde hals naast V-hals/
+    if (/V-hals/.test(alt)) {
+      await expect(lead).toHaveAttribute("alt", comparison)
+    } else {
+      await expect(lead).not.toHaveAttribute("alt", comparison)
+    }
+
+    await page.goto(path)
+    await expect(lead).not.toHaveAttribute("alt", /^Vier witte|^Ronde hals naast/)
+  })
+
   test("an unknown or missing angle shows the plain page", async ({ page }) => {
     const path = await firstProductPath(page)
 

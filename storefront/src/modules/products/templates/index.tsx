@@ -17,6 +17,7 @@ import { notFound } from "next/navigation"
 import ProductActionsWrapper from "./product-actions-wrapper"
 import AngleHero from "@modules/products/components/angle-hero"
 import { AdAngle } from "@lib/util/ad-angles"
+import { angleImages } from "@lib/util/angle-images"
 import { HttpTypes } from "@medusajs/types"
 
 type ProductTemplateProps = {
@@ -25,21 +26,6 @@ type ProductTemplateProps = {
   countryCode: string
   // Set when the visitor came in through an ad with ?h=<angle>.
   angle?: AdAngle
-}
-
-// An angle that sells a feeling leads with a model photo; the packshot then
-// moves to second place. Photos from bamboofirst/model-* in the image library.
-const orderImages = (
-  images: HttpTypes.StoreProductImage[],
-  angle?: AdAngle
-) => {
-  if (angle?.leadImage !== "model") {
-    return images
-  }
-  const lead = images.findIndex((i) => /\/model[^/]*\//.test(i.url ?? ""))
-  return lead > 0
-    ? [images[lead], ...images.filter((_, i) => i !== lead)]
-    : images
 }
 
 /**
@@ -70,7 +56,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
       >
         <div className="w-full small:col-start-1 small:row-start-1">
           <ImageGallery
-            images={orderImages(product?.images || [], angle)}
+            images={angleImages(product, angle)}
             productTitle={product?.title}
           />
         </div>
