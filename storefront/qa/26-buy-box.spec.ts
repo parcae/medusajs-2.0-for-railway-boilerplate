@@ -42,6 +42,16 @@ test.describe("buy box", () => {
     await expect(count).toHaveText("voor 1 shirt")
   })
 
+  test("the stock line names the delivery time", async ({ page }) => {
+    await openProduct(page)
+    const line = page.getByTestId("stock-line")
+    test.skip(
+      !/voorraad/.test((await line.textContent()) ?? ""),
+      "the preselected size is sold out"
+    )
+    await expect(line).toContainText(/levering in \d-\d werkdagen/)
+  })
+
   test("the size table opens from the link next to the size", async ({
     page,
   }) => {

@@ -25,6 +25,7 @@ import { isSizeOption, sizeRank } from "@lib/util/sizes"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   DEFAULT_PACK,
+  SHIPPING_TO,
   isPackOption,
   optionValue,
   packCount,
@@ -348,7 +349,7 @@ export default function ProductActions({
 
         {/* The line height of the price adds a few pixels of its own above the
             benefits; without this the space above and below them differs. */}
-        <div className="-mt-2.5">{highlights}</div>
+        <div className="-mt-2">{highlights}</div>
 
         <div className="flex flex-col gap-y-5 small:max-w-[440px]">
           {modelSwitcher}
@@ -417,6 +418,7 @@ export default function ProductActions({
               variantSelected={!!selectedVariant}
               inStock={inStock}
               quantity={stockQuantity}
+              countryCode={countryCode}
             />
 
             <Button
@@ -534,10 +536,12 @@ const StockLine = ({
   variantSelected,
   inStock,
   quantity,
+  countryCode,
 }: {
   variantSelected: boolean
   inStock: boolean
   quantity: number | null
+  countryCode: string
 }) => {
   if (!variantSelected) {
     return null
@@ -549,15 +553,27 @@ const StockLine = ({
       </p>
     )
   }
+  // The same days /shipping names for this country; Belgium takes longer.
+  const days = SHIPPING_TO[countryCode?.toLowerCase()]?.transitDays
   return (
     <p
-      className="flex items-center gap-x-2 text-sm font-medium text-brand-700"
+      className="flex items-baseline gap-x-2 text-sm font-medium text-brand-700"
       data-testid="stock-line"
     >
-      <span className="w-2 h-2 rounded-full bg-brand-500" aria-hidden="true" />
-      {quantity !== null && quantity <= 3
-        ? `Op voorraad, nog ${quantity} in deze maat`
-        : "Op voorraad"}
+      <span
+        className="w-2 h-2 rounded-full bg-brand-500 shrink-0 -translate-y-px"
+        aria-hidden="true"
+      />
+      <span>
+        {quantity !== null && quantity <= 3
+          ? `Nog ${quantity} op voorraad`
+          : "Op voorraad"}
+        {days && (
+          <span className="font-normal text-brand-800">
+            {" · "}levering in {days[0]}-{days[1]} werkdagen
+          </span>
+        )}
+      </span>
     </p>
   )
 }
