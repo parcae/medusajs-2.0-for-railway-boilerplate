@@ -32,6 +32,7 @@ import {
 } from "@lib/util/packs"
 import BuyBoxTrust from "./buy-box-trust"
 import { trackEvent, TrackedItem } from "@lib/util/analytics"
+import { CONSENT_EVENT, readConsent } from "@lib/util/consent"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -230,17 +231,26 @@ export default function ProductActions({
   }
 
   // view_item once per product, with the variant the page opened on (the
-  // ?v_id= one from a Shopping ad, or the default size).
+  // ?v_id= one from a Shopping ad, or the default size). A first visit has no
+  // cookie choice yet, so the view also goes out when the visitor says yes on
+  // this page; without that nearly every ad click missed its ViewContent.
   const viewed = React.useRef<string | null>(null)
   useEffect(() => {
-    const item = trackedItem(selectedVariant)
-    if (!item || viewed.current === product.id) return
-    viewed.current = product.id
-    trackEvent("view_item", {
-      currency: region.currency_code,
-      value: item.price,
-      items: [item],
-    })
+    const trackView = () => {
+      const item = trackedItem(selectedVariant)
+      const consent = readConsent()
+      if (!item || viewed.current === product.id) return
+      if (!consent?.analytics && !consent?.marketing) return
+      viewed.current = product.id
+      trackEvent("view_item", {
+        currency: region.currency_code,
+        value: item.price,
+        items: [item],
+      })
+    }
+    trackView()
+    window.addEventListener(CONSENT_EVENT, trackView)
+    return () => window.removeEventListener(CONSENT_EVENT, trackView)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedVariant?.id, product.id])
 
