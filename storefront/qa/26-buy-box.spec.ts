@@ -71,6 +71,31 @@ test.describe("buy box", () => {
     await expect(description).toBeVisible()
   })
 
+  test("the bar's buttons keep their width whatever the size", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 760 })
+    await openProduct(page)
+    const sizes = page
+      .getByTestId("product-container")
+      .getByTestId("option-button")
+      .filter({ hasText: /^(S|M|L|XL|XXL)$/ })
+    await expect(sizes.first()).toBeVisible()
+    const widths = new Set<number>()
+    for (const pack of [/1 shirt/, /4 shirts/]) {
+      await page.getByRole("radio", { name: pack }).first().click()
+      for (const size of await sizes.all()) {
+        await size.click()
+        await expect(page.getByTestId("mobile-actions-button")).toContainText(
+          `${await size.innerText()} ·`
+        )
+        const box = await page.getByTestId("mobile-cart-button").boundingBox()
+        widths.add(Math.round(box!.width))
+      }
+    }
+    expect([...widths]).toHaveLength(1)
+  })
+
   test("a desktop opens the description by itself", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 800 })
     await openProduct(page)
