@@ -45,26 +45,28 @@ const StarShape = ({ className }: { className?: string }) => (
 )
 
 /**
- * The line above the product title: stars, score and count, linking down to
+ * The line above the product title: stars and score, linking down to
  * the review block. Renders nothing until lib/reviews.ts has a real summary.
+ * The score stands without the number of reviews, by the owner's choice; the
+ * JSON-LD keeps the number, because Google ignores a score without one.
  */
 export const ReviewSummaryLine = () => {
   if (!REVIEW_SUMMARY) {
     return null
   }
-  const { rating, count } = REVIEW_SUMMARY
+  const { rating } = REVIEW_SUMMARY
   return (
     <a
       href="#reviews"
       className="inline-flex items-center gap-x-2 text-sm text-brand-800/80 hover:text-brand-900 w-fit"
-      aria-label={`Beoordeeld met ${formatRating(rating)} van 5 sterren op basis van ${count} reviews`}
+      aria-label={`Beoordeeld met ${formatRating(rating)} van 5 sterren`}
     >
       <Stars rating={rating} />
       <span>
         <span className="font-semibold text-brand-900">
           {formatRating(rating)}
         </span>{" "}
-        · {count} reviews
+        / 5
       </span>
     </a>
   )
@@ -93,7 +95,7 @@ export default function ProductReviews() {
               <span className="font-semibold text-brand-900">
                 {formatRating(REVIEW_SUMMARY.rating)}
               </span>{" "}
-              uit 5 · {REVIEW_SUMMARY.count} reviews
+              / 5
             </span>
           </div>
         )}
