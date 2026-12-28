@@ -6,7 +6,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 export const metadata = articleMetadata(COTTON_ARTICLE)
 
 const COMPARISON = [
-  ["Gevoel", "Glad en soepel", "Steviger en droger"],
+  ["Gevoel", "Zacht en soepel", "Steviger en droger"],
   [
     "Vocht",
     "Neemt meer op en laat damp makkelijker door",

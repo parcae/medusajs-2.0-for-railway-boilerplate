@@ -43,7 +43,7 @@ export default function BrandHero({
               : "Het basic shirt dat zachter, warmer en frisser draagt"}
           </h1>
           <p className="text-base small:text-lg text-brand-800/80 max-w-lg">
-            Wit heren T-shirt van bamboe. Gladder dan katoen,{" "}
+            Wit heren T-shirt van bamboe. Zachter dan katoen,{" "}
             {seasonalCopy().heroLine} en getest op schadelijke stoffen. In slim
             fit en regular fit, met ronde hals of v-hals.
           </p>

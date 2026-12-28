@@ -6,7 +6,7 @@ import { seasonalCopy } from "@lib/util/season"
 export default function UspBar() {
   const season = seasonalCopy()
   const USPS: { icon: IconName; title: string; text: string }[] = [
-    { icon: "feather", title: "Ultiem zacht", text: "Gladder dan katoen" },
+    { icon: "feather", title: "Ultiem zacht", text: "Zachter dan katoen" },
     { icon: "thermo", title: season.benefitTitle, text: season.benefitText },
     { icon: "fresh", title: "OEKO-TEX® getest", text: "Klasse I, de strengste" },
     { icon: "pin", title: "Transparante herkomst", text: "Van bamboe tot shirt" },

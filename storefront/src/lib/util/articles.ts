@@ -26,7 +26,7 @@ export const COTTON_ARTICLE: Article = {
   slug: "bamboe-of-katoen-t-shirt",
   title: "Bamboe of katoen: welk T-shirt kies je?",
   description:
-    "Bamboe voelt gladder en laat lucht en vocht makkelijker door, katoen is steviger en vaak goedkoper. Lees wanneer je welke stof kiest.",
+    "Bamboe voelt zachter en laat lucht en vocht makkelijker door, katoen is steviger en vaak goedkoper. Lees wanneer je welke stof kiest.",
   summaryEn:
     "bamboo viscose compared with cotton on feel, moisture, warmth and production (page in Dutch)",
   image: {
