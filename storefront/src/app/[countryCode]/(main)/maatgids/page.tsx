@@ -4,6 +4,8 @@ import { getStoreName } from "@lib/util/env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import SizeTable from "@modules/products/components/size-table"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `Maatgids: welke maat bamboe T-shirt? | ${getStoreName()}`,
   description:

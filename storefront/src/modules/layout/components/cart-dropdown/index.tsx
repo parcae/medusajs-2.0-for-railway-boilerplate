@@ -17,6 +17,7 @@ import {
   AddingItem,
   AddingState,
   CART_ADDING_EVENT,
+  announceCartChange,
 } from "@lib/util/cart-adding"
 import { convertToLocale } from "@lib/util/money"
 import { FREE_SHIPPING_FROM, SHIPPING_TO } from "@lib/util/packs"
@@ -40,14 +41,16 @@ import FreeShipping from "@modules/cart/components/free-shipping"
 const CartDropdown = ({
   cart: cartState,
 }: {
-  cart?: HttpTypes.StoreCart | null
+  // undefined while the cart is still being fetched, null when there is none.
+  cart: HttpTypes.StoreCart | null | undefined
 }) => {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
   const totalItems =
     cartState?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0
-  const previousTotal = useRef<number>(totalItems)
+  // null until the cart is known, so its arrival is not taken for an add.
+  const previousTotal = useRef<number | null>(null)
 
   // The item on its way, and how many items there were when it set off. Once
   // the count is higher the cart has it, in the same render, so it never shows
@@ -60,24 +63,27 @@ const CartDropdown = ({
     started && totalItems <= started.before ? started.item : undefined
 
   useEffect(() => {
+    if (cartState === undefined) return
+    const known = previousTotal.current !== null
+    const previous = previousTotal.current ?? 0
     const onCartOrCheckout =
       pathname.includes("/cart") || pathname.includes("/checkout")
     // An add that announced itself has already opened the drawer. A shopper
     // who closed it in the meantime does not get it back.
-    if (totalItems > previousTotal.current && !onCartOrCheckout && !started) {
+    if (known && totalItems > previous && !onCartOrCheckout && !started) {
       setOpen(true)
     }
-    if (totalItems !== previousTotal.current) {
+    if (totalItems !== previous) {
       setStarted(null)
     }
     previousTotal.current = totalItems
-  }, [totalItems, pathname, started])
+  }, [cartState, totalItems, pathname, started])
 
   useEffect(() => {
     const onAdding = (event: Event) => {
       const state = (event as CustomEvent<AddingState>).detail
       if (state.status === "adding") {
-        setStarted({ item: state.item, before: previousTotal.current })
+        setStarted({ item: state.item, before: previousTotal.current ?? 0 })
         setOpen(true)
       } else {
         // The error shows at the button, which the drawer would cover.
@@ -320,6 +326,14 @@ const CartDropdown = ({
                     </div>
                     )}
                   </>
+                ) : cartState === undefined ? (
+                  <div
+                    className="flex-1 flex items-center justify-center text-brand-700"
+                    role="status"
+                    aria-label="Winkelmand laden"
+                  >
+                    <Spinner className="animate-spin" />
+                  </div>
                 ) : (
                   <div className="flex-1 flex flex-col gap-y-4 items-center justify-center px-6 text-center">
                     <span className="flex items-center justify-center w-14 h-14 rounded-full bg-brand-50 text-brand-700">
@@ -415,7 +429,10 @@ const QuantityStepper = ({
     setPending(true)
     setLimit(false)
     await updateLineItem({ lineId, quantity: next })
-      .then(() => startTransition(() => router.refresh()))
+      .then(() => {
+        announceCartChange()
+        startTransition(() => router.refresh())
+      })
       .catch(() => setLimit(next > quantity))
       .finally(() => setPending(false))
   }

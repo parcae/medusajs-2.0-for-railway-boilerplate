@@ -5,6 +5,8 @@ import { Icon } from "@modules/home/components/why-bamboo/icons"
 import { getStoreName } from "@lib/util/env"
 import { COMPOSITION, JOURNEY, OEKO_TEX } from "@lib/util/origin"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `Herkomst & materiaal | ${getStoreName()}`,
   description:

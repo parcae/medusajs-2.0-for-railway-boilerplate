@@ -1,9 +1,8 @@
-import { Suspense } from "react"
 import Image from "next/image"
 
 import { listRegions } from "@lib/data/regions"
 import { StoreRegion } from "@medusajs/types"
-import { MagnifyingGlass, ShoppingBag, User } from "@medusajs/icons"
+import { MagnifyingGlass, User } from "@medusajs/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
@@ -99,20 +98,7 @@ export default async function Nav() {
             >
               <User />
             </LocalizedClientLink>
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="flex p-2 rounded-full hover:bg-brand-50"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                  aria-label="Winkelmand"
-                >
-                  <ShoppingBag />
-                </LocalizedClientLink>
-              }
-            >
-              <CartButton />
-            </Suspense>
+            <CartButton />
           </div>
         </nav>
       </header>

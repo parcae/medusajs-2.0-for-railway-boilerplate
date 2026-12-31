@@ -152,21 +152,30 @@ export async function middleware(request: NextRequest) {
     // keeps seeing the link they clicked (with its utm tags) and the headline
     // matching the ad is in the first HTML. See lib/util/ad-angles.ts.
     const angle = searchParams.get("h")
-    const productPath = request.nextUrl.pathname.match(
-      /^\/[^/]+\/products\/[^/.]+\/?$/
-    )
-    const response =
-      productPath && isAdAngle(angle)
-        ? NextResponse.rewrite(
-            new URL(
-              `${request.nextUrl.pathname.replace(/\/$/, "")}/h/${angle}${request.nextUrl.search}`,
-              request.url
-            ),
-            { request: { headers: request.headers } }
-          )
-        : NextResponse.next({
-            request: { headers: request.headers },
-          })
+    const pathname = request.nextUrl.pathname.replace(/\/$/, "")
+    const isProductPage = /^\/[^/]+\/products\/[^/.]+$/.test(pathname)
+
+    // The same for /store?page=2: reading the query in the page itself would
+    // render it for every visitor.
+    const storePage = searchParams.get("page")
+    const isStorePage =
+      /^\/[^/]+\/store$/.test(pathname) && /^[1-9]\d{0,3}$/.test(storePage ?? "")
+
+    const cachedPath =
+      isProductPage && isAdAngle(angle)
+        ? `${pathname}/h/${angle}`
+        : isStorePage
+          ? `${pathname}/page/${storePage}`
+          : null
+
+    const response = cachedPath
+      ? NextResponse.rewrite(
+          new URL(`${cachedPath}${request.nextUrl.search}`, request.url),
+          { request: { headers: request.headers } }
+        )
+      : NextResponse.next({
+          request: { headers: request.headers },
+        })
 
     if (!cacheIdCookie) {
       response.cookies.set(

@@ -3,6 +3,7 @@
 import { Table, Text, clx } from "@medusajs/ui"
 
 import { updateLineItem } from "@lib/data/cart"
+import { announceCartChange } from "@lib/util/cart-adding"
 import { HttpTypes } from "@medusajs/types"
 import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -38,8 +39,8 @@ const Item = ({ item, type = "full" }: ItemProps) => {
       quantity,
     })
       .then(() => {
-        // Belt and braces on top of the scoped cache tag the action
-        // revalidates. See the note in product-actions.
+        announceCartChange()
+        // The totals beside this row are rendered on the server.
         startTransition(() => router.refresh())
       })
       .catch((err) => {

@@ -2,6 +2,8 @@ import { STAINS_ARTICLE } from "@lib/util/articles"
 import ArticleTemplate, { articleMetadata } from "@modules/articles/templates"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata = articleMetadata(STAINS_ARTICLE)
 
 // Cause and remedies: bnnvara.nl/kassa and radar.avrotros.nl both give these.

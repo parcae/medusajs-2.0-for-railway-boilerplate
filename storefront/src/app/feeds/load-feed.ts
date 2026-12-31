@@ -26,18 +26,22 @@ export const loadFeed = async (
   { items: FeedItem[]; store: FeedStore } | { error: Response }
 > => {
   const countryCode = file.toLowerCase().match(new RegExp(`^([a-z]{2})\\.${extension}$`))?.[1]
-  const region = countryCode ? await getRegion(countryCode) : null
-
-  if (!countryCode || !region) {
-    return {
-      error: new Response(
-        `No feed here. Name the file after a country your store sells to, such as us.${extension}; /llms.txt lists them.\n`,
-        { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }
-      ),
-    }
-  }
 
   try {
+    const region = countryCode ? await getRegion(countryCode) : null
+
+    if (!countryCode || !region) {
+      return {
+        error: new Response(
+          `No feed here. Name the file after a country your store sells to, such as us.${extension}; /llms.txt lists them.\n`,
+          {
+            status: 404,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          }
+        ),
+      }
+    }
+
     const products = await listAllProducts(
       countryCode,
       caller,

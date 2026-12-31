@@ -23,3 +23,12 @@ export const announceAdding = (state: AddingState) =>
   window.dispatchEvent(
     new CustomEvent<AddingState>(CART_ADDING_EVENT, { detail: state })
   )
+
+/**
+ * Tells the bag in the header to read the cart again. Every component that
+ * changes the cart from the browser calls this once the server has answered.
+ */
+export const CART_CHANGED_EVENT = "bf:cart-changed"
+
+export const announceCartChange = () =>
+  window.dispatchEvent(new Event(CART_CHANGED_EVENT))

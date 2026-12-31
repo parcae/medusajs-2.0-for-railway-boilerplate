@@ -7,6 +7,8 @@ import {
 import ArticleTemplate, { articleMetadata } from "@modules/articles/templates"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata = articleMetadata(WINTER_ARTICLE)
 
 export default async function WinterArticle({

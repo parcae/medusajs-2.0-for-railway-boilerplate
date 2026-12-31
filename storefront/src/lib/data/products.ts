@@ -4,7 +4,7 @@ import { cache } from "react"
 import { getRegion } from "./regions"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { sortProducts } from "@lib/util/sort-products"
-import { CATALOGUE_REVALIDATE, getCacheDirectives } from "./cookies"
+import { catalogueCacheDirectives } from "./cookies"
 
 // See the note in regions.ts for why these are client.fetch calls rather than
 // the sdk.store.* helpers.
@@ -24,7 +24,7 @@ export const getProductsById = cache(async function ({
         fields:
           "*variants.calculated_price,+variants.inventory_quantity,+metadata",
       },
-      ...(await getCacheDirectives("products", CATALOGUE_REVALIDATE)),
+      ...catalogueCacheDirectives("products"),
     })
     .then(({ products }) => products)
 })
@@ -42,7 +42,7 @@ export const getProductByHandle = cache(async function (
         fields:
           "*variants.calculated_price,+variants.inventory_quantity,+metadata",
       },
-      ...(await getCacheDirectives("products", CATALOGUE_REVALIDATE)),
+      ...catalogueCacheDirectives("products"),
     })
     .then(({ products }) => products[0])
 })
@@ -81,7 +81,7 @@ export const getProductsList = cache(async function ({
         fields: "*variants.calculated_price,+metadata",
         ...queryParams,
       },
-      ...(await getCacheDirectives("products", CATALOGUE_REVALIDATE)),
+      ...catalogueCacheDirectives("products"),
     })
     .then(({ products, count }) => {
       const nextPage = count > offset + limit ? pageParam + 1 : null

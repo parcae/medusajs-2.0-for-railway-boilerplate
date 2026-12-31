@@ -11,6 +11,7 @@ import Package from "@modules/common/icons/package"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { signout } from "@lib/data/customer"
+import { announceCartChange } from "@lib/util/cart-adding"
 
 const AccountNav = ({
   customer,
@@ -21,7 +22,10 @@ const AccountNav = ({
   const { countryCode } = useParams() as { countryCode: string }
 
   const handleLogout = async () => {
-    await signout(countryCode)
+    // signout ends in a redirect, which rejects this promise in the browser.
+    // Without the announcement the bag keeps the count of the cart that went
+    // with the account, as the account page redirects to itself.
+    await signout(countryCode).finally(announceCartChange)
   }
 
   return (

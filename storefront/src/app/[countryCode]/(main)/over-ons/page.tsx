@@ -5,6 +5,8 @@ import { COMPANY, CompanyDetails } from "@modules/policies/templates"
 import { getStoreName } from "@lib/util/env"
 import { COMPOSITION } from "@lib/util/origin"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `Over ons | ${getStoreName()}`,
   description:

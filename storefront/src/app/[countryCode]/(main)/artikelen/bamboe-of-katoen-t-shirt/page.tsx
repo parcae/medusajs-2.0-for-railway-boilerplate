@@ -3,6 +3,8 @@ import { COMPOSITION } from "@lib/util/origin"
 import ArticleTemplate, { articleMetadata } from "@modules/articles/templates"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata = articleMetadata(COTTON_ARTICLE)
 
 const COMPARISON = [

@@ -138,6 +138,7 @@ pnpm build:next && npx next start -p 8000
 | `13-payment` | a real Stripe card charge, cross-checked against the Stripe API |
 | `14-email` | order confirmation email, checked in Medusa and then at Resend |
 | `15-password-reset` | the reset flow end to end, token read out of the sent email |
+| `29-prerendered` | shop pages come from the cache, the cart does not (production build only) |
 | `16-file-upload` | product media storage: upload, public readability, delete |
 | `17-store-mcp` | the store MCP server: OAuth sign-in, PKCE, tool limits, drafts with stock, suggestions, proposals for regions, shipping profiles, stock and warehouses, token rotation and revocation; creates a draft product, a "QA Iceland" region, tax rate and shipping zone, a "QA Bulky" profile and a "QA Warehouse", and removes them |
 | `18-shipping-profiles` | a store with a second shipping profile: Medusa's per-profile rule, a mixed cart checked out with one delivery choice per profile; creates a profile, an option and a product, and removes them |
