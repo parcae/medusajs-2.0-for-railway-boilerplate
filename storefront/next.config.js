@@ -127,6 +127,11 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  experimental: {
+    // Imports only the components and icons a page uses. Without it every page
+    // loads all of @medusajs/ui and its 1,000 icons.
+    optimizePackageImports: ["@medusajs/ui", "@medusajs/icons"],
+  },
   images: {
     // Images are not resized by Next: Cloudinary does it per width through the
     // custom loader, and everything else is served as is (see the loader).

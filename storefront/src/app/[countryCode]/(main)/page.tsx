@@ -16,6 +16,8 @@ import { SHIRTS_COLLECTION } from "@lib/util/collections"
 import { buildOrganizationStructuredData } from "@lib/util/store-structured-data"
 import { toJsonLd } from "@lib/util/product-structured-data"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `${getStoreName()} | Bamboe T-shirts voor heren`,
   description:
@@ -90,7 +92,7 @@ export default async function Home({
           <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-4 small:gap-x-6 gap-y-10">
             {products.map((product) => (
               <li key={product.id}>
-                <ProductPreview product={product} region={region} />
+                <ProductPreview product={product} />
               </li>
             ))}
           </ul>

@@ -197,6 +197,18 @@ Things that have bitten this template before:
   `19-ucp` clicks the link from a fake cross-site page because `page.goto`
   counts as same-site and would not catch it. The auth cookie is still
   strict, so that click arrives signed out and the order is a guest order.
+- The home, product, `/store`, article and policy pages are prerendered and
+  rebuilt at most once a minute. One `cookies()`, `headers()` or
+  `searchParams` read in such a page or in the `(main)` layout turns that off
+  without any error, and a burst of crawlers then makes Medusa take seconds
+  per answer. So catalogue reads use `catalogueCacheDirectives` (no cookies),
+  each page exports `generateStaticParams`, and the header fetches the cart
+  from `/api/cart` in the browser. Code that changes the cart calls
+  `announceCartChange()`. The build's route list must show `●`, not `ƒ`, for
+  these pages; `29-prerendered` checks it.
+- Next 15 caches a page behind a middleware rewrite only if the build made it,
+  so the ad angle variants (`?h=`) list every product and angle in
+  `generateStaticParams`.
 - The UCP tools never set a shipping method. Delivery, with its one choice
   per shipping profile, stays in the storefront checkout the link opens.
 

@@ -10,6 +10,9 @@ const PRIVATE = /^\/(account|cart|order|results|search|reset-password)(\/|$)/
 // with another headline, so its links name the plain product page.
 const AD_ANGLE = /^(\/products\/[^/]+)\/h\/[^/]+$/
 
+// Later pages of the shop are served from their own path, see src/middleware.
+const STORE_PAGE = /^(\/store)\/page\/[^/]+$/
+
 /**
  * The tags that tell a search engine which URL a page is found under:
  *
@@ -46,7 +49,7 @@ const SeoLinks = ({
   }
 
   const path = pathname.startsWith(`/${countryCode}`)
-    ? pathname.slice(countryCode.length + 1).replace(AD_ANGLE, "$1")
+    ? pathname.slice(countryCode.length + 1).replace(AD_ANGLE, "$1").replace(STORE_PAGE, "$1")
     : null
   if (path === null || PRIVATE.test(path)) {
     return null

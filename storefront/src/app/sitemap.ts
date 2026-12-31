@@ -27,14 +27,11 @@ import { getBaseURL } from "@lib/util/env"
  * engines treat the pair as one page for two audiences and show /be to
  * Belgian searchers.
  *
- * In practice the build reports this route as server-rendered on demand rather
- * than revalidated on a timer, because the shared data layer touches request
- * APIs. That is fine and it is why the ceiling below exists: a sitemap is
- * fetched by crawlers, not by shoppers, so a handful of API calls per request
- * costs nothing. The declaration stays as the intent, and as the behaviour this
- * route would get if the data layer ever stopped being request-scoped.
+ * Built per request, from catalogue reads that are cached for a minute. Not
+ * prerendered: a section that cannot be read is left out below, and a cached
+ * copy would keep a sitemap without products up for as long as it lives.
  */
-export const revalidate = 3600
+export const dynamic = "force-dynamic"
 
 type Entry = MetadataRoute.Sitemap[number]
 

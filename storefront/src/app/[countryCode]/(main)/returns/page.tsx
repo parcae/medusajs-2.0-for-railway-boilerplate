@@ -8,6 +8,8 @@ import {
   PolicySection,
 } from "@modules/policies/templates"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `Retourneren | ${getStoreName()}`,
   description:

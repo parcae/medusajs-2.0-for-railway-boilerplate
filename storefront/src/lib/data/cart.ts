@@ -490,10 +490,7 @@ export async function updateRegion(countryCode: string, currentPath: string) {
     await updateCart({ region_id: region.id })
   }
 
-  // Prices, availability and the cart total are all region-dependent, so
-  // switching region invalidates the product and region reads too.
-  await revalidateCacheTag("regions")
-  await revalidateCacheTag("products")
-
+  // Prices and stock need no invalidation here: the region is part of every
+  // catalogue request, so the other country has its own cache entries.
   redirect(`/${countryCode}${currentPath}`)
 }

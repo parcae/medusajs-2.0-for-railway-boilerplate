@@ -2,7 +2,7 @@ import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
 import { cache } from "react"
 import { HttpTypes } from "@medusajs/types"
-import { getCacheDirectives } from "./cookies"
+import { catalogueCacheDirectives } from "./cookies"
 
 /**
  * Reads go through sdk.client.fetch rather than the sdk.store.* helpers.
@@ -22,7 +22,7 @@ export const listRegions = cache(async function () {
   return sdk.client
     .fetch<HttpTypes.StoreRegionListResponse>("/store/regions", {
       method: "GET",
-      ...(await getCacheDirectives("regions")),
+      ...catalogueCacheDirectives("regions"),
     })
     .then(({ regions }) => regions)
     .catch(medusaError)
@@ -32,7 +32,7 @@ export const retrieveRegion = cache(async function (id: string) {
   return sdk.client
     .fetch<HttpTypes.StoreRegionResponse>(`/store/regions/${id}`, {
       method: "GET",
-      ...(await getCacheDirectives("regions")),
+      ...catalogueCacheDirectives("regions"),
     })
     .then(({ region }) => region)
     .catch(medusaError)
@@ -40,30 +40,26 @@ export const retrieveRegion = cache(async function (id: string) {
 
 const regionMap = new Map<string, HttpTypes.StoreRegion>()
 
+/**
+ * Nothing for a country no region covers; throws when Medusa cannot be read.
+ *
+ * The two must stay apart. The pages turn "no region" into a 404 or an empty
+ * page, and prerendered pages are kept: a Medusa restart would replace a good
+ * product page by a 404 for every visitor. On a throw Next keeps serving the
+ * last good page and tries again later.
+ */
 export const getRegion = cache(async function (countryCode: string) {
-  try {
-    if (regionMap.has(countryCode)) {
-      return regionMap.get(countryCode)
-    }
-
-    const regions = await listRegions()
-
-    if (!regions) {
-      return null
-    }
-
-    regions.forEach((region) => {
-      region.countries?.forEach((c) => {
-        regionMap.set(c?.iso_2 ?? "", region)
-      })
-    })
-
-    const region = countryCode
-      ? regionMap.get(countryCode)
-      : regionMap.get("us")
-
-    return region
-  } catch (e: any) {
-    return null
+  if (regionMap.has(countryCode)) {
+    return regionMap.get(countryCode)
   }
+
+  const regions = await listRegions()
+
+  regions.forEach((region) => {
+    region.countries?.forEach((c) => {
+      regionMap.set(c?.iso_2 ?? "", region)
+    })
+  })
+
+  return countryCode ? regionMap.get(countryCode) : regionMap.get("us")
 })

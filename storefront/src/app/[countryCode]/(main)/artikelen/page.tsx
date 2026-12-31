@@ -5,6 +5,8 @@ import { ARTICLES, articlePath } from "@lib/util/articles"
 import { getStoreName } from "@lib/util/env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata: Metadata = {
   title: `Artikelen over bamboe T-shirts | ${getStoreName()}`,
   description:

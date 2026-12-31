@@ -3,6 +3,8 @@ import { COMPOSITION, OEKO_TEX } from "@lib/util/origin"
 import ArticleTemplate, { articleMetadata } from "@modules/articles/templates"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+export { countryParams as generateStaticParams } from "@lib/data/country-params"
+
 export const metadata = articleMetadata(REAL_BAMBOO_ARTICLE)
 
 // The list of fibre names is annex I of EU regulation 1007/2011.

@@ -1,6 +1,7 @@
 "use client"
 
 import { deleteLineItem } from "@lib/data/cart"
+import { announceCartChange } from "@lib/util/cart-adding"
 import { Spinner, Trash } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { useRouter } from "next/navigation"
@@ -25,8 +26,8 @@ const DeleteButton = ({
     setIsDeleting(true)
     await deleteLineItem(id)
       .then(() => {
-        // Belt and braces on top of the scoped cache tag the action
-        // revalidates. See the note in product-actions.
+        announceCartChange()
+        // The cart page is rendered on the server and shows the same line.
         startTransition(() => router.refresh())
       })
       .catch(() => {

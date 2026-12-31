@@ -2,43 +2,34 @@ import { getProductPrice } from "@lib/util/get-product-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
-import { getProductsById } from "@lib/data/products"
 import { AdAngle, productPath } from "@lib/util/ad-angles"
 import { HttpTypes } from "@medusajs/types"
 import { isSizeOption, sortSizes } from "@lib/util/sizes"
 import { money, packPrices } from "@lib/util/packs"
 
-export default async function ProductPreview({
+/**
+ * Takes the product as the list request returned it, prices included. Upstream
+ * fetches each card's product again by id, which gave the same prices for one
+ * more Medusa request per card.
+ */
+export default function ProductPreview({
   product,
   isFeatured,
-  region,
   angle,
 }: {
   product: HttpTypes.StoreProduct
   isFeatured?: boolean
-  region: HttpTypes.StoreRegion
   angle?: AdAngle
 }) {
-  const [pricedProduct] = await getProductsById({
-    ids: [product.id!],
-    regionId: region.id,
-  })
-
-  if (!pricedProduct) {
-    return null
-  }
-
-  const { cheapestPrice } = getProductPrice({
-    product: pricedProduct,
-  })
+  const { cheapestPrice } = getProductPrice({ product })
 
   // The packs are on the card, not only on the product page: a shopper who
   // compares on price sees "2 voor" before leaving over the single price.
-  const packs = packPrices(pricedProduct).filter((p) => p.count > 1)
+  const packs = packPrices(product).filter((p) => p.count > 1)
 
   // Sizes on the card answer "is my size there?" before the click.
   const sizes = sortSizes(
-    pricedProduct.options
+    product.options
       ?.find((o) => isSizeOption(o.title))
       ?.values?.map((v) => v.value) ?? []
   )

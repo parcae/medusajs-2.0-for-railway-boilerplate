@@ -3,13 +3,12 @@
 import { ShoppingBag } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { isEqual } from "lodash"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import React, {
   useEffect,
   useMemo,
   useCallback,
   useState,
-  useTransition,
 } from "react"
 
 import OptionSelect from "@modules/products/components/product-actions/option-select"
@@ -20,7 +19,7 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import MobileActions from "./mobile-actions"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
-import { announceAdding } from "@lib/util/cart-adding"
+import { announceAdding, announceCartChange } from "@lib/util/cart-adding"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import { fitOf } from "@lib/util/size-chart"
@@ -168,8 +167,6 @@ export default function ProductActions({
   const [error, setError] = useState<string | null>(null)
   const showBar = useBarVisibility()
   const countryCode = useParams().countryCode as string
-  const router = useRouter()
-  const [, startTransition] = useTransition()
 
   // Preselect a variant on load. Read ?v_id= from window rather than
   // useSearchParams, which would need a Suspense boundary on this statically
@@ -325,12 +322,7 @@ export default function ProductActions({
         })
       }
 
-      // Belt and braces on top of the scoped cache tag the action revalidates.
-      // This was added when the cart was uncached and revalidateTag had nothing
-      // to act on, which left the nav badge on the old count after roughly one
-      // add in fifteen. The tag now does the work, so this is a second-line
-      // guarantee rather than the mechanism.
-      startTransition(() => router.refresh())
+      announceCartChange()
     } catch (e: any) {
       // Nothing used to catch this. A rejected server action escaped the click
       // handler, so setIsAdding(false) never ran: the button span forever, the
