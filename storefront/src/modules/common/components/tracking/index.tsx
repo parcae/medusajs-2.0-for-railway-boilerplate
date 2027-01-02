@@ -12,19 +12,27 @@ import {
 } from "@lib/util/consent"
 
 /**
- * GA4 and the Meta Pixel, each loaded only after the visitor consented to its
- * category in the cookie banner. Before that nothing is requested from Google
- * or Meta and no cookie is set ("basic" Consent Mode). Withdrawing consent
+ * GA4, Microsoft Clarity and the Meta Pixel, each loaded only after the visitor
+ * consented to its category in the cookie banner. Before that nothing is
+ * requested from Google, Microsoft or Meta and no cookie is set ("basic"
+ * Consent Mode). Withdrawing consent
  * deletes their cookies and reloads the page, since a loaded script cannot be
  * unloaded.
  *
- * The IDs are NEXT_PUBLIC_GA4_ID (G-XXXXXXXXXX) and NEXT_PUBLIC_META_PIXEL_ID,
- * set on the Storefront service. Next inlines NEXT_PUBLIC_ variables at build,
- * so a change takes effect with the redeploy Railway starts after it. Without
- * either ID this renders nothing and the banner stays hidden.
+ * Clarity records visits (mouse, scrolling, clicks) for replays and heatmaps.
+ * It never shows what is typed, and the pages that print a customer's details
+ * (checkout, account, order) carry data-clarity-mask so their text is hidden
+ * too. Give any new page with customer details that attribute.
+ *
+ * The IDs are NEXT_PUBLIC_GA4_ID (G-XXXXXXXXXX), NEXT_PUBLIC_CLARITY_ID and
+ * NEXT_PUBLIC_META_PIXEL_ID, set on the Storefront service. Next inlines
+ * NEXT_PUBLIC_ variables at build, so a change takes effect with the redeploy
+ * Railway starts after it. Without any ID this renders nothing and the banner
+ * stays hidden.
  */
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
+const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID
 
 export default function Tracking() {
@@ -44,12 +52,16 @@ export default function Tracking() {
         (before?.analytics && !next.analytics) ||
         (before?.marketing && !next.marketing)
       if (withdrawn) {
+        // Ends the recording first, or Clarity writes its cookies back while
+        // the page unloads.
+        if (!next.analytics) window.clarity?.("consent", false)
         clearTrackingCookies(next)
         window.location.reload()
         return
       }
       // Google's ad signals follow the marketing choice when GA4 already runs.
       window.gtag?.("consent", "update", googleConsent(next))
+      window.clarity?.("consentv2", clarityConsent(next))
       setConsent(next)
     }
     window.addEventListener(CONSENT_EVENT, onChange)
@@ -70,6 +82,10 @@ export default function Tracking() {
   }, [pathname])
 
   const loadGa = !!GA4_ID && !!consent?.analytics
+  // Not on the password reset page: Clarity stores the address of each page,
+  // and that one carries the reset token.
+  const loadClarity =
+    !!CLARITY_ID && !!consent?.analytics && !pathname.includes("/reset-password")
   const loadPixel = !!PIXEL_ID && !!consent?.marketing
 
   return (
@@ -88,6 +104,14 @@ gtag('config','${GA4_ID}');`}
             src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
           />
         </>
+      )}
+      {loadClarity && (
+        // Never id="clarity": the browser then has window.clarity point at this
+        // script tag, and Clarity's own code takes that for its function.
+        <Script id="clarity-init" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_ID}");
+clarity('consentv2',${JSON.stringify(clarityConsent(consent!))});`}
+        </Script>
       )}
       {loadPixel && (
         <Script id="meta-pixel" strategy="afterInteractive">
@@ -109,3 +133,8 @@ const googleConsent = (consent: Consent) => {
     ad_personalization: ads,
   }
 }
+
+const clarityConsent = (consent: Consent) => ({
+  ad_Storage: consent.marketing ? "granted" : "denied",
+  analytics_Storage: consent.analytics ? "granted" : "denied",
+})

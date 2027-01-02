@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 }
 
 // Lists the processors this shop actually uses (Mollie, MyParcel and the
-// carriers, Klaviyo, Mailgun, Google, Meta, Railway). Add one here before it
-// goes live, and remove it when it goes. Google Analytics and the Meta Pixel
-// load only after consent in the cookie banner (src/lib/util/consent.ts); a
+// carriers, Klaviyo, Mailgun, Google, Microsoft, Meta, Railway). Add one here before it
+// goes live, and remove it when it goes. Google Analytics, Clarity and the Meta
+// Pixel load only after consent in the cookie banner (src/lib/util/consent.ts); a
 // new tracker needs a category there and a line here first.
 export default function PrivacyPage() {
   return (
@@ -111,6 +111,18 @@ export default function PrivacyPage() {
           <li>Railway: hosting van de webshop.</li>
         </ul>
         <p>
+          Met je toestemming gebruiken we ook Microsoft Clarity. Dat legt vast
+          hoe je de site gebruikt: welke pagina&apos;s je bekijkt, waar je
+          klikt en hoe je scrolt. Wij zien dat terug als opname van je bezoek
+          en als heatmap, en verbeteren daarmee de webshop. Wat je in
+          invulvelden typt en je gegevens in de checkout, je account en je
+          bestelling zijn in die opnames onleesbaar gemaakt. Microsoft is zelf
+          ook verantwoordelijk voor deze gegevens en kan ze voor eigen
+          doeleinden gebruiken, waaronder advertenties. Meer daarover staat in
+          de privacyverklaring van Microsoft
+          (privacy.microsoft.com/privacystatement).
+        </p>
+        <p>
           Worden gegevens buiten de Europese Unie verwerkt, dan gebeurt dat op
           basis van het EU-VS Data Privacy Framework of de
           standaardcontractbepalingen van de Europese Commissie. Als de wet ons
@@ -127,6 +139,10 @@ export default function PrivacyPage() {
           <li>
             Gegevens van een bestelling die je niet afrondde: maximaal 12
             maanden.
+          </li>
+          <li>
+            Opnames van bezoeken in Microsoft Clarity: 30 dagen, een deel ervan
+            en de heatmaps maximaal 9 maanden.
           </li>
           <li>Je account: tot je het laat verwijderen.</li>
           <li>Je e-mailadres voor de nieuwsbrief: tot je je afmeldt.</li>
@@ -154,6 +170,12 @@ export default function PrivacyPage() {
             gebruikt wordt. Bewaard tot 2 jaar.
           </li>
           <li>
+            Statistieken: Microsoft Clarity (_clck, _clsk), om opnames en
+            heatmaps van bezoeken te maken. Microsoft kan daarbij ook eigen
+            cookies plaatsen (CLID, MUID, ANONCHK, MR, SM). Bewaard tot
+            ongeveer 1 jaar.
+          </li>
+          <li>
             Marketing: Meta Pixel (_fbp, _fbc) en advertentiesignalen van
             Google, om advertenties te meten en beter af te stemmen. Bewaard
             tot 3 maanden.
@@ -162,7 +184,8 @@ export default function PrivacyPage() {
         <p>
           Je kunt je keuze altijd wijzigen of intrekken via
           &quot;Cookie-instellingen&quot; onderaan elke pagina. Trek je je
-          toestemming in, dan verwijderen we deze cookies.
+          toestemming in, dan verwijderen we de cookies die op bamboofirst.com staan.
+          Cookies van Microsoft zelf verwijder je in je browser.
         </p>
       </PolicySection>
 
@@ -192,7 +215,7 @@ export default function PrivacyPage() {
       <PolicySection title="Wijzigingen">
         <p>
           We kunnen dit privacybeleid aanpassen. De actuele versie staat altijd
-          op deze pagina. Versie: 7 december 2026.
+          op deze pagina. Versie: 2 januari 2027.
         </p>
       </PolicySection>
 

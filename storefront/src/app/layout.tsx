@@ -43,8 +43,8 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       </head>
       <body className="bg-cream text-brand-900 font-sans antialiased">
         <main className="relative">{props.children}</main>
-        {/* GA4 and the Meta Pixel, only after consent. Both render nothing
-            until NEXT_PUBLIC_GA4_ID or NEXT_PUBLIC_META_PIXEL_ID is set. */}
+        {/* GA4, Clarity and the Meta Pixel, only after consent, and each only
+            when its NEXT_PUBLIC_ ID is set. */}
         <Tracking />
         <CookieBanner />
       </body>

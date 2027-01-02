@@ -25,6 +25,7 @@ export default function OrderCompletedTemplate({
         <div
           className="flex flex-col gap-6 max-w-4xl h-full w-full rounded-2xl bg-white border border-brand-100 px-6 py-8 small:px-12 small:py-12"
           data-testid="order-complete-container"
+          data-clarity-mask="true"
         >
           <Heading
             level="h1"

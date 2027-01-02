@@ -4,7 +4,7 @@
  * needs to.
  *
  * Two categories on top of the functional cookies, which need no consent:
- * - analytics: Google Analytics 4.
+ * - analytics: Google Analytics 4 and Microsoft Clarity.
  * - marketing: the Meta Pixel, and Google's ad signals in Consent Mode.
  *
  * Nothing in either category loads before the visitor says yes (see
@@ -12,14 +12,15 @@
  * asks for that, and for refusing to be as easy as accepting, which is why
  * the banner shows both buttons side by side.
  *
- * VERSION goes up when a category is added, so every visitor is asked again
- * instead of a new tracker riding on an old yes.
+ * VERSION goes up when a category or a tracker is added, so every visitor is
+ * asked again instead of a new tracker riding on an old yes. 2: Clarity, which
+ * records visits (January 2027).
  */
 
 export type Consent = { analytics: boolean; marketing: boolean }
 
 export const CONSENT_COOKIE = "bf_consent"
-const VERSION = 1
+const VERSION = 2
 // Six months, then the visitor is asked again.
 const MAX_AGE = 60 * 60 * 24 * 182
 
@@ -29,7 +30,11 @@ export const CONSENT_EVENT = "bf:consent"
 export const CONSENT_OPEN_EVENT = "bf:consent-open"
 
 export const trackersConfigured = () =>
-  !!(process.env.NEXT_PUBLIC_GA4_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID)
+  !!(
+    process.env.NEXT_PUBLIC_GA4_ID ||
+    process.env.NEXT_PUBLIC_CLARITY_ID ||
+    process.env.NEXT_PUBLIC_META_PIXEL_ID
+  )
 
 export function readConsent(): Consent | null {
   if (typeof document === "undefined") return null
@@ -72,7 +77,7 @@ export function openConsentSettings() {
 }
 
 /**
- * Removes the cookies GA4 and the Meta Pixel set, after the visitor withdraws
+ * Removes the cookies GA4, Clarity and the Meta Pixel set, after the visitor withdraws
  * consent. They sit on the site's own domain, so the storefront can delete
  * them; the scripts themselves are gone after the reload that follows.
  */
@@ -81,7 +86,11 @@ export function clearTrackingCookies(consent: Consent) {
   const domains = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`]
   for (const cookie of document.cookie.split("; ")) {
     const name = cookie.split("=")[0]
-    const isAnalytics = name === "_ga" || name.startsWith("_ga_")
+    const isAnalytics =
+      name === "_ga" ||
+      name.startsWith("_ga_") ||
+      name === "_clck" ||
+      name === "_clsk"
     const isMarketing = name === "_fbp" || name === "_fbc" || name === "_gcl_au"
     if ((isAnalytics && !consent.analytics) || (isMarketing && !consent.marketing)) {
       for (const domain of domains) {
