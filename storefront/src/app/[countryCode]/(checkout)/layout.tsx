@@ -43,7 +43,11 @@ export default function CheckoutLayout({
           <div className="flex-1 basis-0 small:hidden" />
         </nav>
       </div>
-      <div className="relative" data-testid="checkout-container">
+      <div
+        className="relative"
+        data-testid="checkout-container"
+        data-clarity-mask="true"
+      >
         {children}
       </div>
     </div>

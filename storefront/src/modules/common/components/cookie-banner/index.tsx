@@ -112,7 +112,7 @@ export default function CookieBanner() {
             />
             <Toggle
               label="Statistieken"
-              description="Google Analytics: welke pagina's bezocht worden, zodat we de site kunnen verbeteren."
+              description="Google Analytics en Microsoft Clarity: welke pagina's bezocht worden en hoe bezoekers klikken en scrollen, ook als opname, zodat we de site kunnen verbeteren."
               checked={choice.analytics}
               onChange={(analytics) => setChoice((c) => ({ ...c, analytics }))}
             />
